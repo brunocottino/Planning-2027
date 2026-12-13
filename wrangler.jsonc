@@ -1,9 +1,9 @@
 // Planning 2027 su Cloudflare, come Radar Certificati: Cloudflare Workers Builds legge questo file a ogni push.
 // web/ è la pagina; worker/index.js serve le API /api/* e tiene i dati in un Durable Object (SQLite, piano gratuito).
-// Indirizzo: planning-2027.<account>.workers.dev, protetto da Cloudflare Access (codice via email a Bruno e Daniela).
-// Variabili facoltative nel pannello Cloudflare (Settings > Variables and Secrets), tipo Secret:
-//   ANTHROPIC_API_KEY  per interpretare le frasi scritte o dettate; senza, si apre il modulo da compilare a mano
-//   PASSWORD           solo se si vuole anche una password dentro l'app (di norma no)
+// Indirizzo: planning-2027.<account>.workers.dev. Tutto sul piano gratuito, senza carta.
+// Variabile da mettere nel pannello Cloudflare (Settings > Variables and Secrets), tipo Secret:
+//   CHIAVE  una frase lunga a caso: protegge i dati. Il link di famiglia è https://<indirizzo>/?k=<CHIAVE>
+// Le frasi scritte o dettate le interpreta la pagina stessa, gratis. (ANTHROPIC_API_KEY, a pagamento, non serve.)
 {
   "name": "planning-2027",
   "compatibility_date": "2026-11-01",

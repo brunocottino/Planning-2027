@@ -233,7 +233,7 @@ dialog::backdrop{background:#0008}
 <h2>Planning 2027</h2>
 <p id="l-msg">L'agenda di famiglia. Scegli chi sei: lo ricorda questo telefono.</p>
 <label>Chi sei<select id="l-who"><option>Bruno</option><option>Daniela</option></select></label>
-<label id="l-pww" hidden>Password<input id="l-pw" type="password" autocomplete="current-password"></label>
+<label id="l-pww" hidden>Link di famiglia (aprilo una volta o incollalo qui)<input id="l-pw" type="url" autocomplete="off" placeholder="https://…/?k=…"></label>
 <div class="err" id="l-err"></div>
 <button class="pri" type="submit">Entra</button>
 </form></div>
@@ -471,8 +471,8 @@ function persist(){try{localStorage.setItem(LS,JSON.stringify(items))}catch{}}
 function status(t){$('status').textContent=t}
 let auth=null;
 const api=async(path,opt={})=>{
- const r=await fetch('/api/'+path,{...opt,headers:{'content-type':'application/json',authorization:'Bearer '+(auth?.pw||''),'x-chi':encodeURIComponent(me).slice(0,20),...(opt.headers||{})}});
- if(r.status===401){logout('Password sbagliata o cambiata.');throw new Error('401')}
+ const r=await fetch('/api/'+path,{...opt,headers:{'content-type':'application/json','x-chiave':auth?.pw||'','x-chi':encodeURIComponent(me).slice(0,20),...(opt.headers||{})}});
+ if(r.status===401){logout('Serve il link di famiglia: aprilo da qui o incollalo sotto.');throw new Error('401')}
  const j=await r.json().catch(()=>({}));
  if(!r.ok)throw Object.assign(new Error(j.error||('Errore '+r.status)),{status:r.status});
  return j;
@@ -552,12 +552,85 @@ document.addEventListener('click',ev=>{
 });
 $('feedcopy').addEventListener('click',async()=>{const v=$('feed').value;if(!v)return;try{await navigator.clipboard.writeText(v);$('feedcopy').textContent='Copiato'}catch{$('feed').select()}});
 
+/* ---------- interprete gratuito delle frasi (gira nel telefono) ---------- */
+const MN={gennaio:1,gen:1,febbraio:2,feb:2,marzo:3,mar:3,aprile:4,apr:4,maggio:5,mag:5,giugno:6,giu:6,luglio:7,lug:7,agosto:8,ago:8,settembre:9,set:9,sett:9,ottobre:10,ott:10,novembre:11,nov:11,dicembre:12,dic:12};
+const MRE='(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|gen|feb|mar|apr|mag|giu|lug|ago|sett|set|ott|nov|dic)\\b';
+const NUM={primo:1,uno:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10};
+const ymd=(m,d)=>{const last=new Date(Date.UTC(Y,m,0)).getUTCDate();return Y+'-'+pad(m)+'-'+pad(Math.min(Math.max(1,d),last))};
+const lastDay=m=>ymd(m,31);
+function parseLocal(txt){
+ let t=' '+txt.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ')+' ';
+ for(const[w,n]of Object.entries(NUM))t=t.replace(new RegExp('\\b(il |l\')'+w+'\\b','g'),'$1'+n);
+ t=t.replace(/(\d+)º|(\d+)°/g,'$1$2');
+ const cut=[];const take=re=>{const m=t.match(re);if(m){cut.push(m[0]);t=t.replace(m[0],' ')}return m};
+ let start='',end='',m,vague='';
+ // ripetizione
+ let rep='';
+ if(take(/\bogni (settimana|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\b|\bsettimanale\b/))rep='settimana';
+ else if(take(/\bogni (3|tre) mesi\b|\btrimestral[ei]\b/))rep='trimestre';
+ else if(take(/\bogni (2|due) mesi\b|\bbimestral[ei]\b/)){rep='mese';vague='Ogni due mesi: dopo averla spuntata, sposta la data della successiva.'}
+ else if(take(/\bogni (mese|mesi)\b|\bmensil[ei]\b/))rep='mese';
+ else if(take(/\bogni anno\b|\bannual[ei]\b/))rep='anno';
+ const entro=!!take(/\bentro (il |l'|la fine di |fine )?/);
+ // date
+ if(m=take(new RegExp('\\bdal?l?\'? ?(\\d{1,2}) (?:'+MRE+' )?(?:al?l?\'? ?|fino al?l?\'? ?)(\\d{1,2}) '+MRE))){start=ymd(MN[m[2]||m[4]],+m[1]);end=ymd(MN[m[4]],+m[3])}
+ else if(m=take(/\bdal?l?'? ?(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})? al?l?'? ?(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?/)){start=ymd(+m[2],+m[1]);end=ymd(+m[4],+m[3])}
+ else if(m=take(new RegExp('\\b(?:il |l\'|lo |dal |dall\'|per il |di )?(\\d{1,2}) '+MRE+'(?: 20\\d\\d)?'))){start=ymd(MN[m[2]],+m[1])}
+ else if(m=take(/\b(?:il |l'|per il )?(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/)){start=ymd(+m[2],+m[1])}
+ else if(take(/\bdopodomani\b/)){start=dstr(dnum(today)+2)}
+ else if(take(/\bdomani\b/)){start=dstr(dnum(today)+1)}
+ else if(take(/\boggi\b/)){start=today}
+ else if(m=take(new RegExp('\\b(?:a|ad|in|di|per|fine|a fine|tutto|tutto il mese di'+(entro?'|':'')+') ?'+MRE))){const mm=MN[m[1]];start=ymd(mm,1);end=lastDay(mm);vague='Data indicativa: '+m[1]+'.'}
+ if(start&&!start.startsWith(Y+''))start='';
+ if(!end)end=start;if(end<start)[start,end]=[end,start];
+ // chi
+ let who='Famiglia';
+ if(/\blea\b/.test(t))who='Lea';else if(/\bdaniela\b|\bdani\b/.test(t))who='Daniela';else if(/\bbruno\b/.test(t))who='Bruno';else if(/\b(mio|mia|miei|mie|devo|ho)\b/.test(t))who=me||'Famiglia';
+ // tipo e categoria
+ const has=re=>re.test(t);
+ let kind='',cat='evento';
+ const listM=t.match(/^\s*(?:la |una )?(?:lista|elenco)\b( (?:della |per la |per il |per |di )?[^:,]*)?:?(.*)$/);
+ if(listM){kind='lista'}
+ else if(has(/\bprogetto\b/))kind='progetto';
+ else if(entro||rep||has(/\b(scadenza|scade|pagare|pagamento|bolletta|bollette|bollo|rinnov|iscrizion|iscriver|tassa|imu|tari|rata|assicurazione|revisione|tagliando|dichiarazione|730|f24|multa|abbonamento|prenotare|disdett)/))kind='scadenza';
+ else if(has(/\b(nota|ricorda(rsi|ti)?|appunto|idea)\b/)&&!start)kind='nota';
+ else kind=start?'evento':'nota';
+ if(kind==='evento'){
+  if(has(/\bferie\b/)){cat='ferie';if(who==='Famiglia')who='Bruno'}
+  else if(has(/\bcomplean|\bfesta di\b/))cat='comp';
+  else if(has(/\b(scuola chiusa|a casa da scuola|lea a casa|vacanze (di|della) lea|ponte|vacanze scolastiche)\b/)){cat='lea';who='Lea'}
+  else if(has(/\b(viaggio|vacanza|vacanze|weekend a|gita|crociera|volo|mare|montagna|settimana bianca)\b/))cat='viaggio';
+ }
+ // titolo e voci
+ let tasks=[],title;
+ if(kind==='lista'){
+  const name=(listM[1]||'').replace(/^ (della |per la |per il |per |di )/,' ').trim();
+  title=name?name.replace(/^./,c=>c.toUpperCase()):'Lista';
+  tasks=(listM[2]||'').split(/,|;|\be\b/).map(x=>x.trim()).filter(Boolean).map(x=>({t:x.slice(0,200),d:false}));
+ }else{
+  // il titolo parte dalla frase originale (con le maiuscole), tolte date e parole di servizio
+  let o=' '+txt.replace(/[’']/g,"'").replace(/\s+/g,' ')+' ';
+  const rx=x=>new RegExp(x.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\d+/g,'\\S+'),'i');
+  for(const c of cut)o=o.replace(rx(c),' ');
+  o=o.replace(/\b(ricordami|ricordati|ricorda(rsi)?|devo|dobbiamo|aggiungi|metti|segna)( di| che)?\b|\b(nota|scadenza|progetto)\b:?/gi,' ')
+   .replace(/\b(lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)\b/gi,' ')
+   .replace(/\b(il|lo|la|l'|di|da|del|della|per|entro|fine|a|ad)\s*$/i,'').replace(/\s+/g,' ').trim();
+  title=(o||txt).replace(/^./,c=>c.toUpperCase()).slice(0,100);
+ }
+ const d={kind,title,who,text:vague};
+ if(kind==='evento'){d.cat=cat;d.start=start;d.end=end}
+ else d.date=kind==='scadenza'&&vague?end:start;
+ if(kind==='scadenza'&&rep)d.rep=rep;
+ if(kind==='lista'||kind==='progetto')d.tasks=tasks;
+ return d;
+}
+
 /* ---------- quick add (text + voice) ---------- */
 let busy=false,base='',rec=null,listening=false,ai=false;
 const qmsg=t=>$('qmsg').textContent=t;
 async function parse(){
  const txt=$('q').value.trim();if(!txt||busy)return;
- if(!ai){qmsg('Interpretazione automatica non attiva: compila il modulo.');$('q').value='';return openDlg(null,null,{title:txt,kind:'nota'})}
+ if(!ai){const d=parseLocal(txt);if(d.kind==='evento'&&!d.start)d.start=d.end=today.startsWith(Y+'')?today:Y+'-01-01';qmsg('Controlla e salva.');$('q').value='';base='';return openDlg(null,null,d)}
  busy=true;$('go').disabled=true;qmsg('Sto interpretando…');
  try{
   const r=await api('parse',{method:'POST',body:JSON.stringify({text:txt,today})});
@@ -594,12 +667,15 @@ if(SR){
 }
 
 /* ---------- login + sync ---------- */
-function logout(msg){try{localStorage.removeItem(LSA)}catch{}auth=null;showLogin(msg)}
+// msg: link mancante o sbagliato (si dimentica la chiave); senza msg: solo cambio persona
+function logout(msg){auth={pw:msg?'':(auth?.pw||''),who:''};try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}showLogin(msg)}
 let needPw=false;
-function showLogin(msg){$('login').hidden=false;$('l-pww').hidden=!needPw;$('l-pw').required=needPw;$('l-err').textContent=msg||'';(needPw?$('l-pw'):$('l-who')).focus()}
+function showLogin(msg){$('login').hidden=false;$('l-pww').hidden=!needPw||!!auth?.pw;$('l-pw').required=false;$('l-err').textContent=msg||'';(needPw?$('l-pw'):$('l-who')).focus()}
 $('l-form').addEventListener('submit',async ev=>{
  ev.preventDefault();
- const who=$('l-who').value,pw=$('l-pw').value;if(needPw&&!pw)return;
+ const who=$('l-who').value,raw=$('l-pw').value.trim();
+ let pw=auth?.pw||'';if(raw){try{pw=new URL(raw).searchParams.get('k')||raw}catch{pw=raw}}
+ if(needPw&&!pw){$('l-err').textContent='Apri il link di famiglia o incollalo qui sopra.';return}
  auth={pw,who};me=who;
  try{await load();try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}$('login').hidden=true;$('l-pw').value=''}
  catch(err){if(err.message!=='401')$('l-err').textContent=err.message}
@@ -625,8 +701,10 @@ if(today.startsWith(Y+''))month=now.getMonth();
 try{const raw=JSON.parse(localStorage.getItem(LS)||'{}')||{};for(const[k,v]of Object.entries(raw)){const e=norm(k,v);if(e)items[k]=e}}catch{}
 renderBar();render();route();
 try{auth=JSON.parse(localStorage.getItem(LSA)||'null')}catch{}
+{const k=new URLSearchParams(location.search).get('k');if(k){auth={...(auth||{}),pw:k};try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}history.replaceState(null,'',location.pathname+location.hash)}}
 fetch('/api/stato').then(r=>r.json()).catch(()=>({})).then(st=>{
- ai=!!st.ai;needPw=!!st.password;
+ ai=!!st.ai;needPw=!!st.protetto;
+ if(!needPw)status('Attenzione: manca la CHIAVE nel pannello Cloudflare, i dati sono aperti a chi ha l\'indirizzo');
  if(auth?.who&&(auth.pw||!needPw)){me=auth.who;$('l-who').value=me;load().catch(err=>{if(err.message!=='401')status('Non raggiungibile: dati salvati su questo dispositivo')})}
  else showLogin('');
 });

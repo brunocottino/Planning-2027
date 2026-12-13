@@ -73,10 +73,10 @@ export class Famiglia extends DurableObject {
 }
 
 // indirizzo segreto del calendario in abbonamento: deriva dalla password, cambia se cambia la password
-// senza PASSWORD la chiave è casuale, creata una volta e tenuta nel Durable Object
+// senza CHIAVE la chiave del calendario è casuale, creata una volta e tenuta nel Durable Object
 async function feedKey(env, store) {
-  if (!env.PASSWORD) return store.feedKey();
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ics:" + env.PASSWORD));
+  if (!env.CHIAVE) return store.feedKey();
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ics:" + env.CHIAVE));
   return [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 const icsText = s => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -166,7 +166,7 @@ export default {
       h.set("x-robots-tag", "noindex");
       return new Response(r.body, { status: r.status, headers: h });
     }
-    if (u.pathname === "/api/stato") return json({ password: !!env.PASSWORD, ai: !!env.ANTHROPIC_API_KEY });
+    if (u.pathname === "/api/stato") return json({ protetto: !!env.CHIAVE, ai: !!env.ANTHROPIC_API_KEY });
     const store = env.STORE.get(env.STORE.idFromName("famiglia"));
     if (u.pathname === "/api/calendario.ics") {
       const k = u.searchParams.get("k") || "";
@@ -174,10 +174,10 @@ export default {
       const { items } = await store.all();
       return new Response(ics(items), { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "private, max-age=900", "x-robots-tag": "noindex" } });
     }
-    // PASSWORD è facoltativa: di norma l'accesso lo protegge Cloudflare Access (codice via email)
-    if (env.PASSWORD) {
-      const auth = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-      if (!auth || !(await same(auth, env.PASSWORD))) return json({ error: "Password sbagliata." }, 401);
+    // CHIAVE (pannello Cloudflare) protegge i dati: la pagina la riceve una volta dal link di famiglia ?k=...
+    if (env.CHIAVE) {
+      const k = request.headers.get("x-chiave") || "";
+      if (!k || !(await same(k, env.CHIAVE))) return json({ error: "Link di famiglia mancante o sbagliato." }, 401);
     }
     const by = decodeURIComponent(request.headers.get("x-chi") || "").slice(0, 20);
 
