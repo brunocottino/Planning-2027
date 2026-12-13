@@ -32,11 +32,8 @@ button{cursor:pointer}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:16px}
 header{background:var(--band);color:#fff;padding:20px 0 16px}
 .top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
-header h1{font-size:clamp(32px,6vw,48px);font-weight:700}
+header h1{font-size:clamp(26px,6vw,48px);font-weight:700}
 .status{font-size:13px;opacity:.85}
-.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px}
-.stat b{display:block;font:600 28px/1 Outfit,sans-serif}
-.stat span{font-size:13px;opacity:.85}
 .quick{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .quick input{flex:1 1 260px;font-size:16px;min-height:48px;padding:0 16px;border-radius:24px;border:0;background:#fff;color:#141a2b}
 .mic,.go{min-height:48px;min-width:48px;border-radius:24px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 18px;font-weight:600}
@@ -179,6 +176,53 @@ dialog::backdrop{background:#0008}
 .lbox input,.lbox select{font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);min-height:44px;color:var(--ink)}
 .lbox .pri{min-height:48px;border-radius:24px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
 .err{color:var(--red);font-size:14px;min-height:20px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 18px;background:var(--card);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font:600 26px/1 Outfit,sans-serif}.stat span{font-size:13px;color:var(--mute)}
+.brief{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:start;margin-bottom:16px}
+.brief h2{font-size:clamp(22px,5vw,30px)}.brief .dt{color:var(--mute);margin-top:4px}
+.brief .sum{grid-column:1/-1;font-size:17px;line-height:1.45}
+.brief .sum b{font-weight:600}
+.nextev{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;border:0;text-align:start;width:100%}
+.nextev .cd{grid-row:span 2;font:700 30px/1 Outfit,sans-serif;text-align:center;min-width:64px}
+.nextev .cd small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.nextev b{font-size:17px}.nextev span{font-size:14px;color:var(--mute)}
+.wx{display:grid;gap:2px;justify-items:end;text-align:end;font-size:13px;color:var(--mute)}
+.wx .now{all:unset;white-space:nowrap;display:flex;align-items:center;gap:6px;font:600 28px/1 Outfit,sans-serif;color:var(--ink)}
+.wx svg{width:32px;height:32px}
+.wx button{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:12px;padding:4px 0}
+.home{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
+.box{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.box.wide{grid-column:1/-1}
+.box .row,.box .chk{background:var(--bg)}
+.bh{display:flex;align-items:center;gap:10px}
+.bh h2{font-size:21px;flex:1}
+.more{font-size:14px;color:var(--mute)}
+.tog{border:1px solid var(--line);background:var(--bg);border-radius:18px;min-height:36px;padding:0 14px;font-size:14px}
+.tog[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.agd{display:grid;gap:6px;align-content:start}
+.agd h3{font-size:18px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.agd h3 small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.agd .none{font-size:14px;color:var(--mute)}
+.agd .addd{justify-self:start;border:1px dashed var(--line);background:none;border-radius:16px;min-height:34px;padding:0 12px;font-size:13px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.strip div{border-radius:8px;background:var(--bg);text-align:center;padding:6px 0;font-size:12px;color:var(--mute);display:grid;gap:1px}
+.strip b{font:600 16px Outfit,sans-serif;color:var(--ink)}
+.strip .home1{background:var(--c-lea);color:#fff}.strip .home1 b{color:#fff}
+.strip .fer{box-shadow:inset 0 -3px 0 var(--c-ferie)}
+.strip .td{outline:2px solid var(--ink);outline-offset:-2px}
+.legend{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.facts{display:grid;gap:6px;font-size:15px}
+.facts p{margin:0}
+.cnt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 12px;border:0;text-align:start;width:100%}
+.cnt .n{font:700 24px/1 Outfit,sans-serif;min-width:52px;text-align:center}
+.cnt .n small{display:block;font:500 11px Inter,sans-serif;color:var(--mute);margin-top:3px}
+.cnt b{display:block;font-weight:600}.cnt span{font-size:13px;color:var(--mute)}
+.mini h3{font-size:16px;margin:4px 0 0}
+.feedd summary{font:600 18px Outfit,sans-serif;cursor:pointer;padding:6px 0}
+.feedd{margin-top:24px}
+
 @media(prefers-reduced-motion:no-preference){.d,.chip{transition:background .15s,opacity .15s}}
 @media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
 </style>
@@ -188,11 +232,10 @@ dialog::backdrop{background:#0008}
 <div class="top"><h1>Planning 2027</h1><div class="status"><span id="status">Caricamento…</span> · <button id="logout" class="lo">Cambia persona</button></div></div>
 <div class="quick">
 <input id="q" placeholder="Es. scadenza bollo auto il 31 gennaio, oppure ferie dal 2 al 16 agosto" aria-label="Aggiungi a parole">
-<button class="mic" id="mic" hidden aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Parla</span></button>
+<button class="mic" id="mic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Parla</span></button>
 <button class="go" id="go">Aggiungi</button>
 </div>
 <div class="qmsg" id="qmsg">Scrivi o detta un evento, una scadenza, una lista, una nota o un progetto: lo interpreto e ti chiedo conferma.</div>
-<div class="stats" id="stats"></div>
 </div></header>
 
 <nav id="nav">
@@ -205,19 +248,25 @@ dialog::backdrop{background:#0008}
 
 <main class="wrap">
 <section id="v-oggi">
-<div class="head"><h2 id="o-title">Oggi</h2></div>
+<div class="brief" id="o-brief"></div>
 <div id="o-late"></div>
-<div class="days2" id="o-days"></div>
-<div class="sec"><h2>Resto della settimana</h2><div class="week" id="o-week"></div></div>
-<div class="sec"><h2>Più avanti</h2><p>Le prossime cose oltre questa settimana.</p><div class="list" id="o-next"></div></div>
-<div class="sec" id="o-pins-w"><h2>Note in evidenza</h2><div class="cards" id="o-pins"></div></div>
-<div class="sec"><h2>Sul calendario del telefono</h2>
+<div class="home">
+<div class="box wide"><div class="bh"><h2 id="o-agt">Oggi e domani</h2><button type="button" class="tog" id="o-hrs" aria-pressed="false">Vista a ore</button></div><div id="o-agenda"></div></div>
+<div class="box"><div class="bh"><h2>Lea</h2></div><div id="o-lea"></div></div>
+<div class="box"><div class="bh"><h2>Da fare</h2><a class="more" href="#scadenze">Tutte</a></div><div id="o-todo"></div></div>
+<div class="box"><div class="bh"><h2>Conto alla rovescia</h2></div><div id="o-count"></div></div>
+<div class="box" id="o-lists-w"><div class="bh"><h2>Liste</h2><a class="more" href="#liste">Tutte</a></div><div id="o-lists"></div></div>
+<div class="box" id="o-pins-w"><div class="bh"><h2>Note in evidenza</h2></div><div class="list" id="o-pins"></div></div>
+</div>
+<div class="sec"><h2>Prossimi 7 giorni</h2><div class="week" id="o-week"></div></div>
+<details class="sec feedd"><summary>Mettilo sul calendario del telefono</summary>
 <p>Aggiungi il Planning al calendario di iPhone, Android o Google come calendario in abbonamento: eventi e scadenze compaiono lì e si aggiornano da soli. Su iPhone: Impostazioni, Calendario, Account, Aggiungi account, Altro, Aggiungi calendario abbonamento. Su Google Calendar dal computer: Altri calendari, Da URL.</p>
 <div class="feed"><input id="feed" readonly aria-label="Indirizzo del calendario" placeholder="Disponibile dopo l'accesso"><button class="add" id="feedcopy" type="button">Copia</button></div>
-<p class="hint">Chi ha questo indirizzo vede il calendario: condividilo solo in famiglia.</p></div>
+<p class="hint">Chi ha questo indirizzo vede il calendario: condividilo solo in famiglia.</p></details>
 </section>
 
 <section id="v-calendario" hidden>
+<div class="stats" id="stats"></div>
 <div class="bar" id="bar"></div>
 <div id="cal"></div>
 <div class="sec">
@@ -446,27 +495,127 @@ function dayPanel(n,t0){
  if(d===today){const nh=now.getHours()+now.getMinutes()/60;if(nh>=h0&&nh<=h1)h+=`<div class="now" style="top:${(nh-h0)*H}px"></div>`}
  return h+'</div></div>';
 }
+const LSH='planning2027-ore',LSW='planning2027-meteo';
+let hourView=false;try{hourView=localStorage.getItem(LSH)==='1'}catch{}
+const until=d=>dnum(d)-dnum(today);
+const cdHtml=d=>{const n=until(d);return n<=0?(n===0?'oggi':'in corso'):n===1?'domani':n+'<small>giorni</small>'};
+const dayName=(n,t0)=>n===t0?'Oggi':n===t0+1?'Domani':longDate(dstr(n)).replace(/^./,c=>c.toUpperCase());
+const leaHome=d=>offDay(d)||ofKind('evento').some(e=>e.cat==='lea'&&e.start<=d&&e.end>=d);
+const ferieOn=d=>ofKind('evento').some(e=>e.cat==='ferie'&&e.start<=d&&e.end>=d);
+const in27=d=>d.startsWith(Y+'');
+function dayItems(d){
+ const ev=evOn(d).filter(e=>!isWe(e)&&e.cat!=='lea'),ot=datedOn(d).filter(e=>!(e.kind==='scadenza'&&e.done));
+ const timed=e=>e.time&&(e.kind!=='evento'||e.start===d);
+ return [...ev.filter(e=>!timed(e)),...ot.filter(e=>!timed(e)),...[...ev,...ot].filter(timed).sort((x,y)=>x.time.localeCompare(y.time))];
+}
+function dayTags(d){
+ const ho=holAt(d);let t='';
+ if(ho)t+=`<span class="tag" style="background:var(--mute)">${esc(ho.title)}</span>`;
+ if(in27(d)&&!offDay(d)&&leaHome(d))t+='<span class="tag" style="background:var(--c-lea)">Lea a casa</span>';
+ if(ferieOn(d))t+='<span class="tag" style="background:var(--c-ferie)">Bruno in ferie</span>';
+ return t;
+}
+function agendaDay(n,t0){
+ const d=dstr(n),l=dayItems(d);
+ return `<div class="agd"><h3>${dayName(n,t0)}${n<=t0+1?`<small>${longDate(d)}</small>`:''}${dayTags(d)}</h3>${l.length?l.map(e=>e.kind==='scadenza'?dueHtml(e):rowHtml(e)).join(''):'<div class="none">Niente in programma.</div>'}<button type="button" class="addd" data-slot="${d}|">+ Aggiungi a questo giorno</button></div>`;
+}
+const WX=c=>c===0?['Sereno','sun']:c<=2?['Poco nuvoloso','part']:c===3?['Nuvoloso','cloud']:c<=48?['Nebbia','fog']:c<=57?['Pioviggine','rain']:c<=67?['Pioggia','rain']:c<=77?['Neve','snow']:c<=82?['Rovesci','rain']:c<=86?['Neve','snow']:['Temporale','storm'];
+const WXI={sun:'<circle cx="12" cy="12" r="4.5" fill="#f5b400" stroke="none"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#f5b400"/>',
+ part:'<circle cx="9" cy="9" r="3.5" fill="#f5b400" stroke="none"/><path d="M8 19h9a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.5A3.3 3.3 0 0 0 8 19z" fill="currentColor" stroke="none" opacity=".55"/>',
+ cloud:'<path d="M7 19h10a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 7 19z" fill="currentColor" stroke="none" opacity=".55"/>',
+ fog:'<path d="M4 9h16M3 13h18M5 17h14"/>',
+ rain:'<path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.5A3.3 3.3 0 0 0 7 15z" fill="currentColor" stroke="none" opacity=".55"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3" stroke="#1d7fe0"/>',
+ snow:'<path d="M7 15h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.5A3.3 3.3 0 0 0 7 15z" fill="currentColor" stroke="none" opacity=".55"/><path d="M8 19h.01M12 21h.01M16 19h.01" stroke-width="3"/>',
+ storm:'<path d="M7 14h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.4 1.5A3.3 3.3 0 0 0 7 14z" fill="currentColor" stroke="none" opacity=".55"/><path d="M13 14l-3 4h4l-3 4" stroke="#f5b400"/>'};
+const wxSvg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${WXI[k]}</svg>`;
+let wx=null;try{wx=JSON.parse(localStorage.getItem(LSW)||'null')}catch{}
+async function loadWx(force){
+ const pos=wx?.pos||{lat:45.317,lon:8.857,name:'Vigevano'};
+ if(!force&&wx?.t&&Date.now()-wx.t<30*60e3&&wx.data)return;
+ try{
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.lat}&longitude=${pos.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FRome&forecast_days=2`);
+  if(!r.ok)return;const j=await r.json();
+  wx={pos,t:Date.now(),data:{now:Math.round(j.current.temperature_2m),code:j.current.weather_code,days:j.daily.time.map((d,i)=>({d,code:j.daily.weather_code[i],mx:Math.round(j.daily.temperature_2m_max[i]),mn:Math.round(j.daily.temperature_2m_min[i]),p:j.daily.precipitation_probability_max[i]}))}};
+  try{localStorage.setItem(LSW,JSON.stringify(wx))}catch{}
+  renderBrief();
+ }catch{}
+}
+function wxHtml(){
+ if(!wx?.data)return '<div class="wx"></div>';
+ const w=wx.data,dl=(x,lab)=>x?`<span>${lab}: ${WX(x.code)[0].toLowerCase()}, ${x.mn}°/${x.mx}°${x.p>=20?', pioggia '+x.p+'%':''}</span>`:'';
+ return `<div class="wx"><span class="now">${wxSvg(WX(w.code)[1])}${w.now}°</span><span>${esc(wx.pos.name)} · ${WX(w.code)[0]}</span>${dl(w.days[0],'Oggi')}${dl(w.days[1],'Domani')}<button type="button" id="wx-here">${wx.pos.name==='Vigevano'?'Usa la mia posizione':'Torna a Vigevano'}</button></div>`;
+}
+function upcomingEvents(from){
+ return ofKind('evento').filter(e=>!isWe(e)&&e.cat!=='lea'&&e.end>=from).sort((a,b)=>(a.start+(a.time||'')).localeCompare(b.start+(b.time||'')));
+}
+function renderBrief(){
+ const h=now.getHours(),hi=h<5?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
+ const A=in27(today)?today:Y+'-01-01',dl=dayItems(A);
+ let sum='';
+ if(!in27(today)&&today<A)sum=`Mancano <b>${until(A)} giorni</b> al 2027. Il ${longDate(A)}: ${dl.length?dl.length+(dl.length===1?' cosa':' cose')+' in programma':'niente in programma'}.`;
+ else{
+  const ev=dl.filter(e=>e.kind==='evento'),firstT=dl.find(e=>e.time),dues=dl.filter(e=>e.kind==='scadenza');
+  sum=`Oggi ${ev.length?`<b>${ev.length} ${ev.length===1?'impegno':'impegni'}</b>`+(firstT?`, il primo alle <b>${firstT.time}</b>`:''):'nessun impegno'}${dues.length?`, <b>${dues.length} ${dues.length===1?'scadenza':'scadenze'}</b>`:''}. `;
+  if(!offDay(A))sum+=leaHome(A)?'Lea è <b>a casa da scuola</b>. ':'Lea è a scuola. ';
+  const tm=dstr(dnum(A)+1);if(in27(tm))sum+=`Domani ${offDay(tm)||leaHome(tm)?'Lea è <b>a casa</b>':'Lea va a scuola'}${dayItems(tm).length?', '+dayItems(tm).length+(dayItems(tm).length===1?' cosa':' cose')+' in programma':''}.`;
+ }
+ const nx=upcomingEvents(today).find(e=>e.start>=today&&!(e.start===today&&e.time&&e.time<pad(now.getHours())+':'+pad(now.getMinutes())));
+ const nxH=nx?`<button type="button" class="nextev" data-id="${esc(nx.id)}"><span class="cd">${cdHtml(nx.start)}</span><b>Prossimo: ${esc(nx.title)}</b><span>${longDate(nx.start)}${nx.time?' alle '+timeLbl(nx):''}${nx.who&&nx.who!=='Famiglia'?' · '+esc(nx.who):''}${nx.text?' · '+esc(nx.text.slice(0,90)):''}</span></button>`:'';
+ $('o-brief').innerHTML=`<div><h2>${hi}${me?', '+esc(me):''}</h2><div class="dt">${longDate(today).replace(/^./,c=>c.toUpperCase())} ${today.slice(0,4)}</div></div>${wxHtml()}<div class="sum">${sum}</div>${nxH}`;
+}
 function renderToday(){
- const t0=dnum(today),start=Math.max(t0,dnum(Y+'-01-01'));
- $('o-title').textContent=t0<dnum(Y+'-01-01')?'Verso il 2027':'Oggi, '+longDate(today);
+ const t0=dnum(today),start=Math.max(t0,dnum(Y+'-01-01')),A=dstr(start);
+ renderBrief();
  const late=ofKind('scadenza').filter(e=>!e.done&&e.date&&e.date<today).sort((a,b)=>a.date.localeCompare(b.date));
  $('o-late').innerHTML=late.length?`<div class="late-box"><h3>In ritardo</h3>${late.map(dueHtml).join('')}</div>`:'';
- $('o-days').innerHTML=dayPanel(start,t0)+dayPanel(start+1,t0);
- let h='';const shown=new Set();
- for(let n=start+2;n<start+7;n++){
-  const d=dstr(n);if(!d.startsWith(Y+''))break;
-  const ho=holAt(d),ev=ofKind('evento').filter(e=>e.start<=d&&e.end>=d),lea=!offDay(d)&&ev.some(e=>e.cat==='lea');
-  const evs=ev.filter(e=>!isWe(e)&&e.cat!=='lea'),ot=datedOn(d).filter(e=>!(e.kind==='scadenza'&&e.done));
-  evs.forEach(e=>shown.add(e.id));ot.forEach(e=>shown.add(e.id));
-  h+=`<div class="day ${d===today?'today':''}"><h3>${n===t0?'Oggi':n===t0+1?'Domani':longDate(d).replace(/^./,c=>c.toUpperCase())}${n<=t0+1?`<small>${longDate(d)}</small>`:''}${ho?`<span class="tag" style="background:var(--mute)">${esc(ho.title)}</span>`:''}${lea?'<span class="tag" style="background:var(--c-lea)">Lea a casa</span>':''}</h3>${evs.length+ot.length?[...evs,...ot].map(e=>e.kind==='scadenza'?dueHtml(e):rowHtml(e)).join(''):'<div class="none">Niente in programma.</div>'}</div>`;
- }
- $('o-week').innerHTML=h;
- const lim=start+7;
- const nx=[...ofKind('evento').filter(e=>!isWe(e)&&dnum(e.start)>=lim).map(e=>[e.start,e]),...all().filter(e=>e.kind!=='evento'&&e.date&&dnum(e.date)>=lim&&!e.done).map(e=>[e.date,e])].sort((a,b)=>a[0].localeCompare(b[0])).slice(0,8);
- $('o-next').innerHTML=nx.length?nx.map(x=>rowHtml(x[1])).join(''):'<p class="empty">Niente in vista.</p>';
+ // agenda
+ $('o-agt').textContent=start===t0?'Oggi e domani':'1 e 2 gennaio';
+ $('o-hrs').setAttribute('aria-pressed',hourView);
+ $('o-agenda').innerHTML=hourView?`<div class="days2">${dayPanel(start,t0)+dayPanel(start+1,t0)}</div>`:`<div class="ag">${agendaDay(start,t0)+agendaDay(start+1,t0)}</div>`;
+ // Lea
+ const mon=start-((wday(A)+6)%7);let st='';
+ for(let n=mon;n<mon+14;n++){const d=dstr(n);if(!in27(d)){st+='<div></div>';continue}
+  const hm=leaHome(d);st+=`<div class="${hm?'home1':''} ${ferieOn(d)?'fer':''} ${d===today?'td':''}" title="${hm?'Lea a casa':'Scuola'}">${GG[(wday(d)+6)%7]}<b>${+d.slice(8)}</b>${hm?'casa':'scuola'}</div>`}
+ const breaks=ofKind('evento').filter(e=>e.cat==='lea'&&e.end>=A).sort((a,b)=>a.start.localeCompare(b.start));
+ const cur=breaks.find(e=>e.start<=A),nb=breaks.find(e=>e.start>A);
+ const schoolDays=e=>{let c=0;for(let t=dnum(e.start);t<=dnum(e.end);t++)if(!offDay(dstr(t)))c++;return c};
+ const rng=e=>e.start===e.end?longDate(e.start):'dal '+longDate(e.start)+' al '+longDate(e.end);
+ const leaEv=ofKind('evento').filter(e=>e.who==='Lea'&&e.cat!=='lea'&&e.end>=A&&!isWe(e)).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
+ const mStart=A.slice(0,7),mDays=(()=>{let c=0;const m=+A.slice(5,7),n=new Date(Y,m,0).getDate();for(let g=1;g<=n;g++){const d=A.slice(0,8)+pad(g);if(!offDay(d)&&leaHome(d))c++}return c})();
+ $('o-lea').innerHTML=`<div class="strip">${st}</div><div class="legend"><span><i style="background:var(--c-lea)"></i>a casa</span><span><i style="background:var(--c-ferie)"></i>Bruno in ferie</span></div><div class="facts">${cur?`<p>Ora: <b>${esc(cur.title)}</b>, fino a ${longDate(cur.end)}.</p>`:''}${nb?`<p>Prossima pausa da scuola: <b>${rng(nb)}</b> (${schoolDays(nb)} ${schoolDays(nb)===1?'giorno':'giorni'} di scuola), tra ${until(nb.start)} giorni.</p>`:''}<p>Giorni di scuola a casa in ${MESI[+A.slice(5,7)-1].toLowerCase()}: <b>${mDays}</b>.</p></div>${leaEv.length?'<div class="mini"><h3>Impegni di Lea</h3></div>'+leaEv.map(rowHtml).join(''):''}`;
+ // da fare
+ const lim=dstr(start+14),open=ofKind('scadenza').filter(e=>!e.done&&e.date&&e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+ let td=open.filter(e=>e.date<=lim);const extra=td.length?'':open.slice(0,3);
+ const proj=ofKind('progetto').filter(e=>(e.status||'attivo')==='attivo');
+ $('o-todo').innerHTML=(td.length?td.map(dueHtml).join(''):`<p class="empty" style="padding:0">Niente in scadenza nelle prossime 2 settimane.</p>${extra.length?'<div class="mini"><h3>Le prossime</h3></div>'+extra.map(dueHtml).join(''):''}`)
+  +(proj.length?'<div class="mini"><h3>Progetti attivi</h3></div>'+proj.slice(0,4).map(e=>{const t=e.tasks,dn=t.filter(x=>x.d).length,nxt=t.find(x=>!x.d);return `<button class="row" type="button" data-id="${esc(e.id)}"><i style="background:var(--c-evento)"></i><div><b>${esc(e.title)}</b><span>${nxt?'Prossimo passo: '+esc(nxt.t):'Nessuna attività aperta'}</span></div><em>${t.length?dn+'/'+t.length:''}</em></button>`}).join(''):'');
+ // conto alla rovescia
+ const pick=f=>upcomingEvents(today).filter(f);
+ const cds=[];
+ pick(e=>e.cat==='comp').slice(0,3).forEach(e=>cds.push(e));
+ const fe=pick(e=>e.cat==='ferie')[0];if(fe)cds.push(fe);
+ pick(e=>e.cat==='viaggio').slice(0,2).forEach(e=>cds.push(e));
+ const hol=HOL.find(h=>h.start>=today&&wday(h.start)%6!==0);
+ const cdRow=(e,sub)=>`<button type="button" class="cnt" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><span class="n">${cdHtml(e.start)}</span><div><b>${esc(e.title)}</b><span>${sub}</span></div></button>`;
+ const lab={comp:'Compleanno o festa',ferie:'Ferie',viaggio:'Viaggio',evento:'Evento',tbd:'Da definire'};
+ if(hol)cds.push(hol);
+ const rows=cds.sort((a,b)=>a.start.localeCompare(b.start)).map(e=>e.fixed?cdRow(e,'Festa in settimana · '+longDate(e.start)):cdRow(e,lab[e.cat]+' · '+(e.start===e.end?longDate(e.start):rng(e))+(e.time?' · '+timeLbl(e):'')));
+ $('o-count').innerHTML=rows.length?rows.join(''):'<p class="empty" style="padding:0">Aggiungi ferie, viaggi e compleanni per vederli qui.</p>';
+ // liste
+ const ls=ofKind('lista').filter(e=>e.tasks.some(x=>!x.d)).sort((a,b)=>(b.upd||b.at||0)-(a.upd||a.at||0)).slice(0,2);
+ $('o-lists-w').hidden=!ofKind('lista').length;
+ $('o-lists').innerHTML=ls.length?ls.map(e=>{const op=e.tasks.map((x,i)=>[x,i]).filter(([x])=>!x.d);return `<div class="mini"><h3>${esc(e.title)} <span class="hint">${op.length} da fare</span></h3></div><div class="tasks">${op.slice(0,6).map(([x,i])=>`<label><input type="checkbox" data-task="${esc(e.id)}" data-i="${i}"><span>${esc(x.t)}</span></label>`).join('')}${op.length>6?`<span class="hint">e altre ${op.length-6}</span>`:''}</div>`}).join(''):'<p class="empty" style="padding:0">Tutte le liste sono spuntate.</p>';
+ // note
  const pins=ofKind('nota').filter(e=>e.pin);
  $('o-pins-w').hidden=!pins.length;
- $('o-pins').innerHTML=pins.map(e=>`<button class="card pin" type="button" data-id="${esc(e.id)}"><h3>${esc(e.title)}</h3>${e.text?`<p>${esc(e.text)}</p>`:''}</button>`).join('');
+ $('o-pins').innerHTML=pins.map(e=>`<button class="row" type="button" data-id="${esc(e.id)}"><i style="background:var(--c-lea)"></i><div><b>${esc(e.title)}</b>${e.text?`<span>${esc(e.text.slice(0,120))}</span>`:''}</div><em></em></button>`).join('');
+ // settimana
+ let h='';
+ for(let n=start+2;n<start+9;n++){
+  const d=dstr(n);if(!in27(d))break;const l=dayItems(d);if(!l.length&&!dayTags(d))continue;
+  h+=`<div class="day"><h3>${dayName(n,t0)}${dayTags(d)}</h3>${l.length?l.map(e=>e.kind==='scadenza'?dueHtml(e):rowHtml(e)).join(''):'<div class="none">Niente in programma.</div>'}</div>`;
+ }
+ $('o-week').innerHTML=h||'<p class="empty">Settimana libera.</p>';
 }
 function renderStats(){
  const days=k=>{const s=new Set();ofKind('evento').filter(e=>e.cat===k&&!isWe(e)).forEach(e=>{for(let t=dnum(e.start);t<=dnum(e.end);t++)if(k!=='lea'||!offDay(dstr(t)))s.add(t)});return s.size};
@@ -483,6 +632,7 @@ function route(){
  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 addEventListener('hashchange',route);
+loadWx();setInterval(()=>loadWx(),30*60e3);
 
 /* ---------- editor ---------- */
 function setKind(k){
@@ -578,7 +728,9 @@ $('cal').addEventListener('click',ev=>{
  const b=ev.target.closest('[data-day]');if(b)openDlg(null,b.dataset.day);
 });
 document.addEventListener('click',ev=>{
- const sl=ev.target.closest('[data-slot]');if(sl){const[d,t]=sl.dataset.slot.split('|');openDlg(null,null,{kind:'evento',start:d,end:d,time:t,tend:pad(Math.min(23,hrs(t)+1))+':00',cat:'evento'});return}
+ const sl=ev.target.closest('[data-slot]');if(sl){const[d,t]=sl.dataset.slot.split('|');openDlg(null,null,t?{kind:'evento',start:d,end:d,time:t,tend:pad(Math.min(23,hrs(t)+1))+':00',cat:'evento'}:{kind:'evento',start:d,end:d,cat:'evento'});return}
+ const hv=ev.target.closest('#o-hrs');if(hv){hourView=!hourView;try{localStorage.setItem(LSH,hourView?'1':'0')}catch{}renderToday();return}
+ const wh=ev.target.closest('#wx-here');if(wh){if(wx?.pos&&wx.pos.name!=='Vigevano'){wx={pos:{lat:45.317,lon:8.857,name:'Vigevano'}};loadWx(true);return}if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{wx={pos:{lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),name:'Qui'}};loadWx(true)},()=>status('Posizione non disponibile'));return}
  const n=ev.target.closest('[data-new]');if(n){kind=n.dataset.new;openDlg(null,null,{kind});return}
  const b=ev.target.closest('[data-id]');if(b&&!b.closest('#cal')&&items[b.dataset.id]){if($('dlg').open)$('dlg').close();openDlg(items[b.dataset.id])}
 });
@@ -713,19 +865,18 @@ $('go').addEventListener('click',parse);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();parse()}});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setMic(on){listening=on;$('mic').classList.toggle('on',on);$('mic').querySelector('span').textContent=on?'Stop':'Parla';if(on)qmsg('Ti ascolto… tocca Stop quando hai finito.')}
-if(SR){
- $('mic').hidden=false;
- $('mic').addEventListener('click',()=>{
-  if(listening){rec&&rec.stop();return}
-  base=$('q').value.trim();
-  rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=true;
-  let stopped=false;
-  rec.onresult=ev=>{let fin='',part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;ev.results[i].isFinal?fin+=t:part+=t}if(fin)base=(base+' '+fin).trim();$('q').value=(base+' '+part).trim()};
-  rec.onerror=ev=>{qmsg(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Microfono non autorizzato: puoi scrivere.':'Dettatura interrotta, riprova.');stopped=true};
-  rec.onend=()=>{setMic(false);if(!stopped&&$('q').value.trim())parse()};
-  try{rec.start();setMic(true)}catch{qmsg('Dettatura non partita, riprova.')}
- });
-}
+function kbDictation(why){$('q').focus();qmsg((why?why+' ':'')+'Tocca il microfono della tastiera e detta, poi premi Aggiungi.')}
+$('mic').addEventListener('click',()=>{
+ if(!SR){kbDictation('');return}
+ if(listening){rec&&rec.stop();return}
+ base=$('q').value.trim();
+ rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=true;
+ let stopped=false,got=false;
+ rec.onresult=ev=>{got=true;let fin='',part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;ev.results[i].isFinal?fin+=t:part+=t}if(fin)base=(base+' '+fin).trim();$('q').value=(base+' '+part).trim()};
+ rec.onerror=ev=>{stopped=true;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'||ev.error==='audio-capture')kbDictation('Qui il microfono dell\'app non è disponibile.');else if(ev.error==='no-speech')qmsg('Non ho sentito niente, riprova.');else qmsg('Dettatura interrotta, riprova.')};
+ rec.onend=()=>{setMic(false);if(!stopped&&$('q').value.trim())parse()};
+ try{rec.start();setMic(true)}catch{kbDictation('')}
+});
 
 /* ---------- login + sync ---------- */
 // msg: link mancante o sbagliato (si dimentica la chiave); senza msg: solo cambio persona
