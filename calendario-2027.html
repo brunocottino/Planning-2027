@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planning 2027</title>
-<meta name="claude:search" content="Calendario annuale 2027 modificabile, con i dodici mesi in griglia come un calendario da tavolo. Si toccano i giorni per aggiungere periodi colorati per categoria: festività, ferie, figli a casa, compleanni, eventi, viaggi. Elenco degli impegni in ordine di data e conteggio dei giorni per categoria. Simile a un planner di famiglia o a un wall planner.">
+<meta name="claude:search" content="Calendario annuale 2027 modificabile, con i dodici mesi in griglia come un calendario da tavolo. Si toccano i giorni, oppure si scrive o si detta a voce un impegno, per aggiungere periodi colorati per categoria e persona: festività, ferie, figli a casa, compleanni, eventi, viaggi. Elenco degli impegni in ordine di data e conteggio dei giorni per categoria. Simile a un planner di famiglia o a un wall planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -70,18 +70,35 @@ dialog::backdrop{background:#0008}
 .dayl .row{padding:8px 10px}
 .note{font-size:13px;color:var(--mute);padding:0 0 30px}
 .status{font-size:13px;opacity:.85;margin-top:10px}
+.quick{display:flex;gap:8px;padding:14px 0 0;flex-wrap:wrap}
+.quick input{flex:1 1 260px;font-size:16px;min-height:48px;padding:0 14px;border-radius:24px;border:1px solid var(--line);background:var(--card)}
+.mic,.go{min-height:48px;min-width:48px;border-radius:24px;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 16px;font-weight:600}
+.mic{background:var(--c-lea);color:#fff}.mic.on{background:#d0342c;animation:pulse 1.2s infinite}
+.mic svg{width:20px;height:20px}
+.go{background:var(--ink);color:var(--bg)}
+.qmsg{font-size:13px;color:var(--mute);min-height:20px;padding:6px 4px 0}
+@keyframes pulse{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.who{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.who .chip{min-height:34px;font-size:13px}
 @media(prefers-reduced-motion:no-preference){.d,.chip{transition:background .15s,opacity .15s}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>Planning 2027</h1>
-<p>Festività, ferie, periodi in cui Lea è a casa, compleanni ed eventi. Tocca un giorno per aggiungere o modificare.</p>
+<p>Festività, ferie, periodi in cui Lea è a casa, compleanni ed eventi. Tocca un giorno, scrivi o detta un impegno per aggiungerlo.</p>
 <div class="stats" id="stats"></div>
 <div class="status" id="status">Caricamento…</div>
 </div></header>
 
 <div class="wrap">
+<div class="quick">
+<input id="q" placeholder="Es. ferie dal 2 al 16 agosto, oppure compleanno di Daniela il 14 maggio" aria-label="Aggiungi a parole">
+<button class="mic" id="mic" hidden aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Parla</span></button>
+<button class="go" id="go">Aggiungi</button>
+</div>
+<div class="qmsg" id="qmsg">Scrivi o detta l'impegno: lo interpreto e ti chiedo conferma prima di salvarlo.</div>
 <div class="bar" id="bar"></div>
 <div class="months" id="months"></div>
 <section class="sec">
@@ -96,7 +113,7 @@ dialog::backdrop{background:#0008}
 <h3 id="dt">Nuovo</h3>
 <div class="dayl" id="dayl"></div>
 <label>Titolo<input id="f-title" required maxlength="80" placeholder="Es. Settimana bianca"></label>
-<label>Categoria<select id="f-cat"></select></label>
+<div class="two"><label>Categoria<select id="f-cat"></select></label><label>Chi<select id="f-who"></select></label></div>
 <div class="two">
 <label>Dal<input type="date" id="f-start" min="2027-01-01" max="2027-12-31" required></label>
 <label>Al<input type="date" id="f-end" min="2027-01-01" max="2027-12-31" required></label>
@@ -120,11 +137,12 @@ const CATS=[
  {id:'viaggio',name:'Viaggi e desideri',c:'var(--c-viaggio)'},
  {id:'tbd',name:'Da definire',c:'var(--c-tbd)'}
 ];
+const WHO=['Bruno','Daniela','Lea','Famiglia'];
 const HOL=[['01-01','Capodanno'],['01-06','Epifania'],['03-28','Pasqua'],['03-29','Lunedì dell\'Angelo'],['04-25','Festa della Liberazione'],['05-01','Festa dei Lavoratori'],['06-02','Festa della Repubblica'],['08-15','Ferragosto'],['11-01','Ognissanti'],['12-08','Immacolata Concezione'],['12-25','Natale'],['12-26','Santo Stefano']].map(([d,n])=>({id:'h'+d,title:n,cat:'hol',start:Y+'-'+d,end:Y+'-'+d,fixed:true}));
 const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 const GG=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
 const LS='planning2027-events';
-let events={},hidden=new Set(),db=null,editing=null;
+let events={},hidden=new Set(),hidWho=new Set(),db=null,editing=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -136,10 +154,11 @@ const now=new Date(),todayIso=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pa
 const holAt=d=>HOL.find(h=>h.start===d);
 const valid=e=>e&&typeof e.title==='string'&&/^\d{4}-\d\d-\d\d$/.test(e.start)&&/^\d{4}-\d\d-\d\d$/.test(e.end);
 const list=()=>Object.values(events).filter(valid);
-const onDay=d=>list().filter(e=>e.start<=d&&e.end>=d&&!hidden.has(e.cat));
+const shown=e=>!hidden.has(e.cat)&&!hidWho.has(e.who||'Famiglia');
+const onDay=d=>list().filter(e=>e.start<=d&&e.end>=d&&shown(e));
 
 function renderBar(){
- $('bar').innerHTML=CATS.map(c=>`<button class="chip" data-cat="${c.id}" aria-pressed="${!hidden.has(c.id)}"><i style="background:${c.c}"></i>${c.name}</button>`).join('')+'<button class="add" id="b-add">+ Aggiungi</button>';
+ $('bar').innerHTML=CATS.map(c=>`<button class="chip" data-cat="${c.id}" aria-pressed="${!hidden.has(c.id)}"><i style="background:${c.c}"></i>${c.name}</button>`).join('')+'<button class="add" id="b-add">+ Aggiungi</button><div class="who">'+WHO.map(w=>`<button class="chip" data-who="${w}" aria-pressed="${!hidWho.has(w)}">${w}</button>`).join('')+'</div>';
 }
 function renderMonths(){
  let h='';
@@ -160,10 +179,10 @@ function renderMonths(){
 function rowHtml(e){
  const c=e.fixed?{c:'var(--hol)',name:'Festività'}:catOf(e.cat);
  const n=days(e.start,e.end);
- return `<button class="row" type="button" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><i style="background:${c.c}"></i><div><b>${esc(e.title)}</b><span>${c.name}${e.note?' · '+esc(e.note):''}</span></div><em>${fmt(e.start)}${e.end!==e.start?' – '+fmt(e.end):''}${n>1?' · '+n+' gg':''}</em></button>`;
+ return `<button class="row" type="button" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><i style="background:${c.c}"></i><div><b>${esc(e.title)}</b><span>${e.fixed?'':esc(e.who||'Famiglia')+' · '}${c.name}${e.note?' · '+esc(e.note):''}</span></div><em>${fmt(e.start)}${e.end!==e.start?' – '+fmt(e.end):''}${n>1?' · '+n+' gg':''}</em></button>`;
 }
 function renderList(){
- const all=[...HOL,...list().filter(e=>!hidden.has(e.cat))].sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
+ const all=[...HOL,...list().filter(shown)].sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
  $('list').innerHTML=all.map(rowHtml).join('');
 }
 function renderStats(){
@@ -174,18 +193,21 @@ function renderStats(){
 }
 function render(){renderMonths();renderList();renderStats()}
 
-function openDlg(e,day){
- editing=e&&!e.fixed?e:null;
+function openDlg(e,day,draft){
+ editing=e&&!e.fixed&&!draft?e:null;
  $('dt').textContent=editing?'Modifica':day?'Giorno '+fmt(day):'Nuovo impegno';
  const d=day||e?.start||todayIso.startsWith(Y+'')&&todayIso||Y+'-01-01';
  let dl='';
  if(day&&!e){const ho=holAt(day),ev=onDay(day);dl=(ho?rowHtml(ho):'')+ev.map(rowHtml).join('');if(dl)dl+='<span style="font-size:13px;color:var(--mute)">Oppure aggiungi un nuovo impegno:</span>'}
  $('dayl').innerHTML=dl;
- $('f-title').value=editing?.title||'';
- $('f-cat').value=editing?.cat||'ferie';
- $('f-start').value=editing?.start||d;
- $('f-end').value=editing?.end||d;
- $('f-note').value=editing?.note||'';
+ const src=draft||editing;
+ if(draft)$('dt').textContent='Conferma';
+ $('f-title').value=src?.title||'';
+ $('f-cat').value=src?.cat||'ferie';
+ $('f-who').value=src?.who||'Bruno';
+ $('f-start').value=src?.start||d;
+ $('f-end').value=src?.end||src?.start||d;
+ $('f-note').value=src?.note||'';
  $('b-del').hidden=!editing;
  $('dlg').showModal();
 }
@@ -200,6 +222,7 @@ async function remove(id){
 function persist(){try{localStorage.setItem(LS,JSON.stringify(events))}catch{}}
 function status(t){$('status').textContent=t}
 
+$('f-who').innerHTML=WHO.map(w=>`<option>${w}</option>`).join('');
 $('f-cat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
 try{events=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch{events={}}
 renderBar();render();
@@ -207,7 +230,7 @@ renderBar();render();
 $('bar').addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;
  if(b.id==='b-add')return openDlg(null,null);
- const c=b.dataset.cat;hidden.has(c)?hidden.delete(c):hidden.add(c);renderBar();render();
+ if(b.dataset.who){const w=b.dataset.who;hidWho.has(w)?hidWho.delete(w):hidWho.add(w)}else{const c=b.dataset.cat;hidden.has(c)?hidden.delete(c):hidden.add(c)}renderBar();render();
 });
 $('months').addEventListener('click',ev=>{const b=ev.target.closest('[data-day]');if(b)openDlg(null,b.dataset.day)});
 const pick=ev=>{const b=ev.target.closest('[data-id]');if(b&&events[b.dataset.id]){$('dlg').open&&$('dlg').close();openDlg(events[b.dataset.id])}};
@@ -218,11 +241,59 @@ $('f-start').addEventListener('change',()=>{if($('f-end').value<$('f-start').val
 $('form').addEventListener('submit',ev=>{
  ev.preventDefault();
  let s=$('f-start').value,en=$('f-end').value;if(en<s)[s,en]=[en,s];
- const e={id:editing?.id||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:$('f-title').value.trim(),cat:$('f-cat').value,start:s,end:en,note:$('f-note').value.trim()};
+ const e={id:editing?.id||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:$('f-title').value.trim(),cat:$('f-cat').value,who:$('f-who').value,start:s,end:en,note:$('f-note').value.trim()};
  if(!e.title)return;
  save(e);$('dlg').close();
 });
 
+
+let sample=null,dict=null,listening=false,busy=false;
+const qmsg=t=>$('qmsg').textContent=t;
+async function parse(){
+ const txt=$('q').value.trim();if(!txt||busy)return;
+ if(!sample){qmsg('Interpretazione automatica non disponibile qui: compila il modulo.');return openDlg(null,null,{title:txt})}
+ busy=true;$('go').disabled=true;qmsg('Sto interpretando…');
+ try{
+  const prompt=`Oggi è ${todayIso}. Trasforma questa frase in un impegno del calendario dell'anno 2027 di una famiglia italiana (Bruno, la moglie Daniela, la figlia Lea).
+Frase: """${txt}"""
+Rispondi solo con JSON: {"title": titolo breve in italiano, "cat": una tra "ferie" (ferie di Bruno), "lea" (Lea a casa da scuola), "comp" (compleanno), "evento" (eventi, feste, appuntamenti), "viaggio" (viaggi e desideri), "tbd" (non chiaro), "who": una tra "Bruno","Daniela","Lea","Famiglia", "start": "2027-MM-DD", "end": "2027-MM-DD" (uguale a start se un giorno solo), "note": dettagli utili o ""}.
+Se manca l'anno usa il 2027. Se la data è vaga (es. "a luglio") usa l'intero periodo e spiegalo in note.`;
+  const r=await sample.json(prompt,{modelTier:'quick'});
+  const ok=/^2027-\d\d-\d\d$/;
+  const d={title:String(r?.title||txt).slice(0,80),cat:CATS.some(c=>c.id===r?.cat)?r.cat:'tbd',who:WHO.includes(r?.who)?r.who:'Famiglia',start:ok.test(r?.start)?r.start:'',end:ok.test(r?.end)?r.end:'',note:String(r?.note||'').slice(0,300)};
+  if(!d.start)d.start=d.end||Y+'-01-01';if(!d.end||d.end<d.start)d.end=d.start;
+  qmsg('Controlla e salva.');$('q').value='';
+  openDlg(null,null,d);
+ }catch(err){
+  qmsg(err?.code==='not_granted'?'Permesso negato: compila il modulo a mano.':err?.code==='rate_limited'?'Troppe richieste, riprova tra poco.':'Non sono riuscito a interpretarla: compila il modulo.');
+  if(err?.code!=='rate_limited')openDlg(null,null,{title:txt});
+ }finally{busy=false;$('go').disabled=false}
+}
+$('go').addEventListener('click',parse);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();parse()}});
+let base='';
+$('mic').addEventListener('click',()=>{
+ if(!dict)return;
+ if(listening){dict.stop().catch(()=>{});return}
+ base=$('q').value.trim();
+ dict.start().catch(err=>{qmsg(err?.code==='not_granted'||err?.message==='not_granted'?'Microfono non autorizzato: puoi scrivere.':'Dettatura non partita, riprova.');if(String(err?.code||err?.message).includes('not_granted'))$('mic').hidden=true});
+});
+(async()=>{
+ try{sample=await window.claude?.use('sample')}catch{}
+ try{
+  dict=await window.claude?.use('dictation');
+  if(dict){
+   $('mic').hidden=false;
+   dict.onPartial(({text})=>{$('q').value=(base+' '+text).trim()});
+   dict.onFinal(({text})=>{base=(base+' '+text).trim();$('q').value=base});
+   dict.onState(({state,reason})=>{
+    listening=state==='listening';$('mic').classList.toggle('on',listening);$('mic').querySelector('span').textContent=listening?'Stop':'Parla';
+    if(listening)qmsg('Ti ascolto… tocca Stop quando hai finito.');
+    else if(reason==='stopped'||reason==='viewer_stopped'){if($('q').value.trim())parse()}
+   });
+  }
+ }catch{}
+})();
 const timer=setTimeout(()=>status('Salvataggio online non disponibile: le modifiche restano su questo dispositivo.'),10000);
 (async()=>{
  try{
