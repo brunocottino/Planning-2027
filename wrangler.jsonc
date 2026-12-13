@@ -1,0 +1,15 @@
+// Planning 2027 su Cloudflare, come Radar Certificati: Cloudflare Workers Builds legge questo file a ogni push.
+// web/ è la pagina; worker/index.js serve le API /api/* e tiene i dati in un Durable Object (SQLite, piano gratuito).
+// Indirizzo: planning-2027.<account>.workers.dev. Variabili da mettere nel pannello Cloudflare (Settings > Variables and Secrets):
+//   PASSWORD           obbligatoria: la password di famiglia (tipo Secret)
+//   ANTHROPIC_API_KEY  facoltativa: senza, la frase scritta o dettata apre il modulo da compilare a mano (tipo Secret)
+{
+  "name": "planning-2027",
+  "compatibility_date": "2026-11-01",
+  "main": "worker/index.js",
+  "assets": { "directory": "./web", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "workers_dev": true,
+  "keep_vars": true,
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Famiglia" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Famiglia"] }]
+}

@@ -1,0 +1,458 @@
+{
+"seg1": {
+"cat": "lea",
+"end": "2027-01-06",
+"note": "Vacanze di Natale",
+"start": "2027-01-01",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"seg2": {
+"cat": "lea",
+"end": "2027-02-09",
+"note": "Carnevale",
+"start": "2027-02-08",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"seg3": {
+"cat": "lea",
+"end": "2027-03-30",
+"note": "Vacanze di Pasqua",
+"start": "2027-03-25",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"seg4": {
+"cat": "lea",
+"end": "2027-06-02",
+"note": "Ponte del 2 giugno",
+"start": "2027-05-31",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"seg5": {
+"cat": "lea",
+"end": "2027-06-08",
+"note": "",
+"start": "2027-06-08",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-01-02": {
+"cat": "lea",
+"end": "2027-01-03",
+"note": "Weekend",
+"start": "2027-01-02",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-01-09": {
+"cat": "lea",
+"end": "2027-01-10",
+"note": "Weekend",
+"start": "2027-01-09",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-01-16": {
+"cat": "lea",
+"end": "2027-01-17",
+"note": "Weekend",
+"start": "2027-01-16",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-01-23": {
+"cat": "lea",
+"end": "2027-01-24",
+"note": "Weekend",
+"start": "2027-01-23",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-01-30": {
+"cat": "lea",
+"end": "2027-01-31",
+"note": "Weekend",
+"start": "2027-01-30",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-02-06": {
+"cat": "lea",
+"end": "2027-02-07",
+"note": "Weekend",
+"start": "2027-02-06",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-02-13": {
+"cat": "lea",
+"end": "2027-02-14",
+"note": "Weekend",
+"start": "2027-02-13",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-02-20": {
+"cat": "lea",
+"end": "2027-02-21",
+"note": "Weekend",
+"start": "2027-02-20",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-02-27": {
+"cat": "lea",
+"end": "2027-02-28",
+"note": "Weekend",
+"start": "2027-02-27",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-03-06": {
+"cat": "lea",
+"end": "2027-03-07",
+"note": "Weekend",
+"start": "2027-03-06",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-03-13": {
+"cat": "lea",
+"end": "2027-03-14",
+"note": "Weekend",
+"start": "2027-03-13",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-03-20": {
+"cat": "lea",
+"end": "2027-03-21",
+"note": "Weekend",
+"start": "2027-03-20",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-03-27": {
+"cat": "lea",
+"end": "2027-03-28",
+"note": "Weekend",
+"start": "2027-03-27",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-04-03": {
+"cat": "lea",
+"end": "2027-04-04",
+"note": "Weekend",
+"start": "2027-04-03",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-04-10": {
+"cat": "lea",
+"end": "2027-04-11",
+"note": "Weekend",
+"start": "2027-04-10",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-04-17": {
+"cat": "lea",
+"end": "2027-04-18",
+"note": "Weekend",
+"start": "2027-04-17",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-04-24": {
+"cat": "lea",
+"end": "2027-04-25",
+"note": "Weekend",
+"start": "2027-04-24",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-05-01": {
+"cat": "lea",
+"end": "2027-05-02",
+"note": "Weekend",
+"start": "2027-05-01",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-05-08": {
+"cat": "lea",
+"end": "2027-05-09",
+"note": "Weekend",
+"start": "2027-05-08",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-05-15": {
+"cat": "lea",
+"end": "2027-05-16",
+"note": "Weekend",
+"start": "2027-05-15",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-05-22": {
+"cat": "lea",
+"end": "2027-05-23",
+"note": "Weekend",
+"start": "2027-05-22",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-05-29": {
+"cat": "lea",
+"end": "2027-05-30",
+"note": "Weekend",
+"start": "2027-05-29",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-06-05": {
+"cat": "lea",
+"end": "2027-06-06",
+"note": "Weekend",
+"start": "2027-06-05",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-06-12": {
+"cat": "lea",
+"end": "2027-06-13",
+"note": "Weekend",
+"start": "2027-06-12",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-06-19": {
+"cat": "lea",
+"end": "2027-06-20",
+"note": "Weekend",
+"start": "2027-06-19",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-06-26": {
+"cat": "lea",
+"end": "2027-06-27",
+"note": "Weekend",
+"start": "2027-06-26",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-07-03": {
+"cat": "lea",
+"end": "2027-07-04",
+"note": "Weekend",
+"start": "2027-07-03",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-07-10": {
+"cat": "lea",
+"end": "2027-07-11",
+"note": "Weekend",
+"start": "2027-07-10",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-07-17": {
+"cat": "lea",
+"end": "2027-07-18",
+"note": "Weekend",
+"start": "2027-07-17",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-07-24": {
+"cat": "lea",
+"end": "2027-07-25",
+"note": "Weekend",
+"start": "2027-07-24",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-07-31": {
+"cat": "lea",
+"end": "2027-08-01",
+"note": "Weekend",
+"start": "2027-07-31",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-08-07": {
+"cat": "lea",
+"end": "2027-08-08",
+"note": "Weekend",
+"start": "2027-08-07",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-08-14": {
+"cat": "lea",
+"end": "2027-08-15",
+"note": "Weekend",
+"start": "2027-08-14",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-08-21": {
+"cat": "lea",
+"end": "2027-08-22",
+"note": "Weekend",
+"start": "2027-08-21",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-08-28": {
+"cat": "lea",
+"end": "2027-08-29",
+"note": "Weekend",
+"start": "2027-08-28",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-09-04": {
+"cat": "lea",
+"end": "2027-09-05",
+"note": "Weekend",
+"start": "2027-09-04",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-09-11": {
+"cat": "lea",
+"end": "2027-09-12",
+"note": "Weekend",
+"start": "2027-09-11",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-09-18": {
+"cat": "lea",
+"end": "2027-09-19",
+"note": "Weekend",
+"start": "2027-09-18",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-09-25": {
+"cat": "lea",
+"end": "2027-09-26",
+"note": "Weekend",
+"start": "2027-09-25",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-10-02": {
+"cat": "lea",
+"end": "2027-10-03",
+"note": "Weekend",
+"start": "2027-10-02",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-10-09": {
+"cat": "lea",
+"end": "2027-10-10",
+"note": "Weekend",
+"start": "2027-10-09",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-10-16": {
+"cat": "lea",
+"end": "2027-10-17",
+"note": "Weekend",
+"start": "2027-10-16",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-10-23": {
+"cat": "lea",
+"end": "2027-10-24",
+"note": "Weekend",
+"start": "2027-10-23",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-10-30": {
+"cat": "lea",
+"end": "2027-10-31",
+"note": "Weekend",
+"start": "2027-10-30",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-11-06": {
+"cat": "lea",
+"end": "2027-11-07",
+"note": "Weekend",
+"start": "2027-11-06",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-11-13": {
+"cat": "lea",
+"end": "2027-11-14",
+"note": "Weekend",
+"start": "2027-11-13",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-11-20": {
+"cat": "lea",
+"end": "2027-11-21",
+"note": "Weekend",
+"start": "2027-11-20",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-11-27": {
+"cat": "lea",
+"end": "2027-11-28",
+"note": "Weekend",
+"start": "2027-11-27",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-12-04": {
+"cat": "lea",
+"end": "2027-12-05",
+"note": "Weekend",
+"start": "2027-12-04",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-12-11": {
+"cat": "lea",
+"end": "2027-12-12",
+"note": "Weekend",
+"start": "2027-12-11",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-12-18": {
+"cat": "lea",
+"end": "2027-12-19",
+"note": "Weekend",
+"start": "2027-12-18",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+},
+"we-2027-12-25": {
+"cat": "lea",
+"end": "2027-12-26",
+"note": "Weekend",
+"start": "2027-12-25",
+"title": "Lea a casa da scuola",
+"who": "Lea"
+}
+}
