@@ -103,10 +103,10 @@ dialog::backdrop{background:#0008}
 <div class="months" id="months"></div>
 <section class="sec">
 <h2>Tutti gli impegni</h2>
-<p>In ordine di data. Le festività nazionali sono già incluse e non si modificano.</p>
+<p>In ordine di data. Le festività nazionali sono già incluse e non si modificano. I weekend di Lea a casa si vedono nei mesi ma non sono elencati qui.</p>
 <div class="list" id="list"></div>
 </section>
-<p class="note">I periodi "Da definire" sono quelli segnati a penna sul calendario cartaceo: aprili e scegli la categoria giusta.</p>
+
 </div>
 
 <dialog id="dlg"><form class="dlg" id="form">
@@ -182,7 +182,7 @@ function rowHtml(e){
  return `<button class="row" type="button" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><i style="background:${c.c}"></i><div><b>${esc(e.title)}</b><span>${e.fixed?'':esc(e.who||'Famiglia')+' · '}${c.name}${e.note?' · '+esc(e.note):''}</span></div><em>${fmt(e.start)}${e.end!==e.start?' – '+fmt(e.end):''}${n>1?' · '+n+' gg':''}</em></button>`;
 }
 function renderList(){
- const all=[...HOL,...list().filter(shown)].sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
+ const all=[...HOL,...list().filter(e=>shown(e)&&!String(e.id).startsWith('we-'))].sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
  $('list').innerHTML=all.map(rowHtml).join('');
 }
 function renderStats(){
