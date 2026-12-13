@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planning 2027</title>
+<meta name="claude:search" content="Calendario annuale 2027 modificabile, con i dodici mesi in griglia come un calendario da tavolo. Si toccano i giorni per aggiungere periodi colorati per categoria: festività, ferie, figli a casa, compleanni, eventi, viaggi. Elenco degli impegni in ordine di data e conteggio dei giorni per categoria. Simile a un planner di famiglia o a un wall planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1220);--ink:light-dark(#141a2b,#e9ecf5);--mute:light-dark(#5d6478,#9aa2b8);
+--line:light-dark(#e3e6ee,#232a3d);--card:light-dark(#f4f6fa,#151b2d);--band:#1240e0;--hol:light-dark(#dfe2ea,#2b3247);
+--c-ferie:#1240e0;--c-lea:#ff7a1a;--c-comp:#d6338a;--c-evento:#0f9d8a;--c-viaggio:#7a4be0;--c-tbd:#8a8f9c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--c-lea);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:22px 16px 18px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px}
+header .wrap{padding:0}
+header h1{font-size:clamp(32px,6vw,52px);font-weight:700}
+header p{margin:6px 0 14px;opacity:.85;max-width:62ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px}
+.stat b{display:block;font:600 28px/1 Outfit,sans-serif}
+.stat span{font-size:13px;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 13px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.chip i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chip[aria-pressed=false]{opacity:.4}
+.add{margin-inline-start:auto;background:var(--ink);color:var(--bg);border:0;font-weight:600;padding:0 18px;min-height:44px;border-radius:22px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px;padding:18px 0 28px}
+.m{background:var(--card);border-radius:14px;padding:12px}
+.m h3{font-size:20px;margin:2px 4px 10px;display:flex;justify-content:space-between}
+.m h3 small{font:500 12px Inter,sans-serif;color:var(--mute);align-self:end}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.dn{font-size:11px;color:var(--mute);text-align:center;padding-bottom:4px}
+.d{position:relative;aspect-ratio:1/1.05;border:0;border-radius:6px;background:transparent;padding:3px 0 0;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.d:hover{background:var(--line)}
+.d.we{color:var(--mute)}
+.d.hol{background:var(--hol);font-weight:700;color:var(--ink)}
+.d.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.d .s{display:flex;flex-direction:column;gap:2px;width:100%;padding:0 2px}
+.d .s i{height:4px;border-radius:2px;display:block}
+.sec{padding:8px 0 40px}
+.sec h2{font-size:28px;margin:12px 0 4px}
+.sec>p{color:var(--mute);margin:0 0 14px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:10px;padding:10px 12px;border:0;text-align:start;width:100%}
+.row i{align-self:stretch;border-radius:3px}
+.row b{display:block;font-weight:600}
+.row span{font-size:13px;color:var(--mute)}
+.row em{font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap}
+.empty{color:var(--mute);padding:12px 0}
+dialog{border:0;border-radius:16px;padding:0;width:min(440px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0008}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h3{font-size:24px}
+.dlg label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.dlg input,.dlg select,.dlg textarea{font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btns button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.btns .pri{background:var(--ink);color:var(--bg);border:0;font-weight:600}
+.btns .del{color:#d0342c;margin-inline-end:auto}
+.dayl{display:grid;gap:6px}
+.dayl .row{padding:8px 10px}
+.note{font-size:13px;color:var(--mute);padding:0 0 30px}
+.status{font-size:13px;opacity:.85;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.d,.chip{transition:background .15s,opacity .15s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Planning 2027</h1>
+<p>Festività, ferie, periodi in cui Lea è a casa, compleanni ed eventi. Tocca un giorno per aggiungere o modificare.</p>
+<div class="stats" id="stats"></div>
+<div class="status" id="status">Caricamento…</div>
+</div></header>
+
+<div class="wrap">
+<div class="bar" id="bar"></div>
+<div class="months" id="months"></div>
+<section class="sec">
+<h2>Tutti gli impegni</h2>
+<p>In ordine di data. Le festività nazionali sono già incluse e non si modificano.</p>
+<div class="list" id="list"></div>
+</section>
+<p class="note">I periodi "Da definire" sono quelli segnati a penna sul calendario cartaceo: aprili e scegli la categoria giusta.</p>
+</div>
+
+<dialog id="dlg"><form class="dlg" id="form">
+<h3 id="dt">Nuovo</h3>
+<div class="dayl" id="dayl"></div>
+<label>Titolo<input id="f-title" required maxlength="80" placeholder="Es. Settimana bianca"></label>
+<label>Categoria<select id="f-cat"></select></label>
+<div class="two">
+<label>Dal<input type="date" id="f-start" min="2027-01-01" max="2027-12-31" required></label>
+<label>Al<input type="date" id="f-end" min="2027-01-01" max="2027-12-31" required></label>
+</div>
+<label>Note<textarea id="f-note" rows="2" maxlength="300"></textarea></label>
+<div class="btns">
+<button type="button" class="del" id="b-del" hidden>Elimina</button>
+<button type="button" id="b-cancel">Annulla</button>
+<button type="submit" class="pri">Salva</button>
+</div>
+</form></dialog>
+
+<script>
+{
+const Y=2027;
+const CATS=[
+ {id:'ferie',name:'Ferie Bruno',c:'var(--c-ferie)'},
+ {id:'lea',name:'Lea a casa',c:'var(--c-lea)'},
+ {id:'comp',name:'Compleanni',c:'var(--c-comp)'},
+ {id:'evento',name:'Eventi e feste',c:'var(--c-evento)'},
+ {id:'viaggio',name:'Viaggi e desideri',c:'var(--c-viaggio)'},
+ {id:'tbd',name:'Da definire',c:'var(--c-tbd)'}
+];
+const HOL=[['01-01','Capodanno'],['01-06','Epifania'],['03-28','Pasqua'],['03-29','Lunedì dell\'Angelo'],['04-25','Festa della Liberazione'],['05-01','Festa dei Lavoratori'],['06-02','Festa della Repubblica'],['08-15','Ferragosto'],['11-01','Ognissanti'],['12-08','Immacolata Concezione'],['12-25','Natale'],['12-26','Santo Stefano']].map(([d,n])=>({id:'h'+d,title:n,cat:'hol',start:Y+'-'+d,end:Y+'-'+d,fixed:true}));
+const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const GG=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+const LS='planning2027-events';
+let events={},hidden=new Set(),db=null,editing=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=(m,d)=>Y+'-'+pad(m+1)+'-'+pad(d);
+const catOf=id=>CATS.find(c=>c.id===id)||CATS[5];
+const fmt=s=>{const[,m,d]=s.split('-').map(Number);return d+' '+MESI[m-1].slice(0,3).toLowerCase()};
+const days=(a,b)=>Math.round((Date.UTC(...b.split('-').map((v,i)=>i==1?v-1:+v))-Date.UTC(...a.split('-').map((v,i)=>i==1?v-1:+v)))/864e5)+1;
+const now=new Date(),todayIso=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+const holAt=d=>HOL.find(h=>h.start===d);
+const valid=e=>e&&typeof e.title==='string'&&/^\d{4}-\d\d-\d\d$/.test(e.start)&&/^\d{4}-\d\d-\d\d$/.test(e.end);
+const list=()=>Object.values(events).filter(valid);
+const onDay=d=>list().filter(e=>e.start<=d&&e.end>=d&&!hidden.has(e.cat));
+
+function renderBar(){
+ $('bar').innerHTML=CATS.map(c=>`<button class="chip" data-cat="${c.id}" aria-pressed="${!hidden.has(c.id)}"><i style="background:${c.c}"></i>${c.name}</button>`).join('')+'<button class="add" id="b-add">+ Aggiungi</button>';
+}
+function renderMonths(){
+ let h='';
+ for(let m=0;m<12;m++){
+  const first=(new Date(Y,m,1).getDay()+6)%7,n=new Date(Y,m+1,0).getDate();
+  const cnt=list().filter(e=>e.start.slice(5,7)<=pad(m+1)&&e.end.slice(5,7)>=pad(m+1)).length;
+  h+=`<div class="m"><h3>${MESI[m]}<small>${cnt?cnt+' impegni':''}</small></h3><div class="g">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
+  for(let d=1;d<=n;d++){
+   const k=iso(m,d),wd=(first+d-1)%7,ho=holAt(k),ev=onDay(k);
+   const cls=['d',wd>4?'we':'',ho?'hol':'',k===todayIso?'today':''].join(' ');
+   const tip=[ho?.title,...ev.map(e=>e.title)].filter(Boolean).join(', ');
+   h+=`<button class="${cls}" data-day="${k}" title="${esc(tip)}" aria-label="${d} ${MESI[m]}${tip?': '+esc(tip):''}">${d}<span class="s">${ev.slice(0,4).map(e=>`<i style="background:${catOf(e.cat).c}"></i>`).join('')}</span></button>`;
+  }
+  h+='</div></div>';
+ }
+ $('months').innerHTML=h;
+}
+function rowHtml(e){
+ const c=e.fixed?{c:'var(--hol)',name:'Festività'}:catOf(e.cat);
+ const n=days(e.start,e.end);
+ return `<button class="row" type="button" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><i style="background:${c.c}"></i><div><b>${esc(e.title)}</b><span>${c.name}${e.note?' · '+esc(e.note):''}</span></div><em>${fmt(e.start)}${e.end!==e.start?' – '+fmt(e.end):''}${n>1?' · '+n+' gg':''}</em></button>`;
+}
+function renderList(){
+ const all=[...HOL,...list().filter(e=>!hidden.has(e.cat))].sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end));
+ $('list').innerHTML=all.map(rowHtml).join('');
+}
+function renderStats(){
+ const tot=id=>{const s=new Set();list().filter(e=>e.cat===id).forEach(e=>{for(let t=Date.parse(e.start+'T12:00');t<=Date.parse(e.end+'T12:00');t+=864e5)s.add(t)});return s.size};
+ const workFerie=(()=>{const s=new Set();list().filter(e=>e.cat==='ferie').forEach(e=>{for(let t=Date.parse(e.start+'T12:00');t<=Date.parse(e.end+'T12:00');t+=864e5){const dt=new Date(t),k=Y+'-'+pad(dt.getMonth()+1)+'-'+pad(dt.getDate());if(dt.getDay()%6&&!holAt(k))s.add(t)}});return s.size})();
+ const st=[[tot('ferie'),'giorni di ferie Bruno'],[workFerie,'di cui lavorativi'],[tot('lea'),'giorni con Lea a casa'],[list().filter(e=>e.cat==='comp').length,'compleanni'],[list().filter(e=>e.cat==='evento'||e.cat==='viaggio').length,'eventi e viaggi']];
+ $('stats').innerHTML=st.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+}
+function render(){renderMonths();renderList();renderStats()}
+
+function openDlg(e,day){
+ editing=e&&!e.fixed?e:null;
+ $('dt').textContent=editing?'Modifica':day?'Giorno '+fmt(day):'Nuovo impegno';
+ const d=day||e?.start||todayIso.startsWith(Y+'')&&todayIso||Y+'-01-01';
+ let dl='';
+ if(day&&!e){const ho=holAt(day),ev=onDay(day);dl=(ho?rowHtml(ho):'')+ev.map(rowHtml).join('');if(dl)dl+='<span style="font-size:13px;color:var(--mute)">Oppure aggiungi un nuovo impegno:</span>'}
+ $('dayl').innerHTML=dl;
+ $('f-title').value=editing?.title||'';
+ $('f-cat').value=editing?.cat||'ferie';
+ $('f-start').value=editing?.start||d;
+ $('f-end').value=editing?.end||d;
+ $('f-note').value=editing?.note||'';
+ $('b-del').hidden=!editing;
+ $('dlg').showModal();
+}
+async function save(e){
+ events[e.id]=e;persist();render();
+ if(db){try{await db.collection('events').doc(e.id).set(e)}catch(err){status('Non salvato online: '+err.message)}}
+}
+async function remove(id){
+ delete events[id];persist();render();
+ if(db){try{await db.collection('events').doc(id).delete()}catch(err){status('Non eliminato online: '+err.message)}}
+}
+function persist(){try{localStorage.setItem(LS,JSON.stringify(events))}catch{}}
+function status(t){$('status').textContent=t}
+
+$('f-cat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+try{events=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch{events={}}
+renderBar();render();
+
+$('bar').addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.id==='b-add')return openDlg(null,null);
+ const c=b.dataset.cat;hidden.has(c)?hidden.delete(c):hidden.add(c);renderBar();render();
+});
+$('months').addEventListener('click',ev=>{const b=ev.target.closest('[data-day]');if(b)openDlg(null,b.dataset.day)});
+const pick=ev=>{const b=ev.target.closest('[data-id]');if(b&&events[b.dataset.id]){$('dlg').open&&$('dlg').close();openDlg(events[b.dataset.id])}};
+$('list').addEventListener('click',pick);$('dayl').addEventListener('click',pick);
+$('b-cancel').addEventListener('click',()=>$('dlg').close());
+$('b-del').addEventListener('click',()=>{if(editing){remove(editing.id);$('dlg').close()}});
+$('f-start').addEventListener('change',()=>{if($('f-end').value<$('f-start').value)$('f-end').value=$('f-start').value});
+$('form').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ let s=$('f-start').value,en=$('f-end').value;if(en<s)[s,en]=[en,s];
+ const e={id:editing?.id||'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:$('f-title').value.trim(),cat:$('f-cat').value,start:s,end:en,note:$('f-note').value.trim()};
+ if(!e.title)return;
+ save(e);$('dlg').close();
+});
+
+const timer=setTimeout(()=>status('Salvataggio online non disponibile: le modifiche restano su questo dispositivo.'),10000);
+(async()=>{
+ try{
+  db=await window.claude?.use('db');
+  if(!db){clearTimeout(timer);status('Salvataggio online non disponibile: le modifiche restano su questo dispositivo.');return}
+  db.collection('events').onSnapshot(snap=>{
+   clearTimeout(timer);
+   const next={};snap.docs.forEach(d=>{const v=d.data();if(valid(v))next[d.id]={...v,id:d.id}});
+   events=next;persist();render();
+   status('Salvato online · si sincronizza su tutti i dispositivi');
+  },err=>{clearTimeout(timer);status('Errore di sincronizzazione: '+err.message)});
+ }catch(err){clearTimeout(timer);status('Salvataggio online non disponibile.')}
+})();
+}
+</script>
+</body>
+</html>
