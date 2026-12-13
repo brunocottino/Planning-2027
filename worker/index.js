@@ -58,6 +58,14 @@ export class Famiglia extends DurableObject {
     await this.ctx.storage.put("rev", Date.now());
     return o;
   }
+  async feedKey() {
+    let k = await this.ctx.storage.get("feedKey");
+    if (!k) {
+      k = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+      await this.ctx.storage.put("feedKey", k);
+    }
+    return k;
+  }
   async del(id) {
     await this.ctx.storage.delete("i:" + id);
     await this.ctx.storage.put("rev", Date.now());
@@ -65,7 +73,9 @@ export class Famiglia extends DurableObject {
 }
 
 // indirizzo segreto del calendario in abbonamento: deriva dalla password, cambia se cambia la password
-async function feedKey(env) {
+// senza PASSWORD la chiave è casuale, creata una volta e tenuta nel Durable Object
+async function feedKey(env, store) {
+  if (!env.PASSWORD) return store.feedKey();
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ics:" + env.PASSWORD));
   return [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
 }
@@ -157,20 +167,22 @@ export default {
       return new Response(r.body, { status: r.status, headers: h });
     }
     if (u.pathname === "/api/stato") return json({ password: !!env.PASSWORD, ai: !!env.ANTHROPIC_API_KEY });
-    if (!env.PASSWORD) return json({ error: "Manca la variabile PASSWORD nel pannello Cloudflare." }, 503);
+    const store = env.STORE.get(env.STORE.idFromName("famiglia"));
     if (u.pathname === "/api/calendario.ics") {
       const k = u.searchParams.get("k") || "";
-      if (!(await same(k, await feedKey(env)))) return new Response("Non autorizzato", { status: 401 });
-      const { items } = await env.STORE.get(env.STORE.idFromName("famiglia")).all();
+      if (!(await same(k, await feedKey(env, store)))) return new Response("Non autorizzato", { status: 401 });
+      const { items } = await store.all();
       return new Response(ics(items), { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "private, max-age=900", "x-robots-tag": "noindex" } });
     }
-    const auth = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-    if (!auth || !(await same(auth, env.PASSWORD))) return json({ error: "Password sbagliata." }, 401);
-    const by = (request.headers.get("x-chi") || "").slice(0, 20);
-    const store = env.STORE.get(env.STORE.idFromName("famiglia"));
+    // PASSWORD è facoltativa: di norma l'accesso lo protegge Cloudflare Access (codice via email)
+    if (env.PASSWORD) {
+      const auth = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!auth || !(await same(auth, env.PASSWORD))) return json({ error: "Password sbagliata." }, 401);
+    }
+    const by = decodeURIComponent(request.headers.get("x-chi") || "").slice(0, 20);
 
     if (u.pathname === "/api/items" && request.method === "GET") return json(await store.all());
-    if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env)}` });
+    if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env, store)}` });
     const m = u.pathname.match(/^\/api\/items\/([^/]+)$/);
     if (m) {
       const id = decodeURIComponent(m[1]);
