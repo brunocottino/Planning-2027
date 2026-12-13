@@ -8,6 +8,7 @@ const JSON_H = { "content-type": "application/json; charset=utf-8", "cache-contr
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: JSON_H });
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const DATE = /^\d{4}-\d\d-\d\d$/;
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const KINDS = ["evento", "scadenza", "lista", "nota", "progetto"];
 const REP = ["settimana", "mese", "trimestre", "anno"];
 
@@ -19,11 +20,13 @@ function clean(v, by) {
   if (o.kind === "evento") {
     if (!DATE.test(v.start) || !DATE.test(v.end)) return null;
     Object.assign(o, { start: v.start, end: v.end < v.start ? v.start : v.end, cat: s(v.cat, 20) || "evento" });
+    if (TIME.test(v.time)) { o.time = v.time; if (TIME.test(v.tend) && v.tend > v.time) o.tend = v.tend; }
   } else o.date = DATE.test(v.date) ? v.date : "";
   if (o.kind === "scadenza") {
     o.done = !!v.done;
     if (REP.includes(v.rep)) o.rep = v.rep;
     if (v.nextMade) o.nextMade = true;
+    if (TIME.test(v.time)) o.time = v.time;
   }
   if (o.kind === "nota") o.pin = !!v.pin;
   if (o.kind === "progetto") o.status = ["attivo", "pausa", "fatto"].includes(v.status) ? v.status : "attivo";
@@ -100,11 +103,20 @@ function ics(items) {
   for (const [id, e] of Object.entries(items)) {
     if (id.startsWith("we-")) continue; // i weekend di Lea a casa riempirebbero il calendario
     let start, end, title = e.title;
-    if (e.kind === "evento") { start = e.start; end = dayAfter(e.end); if (e.who && e.who !== "Famiglia") title = e.who + ": " + title; }
+    let timed = false;
+    if (e.kind === "evento") {
+      if (e.who && e.who !== "Famiglia") title = e.who + ": " + title;
+      if (e.time && e.start === e.end) {
+        // ora locale "fluttuante": il telefono la legge nel suo fuso (Italia)
+        timed = true; start = icsDate(e.start) + "T" + e.time.replace(":", "") + "00";
+        const fine = e.tend || String(Math.min(23, +e.time.slice(0, 2) + 1)).padStart(2, "0") + e.time.slice(2);
+        end = icsDate(e.start) + "T" + fine.replace(":", "") + "00";
+      } else { start = e.start; end = dayAfter(e.end); }
+    }
     else if (e.kind === "scadenza" && e.date && !e.done) { start = e.date; end = dayAfter(e.date); title = "Scadenza: " + title; }
     else continue;
-    L.push("BEGIN:VEVENT", "UID:" + id + "@planning-2027", "DTSTAMP:" + now, "DTSTART;VALUE=DATE:" + icsDate(start), "DTEND;VALUE=DATE:" + icsDate(end),
-      fold("SUMMARY:" + icsText(title)), "TRANSP:TRANSPARENT");
+    L.push("BEGIN:VEVENT", "UID:" + id + "@planning-2027", "DTSTAMP:" + now, timed ? "DTSTART:" + start : "DTSTART;VALUE=DATE:" + icsDate(start), timed ? "DTEND:" + end : "DTEND;VALUE=DATE:" + icsDate(end),
+      fold("SUMMARY:" + icsText(title)), timed ? "TRANSP:OPAQUE" : "TRANSP:TRANSPARENT");
     if (e.text) L.push(fold("DESCRIPTION:" + icsText(e.text)));
     if (e.kind === "scadenza") L.push("BEGIN:VALARM", "ACTION:DISPLAY", fold("DESCRIPTION:" + icsText(title)), "TRIGGER:-PT15H", "END:VALARM");
     L.push("END:VEVENT");

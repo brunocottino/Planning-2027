@@ -141,6 +141,21 @@ dialog::backdrop{background:#0008}
 .dayl .row{padding:8px 10px}
 .hint{font-size:13px;color:var(--mute)}
 .week{display:grid;gap:10px}
+.days2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
+.dp{background:var(--card);border-radius:14px;padding:12px 14px}
+.dp.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.dp h3{font-size:20px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:8px}
+.dp h3 small{font:500 13px Inter,sans-serif;color:var(--mute)}
+.alld{display:grid;gap:6px;margin-bottom:6px}
+.alld .row,.alld .chk{background:var(--bg)}
+.tl{position:relative;margin-top:10px}
+.hr{height:44px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);cursor:pointer}
+.hr span{display:inline-block;transform:translateY(-9px);background:var(--card);padding-right:6px}
+.blk{position:absolute;border-radius:8px;padding:3px 8px;color:#fff;font-size:13px;line-height:1.25;overflow:hidden;border:2px solid var(--card);text-align:start;cursor:pointer}
+.blk b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk span{font-size:12px;opacity:.9}
+.now{position:absolute;left:40px;right:0;height:2px;background:var(--red);pointer-events:none}
+.now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--red)}
 .day{background:var(--card);border-radius:14px;padding:12px 14px;display:grid;gap:6px}
 .day h3{font-size:18px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
 .day h3 small{font:500 13px Inter,sans-serif;color:var(--mute)}
@@ -192,7 +207,8 @@ dialog::backdrop{background:#0008}
 <section id="v-oggi">
 <div class="head"><h2 id="o-title">Oggi</h2></div>
 <div id="o-late"></div>
-<div class="week" id="o-week"></div>
+<div class="days2" id="o-days"></div>
+<div class="sec"><h2>Resto della settimana</h2><div class="week" id="o-week"></div></div>
 <div class="sec"><h2>Più avanti</h2><p>Le prossime cose oltre questa settimana.</p><div class="list" id="o-next"></div></div>
 <div class="sec" id="o-pins-w"><h2>Note in evidenza</h2><div class="cards" id="o-pins"></div></div>
 <div class="sec"><h2>Sul calendario del telefono</h2>
@@ -252,6 +268,10 @@ dialog::backdrop{background:#0008}
 <div class="two" data-k="evento">
 <label>Dal<input type="date" id="f-start"></label>
 <label>Al<input type="date" id="f-end"></label>
+</div>
+<div class="two" data-k="evento scadenza">
+<label><span id="l-time">Dalle (facoltativo)</span><input type="time" id="f-time" step="300"></label>
+<label data-k="evento">Alle (facoltativo)<input type="time" id="f-tend" step="300"></label>
 </div>
 <label data-k="scadenza nota progetto"><span id="l-date">Data</span><input type="date" id="f-date"></label>
 <label><span id="l-text">Note</span><textarea id="f-text" rows="4" maxlength="4000"></textarea></label>
@@ -318,6 +338,9 @@ const shownEv=e=>!hidden.has(e.cat)&&!hidWho.has(e.who||'Famiglia');
 const evOn=d=>ofKind('evento').filter(e=>e.start<=d&&e.end>=d&&shownEv(e));
 const datedOn=d=>all().filter(e=>e.kind!=='evento'&&e.date===d&&!hidWho.has(e.who||'Famiglia'));
 const isWe=e=>String(e.id).startsWith('we-');
+const T=/^\d\d:\d\d$/;
+const hrs=t=>{const[h,m]=t.split(':').map(Number);return h+m/60};
+const timeLbl=e=>e.time?e.time+(e.tend?'–'+e.tend:''):'';
 const offDay=d=>{const w=wday(d);return w===0||w===6||!!holAt(d)};  // weekend e festivi: Lea è a casa comunque
 // eventi del giorno da disegnare: niente weekend automatici, i periodi di Lea solo nei giorni di scuola, una riga per categoria
 const evShow=d=>{let lea=false;return evOn(d).filter(e=>!isWe(e)&&!(e.cat==='lea'&&(offDay(d)||lea||!(lea=true))))};
@@ -351,14 +374,14 @@ function renderMonth(){
  let h=`<div class="mv"><div class="mvh"><button data-step="-1" aria-label="Mese precedente" ${m===0?'disabled':''}>‹</button><h3>${MESI[m]} ${Y}</h3><button data-step="1" aria-label="Mese successivo" ${m===11?'disabled':''}>›</button></div><div class="mg">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
  for(let d=1;d<=n;d++){
   const k=iso(m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
-  h+=`<button class="mc ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''}" data-day="${k}"><b>${d}</b>${ho?`<span class="k" style="color:var(--mute)">${esc(ho.title)}</span>`:''}${ev.map(e=>`<span style="background:${catOf(e.cat).c}">${esc(e.title)}</span>`).join('')}${ot.map(e=>`<span class="k">${e.kind==='scadenza'?'! ':''}${esc(e.title)}</span>`).join('')}</button>`;
+  h+=`<button class="mc ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''}" data-day="${k}"><b>${d}</b>${ho?`<span class="k" style="color:var(--mute)">${esc(ho.title)}</span>`:''}${ev.map(e=>`<span style="background:${catOf(e.cat).c}">${e.time&&e.start===k?e.time+' ':''}${esc(e.title)}</span>`).join('')}${ot.map(e=>`<span class="k">${e.kind==='scadenza'?'! ':''}${esc(e.title)}</span>`).join('')}</button>`;
  }
  return h+'</div></div>';
 }
 function rowHtml(e){
  const isEv=e.kind==='evento';
  const c=e.fixed?{c:'var(--hol)',name:'Festività'}:isEv?catOf(e.cat):{c:'var(--red)',name:KINDS.find(k=>k[0]===e.kind)[1]};
- const when=isEv?fmt(e.start)+(e.end!==e.start?' – '+fmt(e.end):''):fmt(e.date);
+ const when=(e.time?timeLbl(e)+' · ':'')+(isEv?fmt(e.start)+(e.end!==e.start?' – '+fmt(e.end):''):fmt(e.date));
  const late=e.kind==='scadenza'&&!e.done&&e.date<today;
  return `<button class="row" type="button" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><i style="background:${c.c}"></i><div><b>${esc(e.title)}</b><span>${e.fixed?'':esc(e.who||'Famiglia')+' · '}${c.name}${byName(e)}</span></div><em class="${late?'late':''}">${when}</em></button>`;
 }
@@ -374,7 +397,7 @@ function renderCal(){$('cal').innerHTML=view==='anno'?renderYear():renderMonth()
 /* ---------- other views ---------- */
 function dueHtml(e){
  const n=e.date?dnum(e.date)-dnum(today):null,cls=e.done?'':n!==null&&n<0?'late':n!==null&&n<=7?'soon':'';
- return `<div class="chk ${e.done?'done':''}"><input type="checkbox" data-toggle="${esc(e.id)}" ${e.done?'checked':''} aria-label="Fatta"><button type="button" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><span>${esc(e.who||'Famiglia')}${e.rep&&REP[e.rep]?' · '+REP[e.rep]:''}${e.text?' · '+esc(e.text.slice(0,80)):''}${byName(e)}</span></button><em class="${cls}">${e.date?fmt(e.date)+' · '+rel(e.date):'senza data'}</em></div>`;
+ return `<div class="chk ${e.done?'done':''}"><input type="checkbox" data-toggle="${esc(e.id)}" ${e.done?'checked':''} aria-label="Fatta"><button type="button" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><span>${esc(e.who||'Famiglia')}${e.rep&&REP[e.rep]?' · '+REP[e.rep]:''}${e.text?' · '+esc(e.text.slice(0,80)):''}${byName(e)}</span></button><em class="${cls}">${e.time?e.time+' · ':''}${e.date?fmt(e.date)+' · '+rel(e.date):'senza data'}</em></div>`;
 }
 function renderDues(){
  const l=ofKind('scadenza').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
@@ -403,13 +426,34 @@ function renderLists(){
   return `<div class="card"><h3>${esc(e.title)}</h3><div class="meta"><span>${esc(e.who||'Famiglia')}</span><span>${open} da fare</span>${byName(e)?`<span>${byName(e).slice(3)}</span>`:''}</div><form class="ladd" data-form="${esc(e.id)}"><input data-addto="${esc(e.id)}" placeholder="Aggiungi una voce" aria-label="Aggiungi a ${esc(e.title)}" maxlength="200"><button type="submit">Aggiungi</button></form><div class="tasks">${taskRows(e)}</div><div class="btns" style="justify-content:flex-start">${dn?`<button type="button" class="clr" data-clear="${esc(e.id)}">Togli le ${dn} spuntate</button>`:''}<button class="open" type="button" data-id="${esc(e.id)}">Modifica</button></div></div>`}).join(''):'<p class="empty">Nessuna lista. Crea "Spesa" o "Valigia per il mare" e aggiungi le voci.</p>';
  if(keep){const inp=document.querySelector(`[data-addto="${CSS.escape(keep)}"]`);if(inp){inp.value=val;inp.focus()}}
 }
+// pannello di un giorno: cose di tutto il giorno in alto, poi la griglia a ore
+function dayPanel(n,t0){
+ const d=dstr(n);if(!d.startsWith(Y+''))return '';
+ const ho=holAt(d),ev=evOn(d).filter(e=>!isWe(e)),lea=!offDay(d)&&ev.some(e=>e.cat==='lea');
+ const timed=ev.filter(e=>e.time&&e.start===d).sort((a,b)=>a.time.localeCompare(b.time));
+ const allday=[...ev.filter(e=>e.cat!=='lea'&&!(e.time&&e.start===d)),...datedOn(d).filter(e=>!(e.kind==='scadenza'&&e.done))];
+ const name=n===t0?'Oggi':n===t0+1?'Domani':longDate(d).replace(/^./,c=>c.toUpperCase());
+ let h=`<div class="dp ${d===today?'today':''}"><h3>${name}${n<=t0+1?`<small>${longDate(d)}</small>`:''}${ho?`<span class="tag" style="background:var(--mute)">${esc(ho.title)}</span>`:''}${lea?'<span class="tag" style="background:var(--c-lea)">Lea a casa</span>':''}</h3>`;
+ if(allday.length)h+=`<div class="alld">${allday.map(e=>e.kind==='scadenza'?dueHtml(e):rowHtml(e)).join('')}</div>`;
+ else if(!timed.length)h+='<div style="font-size:14px;color:var(--mute)">Niente in programma. Tocca un\'ora per aggiungere.</div>';
+ let h0=7,h1=22;timed.forEach(e=>{h0=Math.min(h0,Math.floor(hrs(e.time)));h1=Math.max(h1,Math.ceil(e.tend?hrs(e.tend):hrs(e.time)+1))});h1=Math.min(h1,24);
+ const H=44;
+ const lanes=[],pos=timed.map(e=>{const a=hrs(e.time),b=Math.max(a+.5,e.tend&&hrs(e.tend)>a?hrs(e.tend):a+1);let l=lanes.findIndex(x=>x<=a);if(l<0){l=lanes.length;lanes.push(b)}else lanes[l]=b;return{e,a,b,l}});
+ const nl=Math.max(1,lanes.length);
+ h+=`<div class="tl" style="height:${(h1-h0)*H}px">`;
+ for(let x=h0;x<h1;x++)h+=`<div class="hr" data-slot="${d}|${pad(x)}:00"><span>${pad(x)}:00</span></div>`;
+ h+=pos.map(({e,a,b,l})=>`<button type="button" class="blk" data-id="${esc(e.id)}" style="top:${(a-h0)*H+1}px;height:${(b-a)*H-2}px;left:calc(44px + (100% - 48px) * ${l} / ${nl});width:calc((100% - 48px) / ${nl});background:${catOf(e.cat).c}"><b>${esc(e.title)}</b><span>${timeLbl(e)}${e.who&&e.who!=='Famiglia'?' · '+esc(e.who):''}</span></button>`).join('');
+ if(d===today){const nh=now.getHours()+now.getMinutes()/60;if(nh>=h0&&nh<=h1)h+=`<div class="now" style="top:${(nh-h0)*H}px"></div>`}
+ return h+'</div></div>';
+}
 function renderToday(){
  const t0=dnum(today),start=Math.max(t0,dnum(Y+'-01-01'));
  $('o-title').textContent=t0<dnum(Y+'-01-01')?'Verso il 2027':'Oggi, '+longDate(today);
  const late=ofKind('scadenza').filter(e=>!e.done&&e.date&&e.date<today).sort((a,b)=>a.date.localeCompare(b.date));
  $('o-late').innerHTML=late.length?`<div class="late-box"><h3>In ritardo</h3>${late.map(dueHtml).join('')}</div>`:'';
+ $('o-days').innerHTML=dayPanel(start,t0)+dayPanel(start+1,t0);
  let h='';const shown=new Set();
- for(let n=start;n<start+7;n++){
+ for(let n=start+2;n<start+7;n++){
   const d=dstr(n);if(!d.startsWith(Y+''))break;
   const ho=holAt(d),ev=ofKind('evento').filter(e=>e.start<=d&&e.end>=d),lea=!offDay(d)&&ev.some(e=>e.cat==='lea');
   const evs=ev.filter(e=>!isWe(e)&&e.cat!=='lea'),ot=datedOn(d).filter(e=>!(e.kind==='scadenza'&&e.done));
@@ -447,6 +491,7 @@ function setKind(k){
  document.querySelectorAll('#form [data-k]').forEach(el=>el.hidden=!el.dataset.k.split(' ').includes(k));
  $('l-date').textContent=k==='scadenza'?'Entro il':k==='progetto'?'Da finire entro (facoltativo)':'Data (facoltativa)';
  $('l-text').textContent=k==='nota'?'Testo':k==='progetto'?'Descrizione':'Note';
+ $('l-time').textContent=k==='scadenza'?'Ora (facoltativa)':'Dalle (facoltativo)';
  $('l-tasks').textContent=k==='lista'?'Voci, una per riga':'Attività, una per riga (spunta dalla scheda)';
  $('f-date').required=k==='scadenza';
  $('f-start').required=$('f-end').required=k==='evento';
@@ -466,6 +511,7 @@ function openDlg(e,day,draft){
  $('f-start').value=src.start||d;$('f-end').value=src.end||src.start||d;
  $('f-date').value=src.date||(day||'');
  $('f-text').value=src.text||'';
+ $('f-time').value=src.time||'';$('f-tend').value=src.tend||'';
  $('f-tasks').value=(src.tasks||[]).map(t=>(t.d?'[x] ':'')+t.t).join('\n');
  $('f-done').checked=!!src.done;$('f-rep').value=REP[src.rep]?src.rep:'';$('f-pin').checked=!!src.pin;
  $('f-by').textContent=editing&&editing.by?'Aggiunto da '+editing.by:'';
@@ -508,6 +554,8 @@ $('form').addEventListener('submit',ev=>{
  if(kind==='evento'){let s=$('f-start').value,en=$('f-end').value||s;if(en<s)[s,en]=[en,s];Object.assign(e,{cat:$('f-cat').value,start:s,end:en})}
  else{e.date=$('f-date').value||'';delete e.start;delete e.end;delete e.cat}
  if(kind==='scadenza'){e.done=$('f-done').checked;e.rep=$('f-rep').value}else delete e.rep;
+ const tm=$('f-time').value,te=$('f-tend').value;
+ if((kind==='evento'||kind==='scadenza')&&T.test(tm)){e.time=tm;if(kind==='evento'&&T.test(te)&&te>tm)e.tend=te;else delete e.tend}else{delete e.time;delete e.tend}
  if(kind==='nota')e.pin=$('f-pin').checked;
  if(kind==='progetto')e.status=$('f-status').value;
  if(kind==='progetto'||kind==='lista'){e.tasks=$('f-tasks').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,100).map(s=>({t:s.replace(/^\[x\]\s*/i,''),d:/^\[x\]/i.test(s)}))}
@@ -530,6 +578,7 @@ $('cal').addEventListener('click',ev=>{
  const b=ev.target.closest('[data-day]');if(b)openDlg(null,b.dataset.day);
 });
 document.addEventListener('click',ev=>{
+ const sl=ev.target.closest('[data-slot]');if(sl){const[d,t]=sl.dataset.slot.split('|');openDlg(null,null,{kind:'evento',start:d,end:d,time:t,tend:pad(Math.min(23,hrs(t)+1))+':00',cat:'evento'});return}
  const n=ev.target.closest('[data-new]');if(n){kind=n.dataset.new;openDlg(null,null,{kind});return}
  const b=ev.target.closest('[data-id]');if(b&&!b.closest('#cal')&&items[b.dataset.id]){if($('dlg').open)$('dlg').close();openDlg(items[b.dataset.id])}
 });
@@ -577,6 +626,11 @@ function parseLocal(txt){
  else if(take(/\bogni (2|due) mesi\b|\bbimestral[ei]\b/)){rep='mese';vague='Ogni due mesi: dopo averla spuntata, sposta la data della successiva.'}
  else if(take(/\bogni (mese|mesi)\b|\bmensil[ei]\b/))rep='mese';
  else if(take(/\bogni anno\b|\bannual[ei]\b/))rep='anno';
+ let time='',tend='';
+ const hh=(h,m)=>{h=+h;m=+m||0;return h<24&&m<60?pad(h)+':'+pad(m):''};
+ if(m=take(/\bdalle (\d{1,2})(?:[:.](\d{2}))? alle (\d{1,2})(?:[:.](\d{2}))?\b/)){time=hh(m[1],m[2]);tend=hh(m[3],m[4])}
+ else if(m=take(/\b(?:alle ore|alle|ore) (\d{1,2})(?:[:.](\d{2})| e (mezza|un quarto|\d{2}))?\b/)){const mm=m[3]==='mezza'?30:m[3]==='un quarto'?15:(m[2]||m[3]);time=hh(m[1],mm)}
+ if(time&&take(/\b(di sera|del pomeriggio|di pomeriggio)\b/)){const h=+time.slice(0,2);if(h<12){time=pad(h+12)+time.slice(2);if(tend&&+tend.slice(0,2)<12)tend=pad(+tend.slice(0,2)+12)+tend.slice(2)}}
  const entro=!!take(/\bentro (il |l'|la fine di |fine )?/);
  // date
  if(m=take(new RegExp('\\bdal?l?\'? ?(\\d{1,2}) (?:'+MRE+' )?(?:al?l?\'? ?|fino al?l?\'? ?)(\\d{1,2}) '+MRE))){start=ymd(MN[m[2]||m[4]],+m[1]);end=ymd(MN[m[4]],+m[3])}
@@ -600,7 +654,7 @@ function parseLocal(txt){
  else if(has(/\bprogetto\b/))kind='progetto';
  else if(entro||rep||has(/\b(scadenza|scade|pagare|pagamento|bolletta|bollette|bollo|rinnov|iscrizion|iscriver|tassa|imu|tari|rata|assicurazione|revisione|tagliando|dichiarazione|730|f24|multa|abbonamento|prenotare|disdett)/))kind='scadenza';
  else if(has(/\b(nota|ricorda(rsi|ti)?|appunto|idea)\b/)&&!start)kind='nota';
- else kind=start?'evento':'nota';
+ else kind=start||time?'evento':'nota';
  if(kind==='evento'){
   if(has(/\bferie\b/)){cat='ferie';if(who==='Famiglia')who='Bruno'}
   else if(has(/\bcomplean|\bfesta di\b/))cat='comp';
@@ -627,6 +681,7 @@ function parseLocal(txt){
  if(kind==='evento'){d.cat=cat;d.start=start;d.end=end}
  else d.date=kind==='scadenza'&&vague?end:start;
  if(kind==='scadenza'&&rep)d.rep=rep;
+ if((kind==='evento'||kind==='scadenza')&&time){d.time=time;if(kind==='evento'&&tend>time)d.tend=tend}
  if(kind==='lista'||kind==='progetto')d.tasks=tasks;
  return d;
 }
