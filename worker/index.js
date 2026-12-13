@@ -8,7 +8,8 @@ const JSON_H = { "content-type": "application/json; charset=utf-8", "cache-contr
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: JSON_H });
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const DATE = /^\d{4}-\d\d-\d\d$/;
-const KINDS = ["evento", "scadenza", "nota", "progetto"];
+const KINDS = ["evento", "scadenza", "lista", "nota", "progetto"];
+const REP = ["settimana", "mese", "trimestre", "anno"];
 
 // tiene solo i campi noti, con lunghezze massime: i dati arrivano dal browser
 function clean(v, by) {
@@ -19,11 +20,15 @@ function clean(v, by) {
     if (!DATE.test(v.start) || !DATE.test(v.end)) return null;
     Object.assign(o, { start: v.start, end: v.end < v.start ? v.start : v.end, cat: s(v.cat, 20) || "evento" });
   } else o.date = DATE.test(v.date) ? v.date : "";
-  if (o.kind === "scadenza") o.done = !!v.done;
+  if (o.kind === "scadenza") {
+    o.done = !!v.done;
+    if (REP.includes(v.rep)) o.rep = v.rep;
+    if (v.nextMade) o.nextMade = true;
+  }
   if (o.kind === "nota") o.pin = !!v.pin;
-  if (o.kind === "progetto") {
-    o.status = ["attivo", "pausa", "fatto"].includes(v.status) ? v.status : "attivo";
-    o.tasks = (Array.isArray(v.tasks) ? v.tasks : []).slice(0, 100).map(t => ({ t: s(t?.t, 200), d: !!t?.d })).filter(t => t.t);
+  if (o.kind === "progetto") o.status = ["attivo", "pausa", "fatto"].includes(v.status) ? v.status : "attivo";
+  if (o.kind === "progetto" || o.kind === "lista") {
+    o.tasks = (Array.isArray(v.tasks) ? v.tasks : []).slice(0, 300).map(t => ({ t: s(t?.t, 200), d: !!t?.d })).filter(t => t.t);
   }
   o.at = Number.isFinite(v.at) ? v.at : Date.now();
   o.by = s(v.by, 20) || by || "";
@@ -59,6 +64,39 @@ export class Famiglia extends DurableObject {
   }
 }
 
+// indirizzo segreto del calendario in abbonamento: deriva dalla password, cambia se cambia la password
+async function feedKey(env) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ics:" + env.PASSWORD));
+  return [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+const icsText = s => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const icsDate = d => d.replace(/-/g, "");
+const dayAfter = d => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10); };
+function fold(line) { // righe al massimo di 75 byte, come vuole lo standard
+  const out = []; let cur = "", n = 0;
+  for (const ch of line) { const b = new TextEncoder().encode(ch).length; if (n + b > 74) { out.push(cur); cur = " "; n = 1; } cur += ch; n += b; }
+  out.push(cur); return out.join("\r\n");
+}
+function ics(items) {
+  const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planning 2027//IT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "X-WR-CALNAME:Planning 2027", "X-WR-TIMEZONE:Europe/Rome", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
+  for (const [id, e] of Object.entries(items)) {
+    if (id.startsWith("we-")) continue; // i weekend di Lea a casa riempirebbero il calendario
+    let start, end, title = e.title;
+    if (e.kind === "evento") { start = e.start; end = dayAfter(e.end); if (e.who && e.who !== "Famiglia") title = e.who + ": " + title; }
+    else if (e.kind === "scadenza" && e.date && !e.done) { start = e.date; end = dayAfter(e.date); title = "Scadenza: " + title; }
+    else continue;
+    L.push("BEGIN:VEVENT", "UID:" + id + "@planning-2027", "DTSTAMP:" + now, "DTSTART;VALUE=DATE:" + icsDate(start), "DTEND;VALUE=DATE:" + icsDate(end),
+      fold("SUMMARY:" + icsText(title)), "TRANSP:TRANSPARENT");
+    if (e.text) L.push(fold("DESCRIPTION:" + icsText(e.text)));
+    if (e.kind === "scadenza") L.push("BEGIN:VALARM", "ACTION:DISPLAY", fold("DESCRIPTION:" + icsText(title)), "TRIGGER:-PT15H", "END:VALARM");
+    L.push("END:VEVENT");
+  }
+  L.push("END:VCALENDAR");
+  return L.join("\r\n") + "\r\n";
+}
+
 // confronto a tempo costante della password
 async function same(a, b) {
   const enc = new TextEncoder();
@@ -69,7 +107,7 @@ async function same(a, b) {
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["kind", "title", "who", "cat", "start", "end", "date", "text", "tasks"],
+  required: ["kind", "title", "who", "cat", "start", "end", "date", "rep", "text", "tasks"],
   properties: {
     kind: { type: "string", enum: KINDS },
     title: { type: "string" },
@@ -78,18 +116,20 @@ const SCHEMA = {
     start: { type: "string" },
     end: { type: "string" },
     date: { type: "string" },
+    rep: { type: "string", enum: ["", ...REP] },
     text: { type: "string" },
     tasks: { type: "array", items: { type: "string" } },
   },
 };
 
 const SYSTEM = `Trasformi una frase in una voce dell'agenda 2027 di una famiglia italiana: Bruno, la moglie Daniela, la figlia Lea.
-kind: "evento" se accade in un giorno o periodo (ferie, vacanze, feste, viaggi, compleanni, appuntamenti); "scadenza" se va fatto o pagato entro una data (bollette, rinnovi, iscrizioni, documenti); "nota" se è un'informazione o un'idea da ricordare; "progetto" se è un obiettivo con più passi.
+kind: "evento" se accade in un giorno o periodo (ferie, vacanze, feste, viaggi, compleanni, appuntamenti); "scadenza" se va fatto o pagato entro una data (bollette, rinnovi, iscrizioni, documenti); "lista" se è un elenco di cose da comprare o preparare (spesa, valigia, regali), con le voci in tasks; "nota" se è un'informazione o un'idea da ricordare; "progetto" se è un obiettivo con più passi.
 title: breve, in italiano. who: la persona interessata, "Famiglia" se riguarda tutti o non è chiaro.
 cat (conta solo per evento): "ferie" ferie di Bruno, "lea" Lea a casa da scuola, "comp" compleanno, "viaggio" viaggi e desideri, "evento" il resto, "tbd" se non è chiaro.
 start ed end (solo evento) e date (scadenza obbligatoria; nota e progetto se citata) nel formato YYYY-MM-DD, altrimenti "". end uguale a start per un giorno solo.
 Se manca l'anno usa il 2027. Una data vaga ("a luglio") diventa l'intero periodo per un evento o l'ultimo giorno per una scadenza, spiegato in text.
-text: dettagli utili o "". tasks: solo per progetto, le attività citate nella frase, altrimenti [].`;
+rep (solo scadenza): "settimana", "mese", "trimestre" o "anno" se si ripete (bollette, abbonamenti, rate), altrimenti "".
+text: dettagli utili o "". tasks: per progetto le attività citate, per lista le voci citate, altrimenti [].`;
 
 async function parse(env, text, today) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
@@ -118,12 +158,19 @@ export default {
     }
     if (u.pathname === "/api/stato") return json({ password: !!env.PASSWORD, ai: !!env.ANTHROPIC_API_KEY });
     if (!env.PASSWORD) return json({ error: "Manca la variabile PASSWORD nel pannello Cloudflare." }, 503);
+    if (u.pathname === "/api/calendario.ics") {
+      const k = u.searchParams.get("k") || "";
+      if (!(await same(k, await feedKey(env)))) return new Response("Non autorizzato", { status: 401 });
+      const { items } = await env.STORE.get(env.STORE.idFromName("famiglia")).all();
+      return new Response(ics(items), { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "private, max-age=900", "x-robots-tag": "noindex" } });
+    }
     const auth = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     if (!auth || !(await same(auth, env.PASSWORD))) return json({ error: "Password sbagliata." }, 401);
     const by = (request.headers.get("x-chi") || "").slice(0, 20);
     const store = env.STORE.get(env.STORE.idFromName("famiglia"));
 
     if (u.pathname === "/api/items" && request.method === "GET") return json(await store.all());
+    if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env)}` });
     const m = u.pathname.match(/^\/api\/items\/([^/]+)$/);
     if (m) {
       const id = decodeURIComponent(m[1]);
