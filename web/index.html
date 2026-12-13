@@ -9,6 +9,8 @@
 <meta name="theme-color" content="#1240e0">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="apple-mobile-web-app-title" content="Planning">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -204,7 +206,7 @@ dialog::backdrop{background:#0008}
 <div id="cal"></div>
 <div class="sec">
 <h2>Prossimi 60 giorni</h2>
-<p>Eventi e scadenze in arrivo. I weekend di Lea a casa si vedono solo nel calendario.</p>
+<p>Eventi e scadenze in arrivo. Nei weekend e nei festivi Lea è a casa comunque: la riga arancione segna solo i giorni di scuola chiusa.</p>
 <div class="list" id="upcoming"></div>
 </div>
 </section>
@@ -316,6 +318,10 @@ const shownEv=e=>!hidden.has(e.cat)&&!hidWho.has(e.who||'Famiglia');
 const evOn=d=>ofKind('evento').filter(e=>e.start<=d&&e.end>=d&&shownEv(e));
 const datedOn=d=>all().filter(e=>e.kind!=='evento'&&e.date===d&&!hidWho.has(e.who||'Famiglia'));
 const isWe=e=>String(e.id).startsWith('we-');
+const offDay=d=>{const w=wday(d);return w===0||w===6||!!holAt(d)};  // weekend e festivi: Lea è a casa comunque
+// eventi del giorno da disegnare: niente weekend automatici, i periodi di Lea solo nei giorni di scuola, una riga per categoria
+const evShow=d=>{let lea=false;return evOn(d).filter(e=>!isWe(e)&&!(e.cat==='lea'&&(offDay(d)||lea||!(lea=true))))};
+const barsOn=d=>{const seen=new Set();return evOn(d).filter(e=>!isWe(e)&&!(e.cat==='lea'&&offDay(d))&&!seen.has(e.cat)&&seen.add(e.cat))};
 const rel=d=>{const n=dnum(d)-dnum(today);return n===0?'oggi':n===1?'domani':n===-1?'ieri':n<0?Math.abs(n)+' gg fa':'tra '+n+' gg'};
 const byName=e=>e.by?' · di '+esc(e.by):'';
 
@@ -330,11 +336,11 @@ function renderYear(){
  for(let m=0;m<12;m++){
   const first=(new Date(Y,m,1).getDay()+6)%7,n=new Date(Y,m+1,0).getDate();
   const mm=pad(m+1),cnt=all().filter(e=>!isWe(e)&&(e.kind==='evento'?e.start.slice(5,7)<=mm&&e.end.slice(5,7)>=mm:e.date&&e.date.slice(0,7)===Y+'-'+mm)).length;
-  h+=`<div class="m"><h3><button data-month="${m}">${MESI[m]}</button><small>${cnt?cnt+' voci':''}</small></h3><div class="g">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
+  h+=`<div class="m"><h3><button data-month="${m}">${MESI[m]}</button><small>${cnt?cnt+(cnt===1?' voce':' voci'):''}</small></h3><div class="g">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
   for(let d=1;d<=n;d++){
-   const k=iso(m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evOn(k),ot=datedOn(k);
+   const k=iso(m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
    const tip=[ho?.title,...ev.map(e=>e.title),...ot.map(e=>e.title)].filter(Boolean).join(', ');
-   h+=`<button class="d ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''}" data-day="${k}" title="${esc(tip)}" aria-label="${d} ${MESI[m]}${tip?': '+esc(tip):''}">${d}${ot.length?'<span class="dot"></span>':''}<span class="s">${ev.slice(0,4).map(e=>`<i style="background:${catOf(e.cat).c}"></i>`).join('')}</span></button>`;
+   h+=`<button class="d ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''}" data-day="${k}" title="${esc(tip)}" aria-label="${d} ${MESI[m]}${tip?': '+esc(tip):''}">${d}${ot.length?'<span class="dot"></span>':''}<span class="s">${barsOn(k).slice(0,4).map(e=>`<i style="background:${catOf(e.cat).c}"></i>`).join('')}</span></button>`;
   }
   h+='</div></div>';
  }
@@ -344,7 +350,7 @@ function renderMonth(){
  const m=month,first=(new Date(Y,m,1).getDay()+6)%7,n=new Date(Y,m+1,0).getDate();
  let h=`<div class="mv"><div class="mvh"><button data-step="-1" aria-label="Mese precedente" ${m===0?'disabled':''}>‹</button><h3>${MESI[m]} ${Y}</h3><button data-step="1" aria-label="Mese successivo" ${m===11?'disabled':''}>›</button></div><div class="mg">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
  for(let d=1;d<=n;d++){
-  const k=iso(m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evOn(k),ot=datedOn(k);
+  const k=iso(m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
   h+=`<button class="mc ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''}" data-day="${k}"><b>${d}</b>${ho?`<span class="k" style="color:var(--mute)">${esc(ho.title)}</span>`:''}${ev.map(e=>`<span style="background:${catOf(e.cat).c}">${esc(e.title)}</span>`).join('')}${ot.map(e=>`<span class="k">${e.kind==='scadenza'?'! ':''}${esc(e.title)}</span>`).join('')}</button>`;
  }
  return h+'</div></div>';
@@ -405,7 +411,7 @@ function renderToday(){
  let h='';const shown=new Set();
  for(let n=start;n<start+7;n++){
   const d=dstr(n);if(!d.startsWith(Y+''))break;
-  const ho=holAt(d),ev=ofKind('evento').filter(e=>e.start<=d&&e.end>=d),lea=ev.some(e=>e.cat==='lea');
+  const ho=holAt(d),ev=ofKind('evento').filter(e=>e.start<=d&&e.end>=d),lea=!offDay(d)&&ev.some(e=>e.cat==='lea');
   const evs=ev.filter(e=>!isWe(e)&&e.cat!=='lea'),ot=datedOn(d).filter(e=>!(e.kind==='scadenza'&&e.done));
   evs.forEach(e=>shown.add(e.id));ot.forEach(e=>shown.add(e.id));
   h+=`<div class="day ${d===today?'today':''}"><h3>${n===t0?'Oggi':n===t0+1?'Domani':longDate(d).replace(/^./,c=>c.toUpperCase())}${n<=t0+1?`<small>${longDate(d)}</small>`:''}${ho?`<span class="tag" style="background:var(--mute)">${esc(ho.title)}</span>`:''}${lea?'<span class="tag" style="background:var(--c-lea)">Lea a casa</span>':''}</h3>${evs.length+ot.length?[...evs,...ot].map(e=>e.kind==='scadenza'?dueHtml(e):rowHtml(e)).join(''):'<div class="none">Niente in programma.</div>'}</div>`;
@@ -419,8 +425,8 @@ function renderToday(){
  $('o-pins').innerHTML=pins.map(e=>`<button class="card pin" type="button" data-id="${esc(e.id)}"><h3>${esc(e.title)}</h3>${e.text?`<p>${esc(e.text)}</p>`:''}</button>`).join('');
 }
 function renderStats(){
- const days=k=>{const s=new Set();ofKind('evento').filter(e=>e.cat===k).forEach(e=>{for(let t=dnum(e.start);t<=dnum(e.end);t++)s.add(t)});return s.size};
- const st=[[days('ferie'),'giorni di ferie Bruno'],[days('lea'),'giorni con Lea a casa'],[ofKind('scadenza').filter(e=>!e.done).length,'scadenze aperte'],[ofKind('progetto').filter(e=>(e.status||'attivo')==='attivo').length,'progetti attivi'],[ofKind('lista').reduce((n,e)=>n+e.tasks.filter(x=>!x.d).length,0),'voci nelle liste']];
+ const days=k=>{const s=new Set();ofKind('evento').filter(e=>e.cat===k&&!isWe(e)).forEach(e=>{for(let t=dnum(e.start);t<=dnum(e.end);t++)if(k!=='lea'||!offDay(dstr(t)))s.add(t)});return s.size};
+ const st=[[days('ferie'),'giorni di ferie Bruno'],[days('lea'),'giorni di scuola con Lea a casa'],[ofKind('scadenza').filter(e=>!e.done).length,'scadenze aperte'],[ofKind('progetto').filter(e=>(e.status||'attivo')==='attivo').length,'progetti attivi'],[ofKind('lista').reduce((n,e)=>n+e.tasks.filter(x=>!x.d).length,0),'voci nelle liste']];
  $('stats').innerHTML=st.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
 }
 function render(){renderToday();renderCal();renderDues();renderLists();renderNotes();renderProjects();renderStats()}

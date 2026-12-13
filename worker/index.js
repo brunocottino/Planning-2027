@@ -46,6 +46,12 @@ export class Famiglia extends DurableObject {
       for (let i = 0; i < keys.length; i += 100) await this.ctx.storage.put(Object.fromEntries(keys.slice(i, i + 100).map(k => [k, put[k]])));
       await this.ctx.storage.put("seeded", true);
     }
+    if (!(await this.ctx.storage.get("v2"))) {
+      // i weekend di Lea a casa ora sono automatici nella pagina: tolgo le vecchie voci "we-"
+      const old = await this.ctx.storage.list({ prefix: "i:we-" });
+      if (old.size) await this.ctx.storage.delete([...old.keys()]);
+      await this.ctx.storage.put("v2", true);
+    }
     const m = await this.ctx.storage.list({ prefix: "i:" });
     const items = {};
     for (const [k, v] of m) items[k.slice(2)] = v;
