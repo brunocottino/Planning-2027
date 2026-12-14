@@ -98,8 +98,8 @@ function fold(line) { // righe al massimo di 75 byte, come vuole lo standard
 }
 function ics(items) {
   const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planning 2027//IT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-    "X-WR-CALNAME:Planning 2027", "X-WR-TIMEZONE:Europe/Rome", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planning//IT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "X-WR-CALNAME:Planning", "X-WR-TIMEZONE:Europe/Rome", "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H"];
   for (const [id, e] of Object.entries(items)) {
     if (id.startsWith("we-")) continue; // i weekend di Lea a casa riempirebbero il calendario
     let start, end, title = e.title;
@@ -155,7 +155,7 @@ kind: "evento" se accade in un giorno o periodo (ferie, vacanze, feste, viaggi, 
 title: breve, in italiano. who: la persona interessata, "Famiglia" se riguarda tutti o non è chiaro.
 cat (conta solo per evento): "ferie" ferie di Bruno, "lea" Lea a casa da scuola, "comp" compleanno, "viaggio" viaggi e desideri, "evento" il resto, "tbd" se non è chiaro.
 start ed end (solo evento) e date (scadenza obbligatoria; nota e progetto se citata) nel formato YYYY-MM-DD, altrimenti "". end uguale a start per un giorno solo.
-Se manca l'anno usa il 2027. Una data vaga ("a luglio") diventa l'intero periodo per un evento o l'ultimo giorno per una scadenza, spiegato in text.
+Se manca l'anno usa il 2027, tranne dicembre ancora da venire nel 2026. Una data vaga ("a luglio") diventa l'intero periodo per un evento o l'ultimo giorno per una scadenza, spiegato in text.
 rep (solo scadenza): "settimana", "mese", "trimestre" o "anno" se si ripete (bollette, abbonamenti, rate), altrimenti "".
 text: dettagli utili o "". tasks: per progetto le attività citate, per lista le voci citate, altrimenti [].`;
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Planning 2027</title>
-<meta name="claude:search" content="Web app di famiglia per il 2027 con un calendario annuale e mensile come base, più note, progetti con checklist e scadenze da spuntare, condivisi tra più persone. Si aggiunge tutto toccando un giorno, scrivendo o dettando a voce una frase che viene interpretata. Simile a un family planner, un'agenda condivisa o un'app tipo Notion per la casa.">
+<title>Planning</title>
+<meta name="claude:search" content="Web app di famiglia da dicembre 2026 a fine 2027 con un calendario annuale e mensile come base, più note, progetti con checklist e scadenze da spuntare, condivisi tra più persone. Si aggiunge tutto toccando un giorno, scrivendo o dettando a voce una frase che viene interpretata. Simile a un family planner, un'agenda condivisa o un'app tipo Notion per la casa.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1240e0">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -229,7 +229,7 @@ dialog::backdrop{background:#0008}
 </head>
 <body>
 <header><div class="wrap">
-<div class="top"><h1>Planning 2027</h1><div class="status"><span id="status">Caricamento…</span> · <button id="logout" class="lo">Cambia persona</button></div></div>
+<div class="top"><h1>Planning</h1><div class="status"><span id="status">Caricamento…</span> · <button id="logout" class="lo">Cambia persona</button></div></div>
 <div class="quick">
 <input id="q" placeholder="Es. scadenza bollo auto il 31 gennaio, oppure ferie dal 2 al 16 agosto" aria-label="Aggiungi a parole">
 <button class="mic" id="mic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Parla</span></button>
@@ -297,7 +297,7 @@ dialog::backdrop{background:#0008}
 </main>
 
 <div id="login" class="login" hidden><form id="l-form" class="lbox">
-<h2>Planning 2027</h2>
+<h2>Planning</h2>
 <p id="l-msg">L'agenda di famiglia. Scegli chi sei: lo ricorda questo telefono.</p>
 <label>Chi sei<select id="l-who"><option>Bruno</option><option>Daniela</option></select></label>
 <label id="l-pww" hidden>Link di famiglia (aprilo una volta o incollalo qui)<input id="l-pw" type="url" autocomplete="off" placeholder="https://…/?k=…"></label>
@@ -338,7 +338,9 @@ dialog::backdrop{background:#0008}
 
 <script>
 {
-const Y=2027;
+const Y=2027,FIRST='2026-12-01',LAST=Y+'-12-31';
+const MONTHS=[[2026,11],...[0,1,2,3,4,5,6,7,8,9,10,11].map(m=>[Y,m])];  // 0 = dicembre 2026
+const inR=d=>d>=FIRST&&d<=LAST;
 const KINDS=[['evento','Evento'],['scadenza','Scadenza'],['lista','Lista'],['nota','Nota'],['progetto','Progetto']];
 const REP={settimana:'ogni settimana',mese:'ogni mese',trimestre:'ogni 3 mesi',anno:'ogni anno'};
 const GIORNI=['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
@@ -351,7 +353,8 @@ const CATS=[
  {id:'tbd',name:'Da definire',c:'var(--c-tbd)'}
 ];
 const WHO=['Bruno','Daniela','Lea','Famiglia'];
-const HOL=[['01-01','Capodanno'],['01-06','Epifania'],['03-28','Pasqua'],['03-29','Lunedì dell\'Angelo'],['04-25','Festa della Liberazione'],['05-01','Festa dei Lavoratori'],['06-02','Festa della Repubblica'],['08-15','Ferragosto'],['11-01','Ognissanti'],['12-08','Immacolata Concezione'],['12-25','Natale'],['12-26','Santo Stefano']].map(([d,n])=>({id:'h'+d,title:n,kind:'evento',cat:'hol',start:Y+'-'+d,end:Y+'-'+d,fixed:true}));
+const HOL0=[['01-01','Capodanno'],['01-06','Epifania'],['03-28','Pasqua'],['03-29','Lunedì dell\'Angelo'],['04-25','Festa della Liberazione'],['05-01','Festa dei Lavoratori'],['06-02','Festa della Repubblica'],['08-15','Ferragosto'],['11-01','Ognissanti'],['12-08','Immacolata Concezione'],['12-25','Natale'],['12-26','Santo Stefano']];
+const HOL=[...HOL0.filter(([d])=>d>='12-08').map(([d,n])=>[2026,d,n]),...HOL0.map(([d,n])=>[Y,d,n])].map(([y,d,n])=>({id:'h'+y+d,title:n,kind:'evento',cat:'hol',start:y+'-'+d,end:y+'-'+d,fixed:true}));
 const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 const GG=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
 const LS='planning2027-cache',LSV='planning2027-view',LSA='planning2027-auth';
@@ -359,7 +362,7 @@ let items={},hidden=new Set(),hidWho=new Set(),editing=null,kind='evento',view='
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-const iso=(m,d)=>Y+'-'+pad(m+1)+'-'+pad(d);
+const iso=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
 const D=/^\d{4}-\d\d-\d\d$/;
 const catOf=id=>CATS.find(c=>c.id===id)||CATS[5];
 const fmt=s=>{const[y,m,d]=s.split('-').map(Number);return d+' '+MESI[m-1].slice(0,3).toLowerCase()+(y!==Y?' '+y:'')};
@@ -405,12 +408,12 @@ function renderBar(){
 }
 function renderYear(){
  let h='<div class="months">';
- for(let m=0;m<12;m++){
-  const first=(new Date(Y,m,1).getDay()+6)%7,n=new Date(Y,m+1,0).getDate();
-  const mm=pad(m+1),cnt=all().filter(e=>!isWe(e)&&(e.kind==='evento'?e.start.slice(5,7)<=mm&&e.end.slice(5,7)>=mm:e.date&&e.date.slice(0,7)===Y+'-'+mm)).length;
-  h+=`<div class="m"><h3><button data-month="${m}">${MESI[m]}</button><small>${cnt?cnt+(cnt===1?' voce':' voci'):''}</small></h3><div class="g">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
+ for(let mi=0;mi<MONTHS.length;mi++){
+  const[y,m]=MONTHS[mi],first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  const ym=y+'-'+pad(m+1),cnt=all().filter(e=>!isWe(e)&&(e.kind==='evento'?e.start.slice(0,7)<=ym&&e.end.slice(0,7)>=ym:e.date&&e.date.slice(0,7)===ym)).length;
+  h+=`<div class="m"><h3><button data-month="${mi}">${MESI[m]}${y!==Y?' '+y:''}</button><small>${cnt?cnt+(cnt===1?' voce':' voci'):''}</small></h3><div class="g">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
   for(let d=1;d<=n;d++){
-   const k=iso(m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
+   const k=iso(y,m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
    const tip=[ho?.title,...ev.map(e=>e.title),...ot.map(e=>e.title)].filter(Boolean).join(', ');
    h+=`<button class="d ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''}" data-day="${k}" title="${esc(tip)}" aria-label="${d} ${MESI[m]}${tip?': '+esc(tip):''}">${d}${ot.length?'<span class="dot"></span>':''}<span class="s">${barsOn(k).slice(0,4).map(e=>`<i style="background:${catOf(e.cat).c}"></i>`).join('')}</span></button>`;
   }
@@ -419,10 +422,10 @@ function renderYear(){
  return h+'</div>';
 }
 function renderMonth(){
- const m=month,first=(new Date(Y,m,1).getDay()+6)%7,n=new Date(Y,m+1,0).getDate();
- let h=`<div class="mv"><div class="mvh"><button data-step="-1" aria-label="Mese precedente" ${m===0?'disabled':''}>‹</button><h3>${MESI[m]} ${Y}</h3><button data-step="1" aria-label="Mese successivo" ${m===11?'disabled':''}>›</button></div><div class="mg">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
+ const[y,m]=MONTHS[month],first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+ let h=`<div class="mv"><div class="mvh"><button data-step="-1" aria-label="Mese precedente" ${month===0?'disabled':''}>‹</button><h3>${MESI[m]} ${y}</h3><button data-step="1" aria-label="Mese successivo" ${month===MONTHS.length-1?'disabled':''}>›</button></div><div class="mg">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
  for(let d=1;d<=n;d++){
-  const k=iso(m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
+  const k=iso(y,m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
   h+=`<button class="mc ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''}" data-day="${k}"><b>${d}</b>${ho?`<span class="k" style="color:var(--mute)">${esc(ho.title)}</span>`:''}${ev.map(e=>`<span style="background:${catOf(e.cat).c}">${e.time&&e.start===k?e.time+' ':''}${esc(e.title)}</span>`).join('')}${ot.map(e=>`<span class="k">${e.kind==='scadenza'?'! ':''}${esc(e.title)}</span>`).join('')}</button>`;
  }
  return h+'</div></div>';
@@ -477,7 +480,7 @@ function renderLists(){
 }
 // pannello di un giorno: cose di tutto il giorno in alto, poi la griglia a ore
 function dayPanel(n,t0){
- const d=dstr(n);if(!d.startsWith(Y+''))return '';
+ const d=dstr(n);if(!inR(d))return '';
  const ho=holAt(d),ev=evOn(d).filter(e=>!isWe(e)),lea=!offDay(d)&&ev.some(e=>e.cat==='lea');
  const timed=ev.filter(e=>e.time&&e.start===d).sort((a,b)=>a.time.localeCompare(b.time));
  const allday=[...ev.filter(e=>e.cat!=='lea'&&!(e.time&&e.start===d)),...datedOn(d).filter(e=>!(e.kind==='scadenza'&&e.done))];
@@ -502,7 +505,7 @@ const cdHtml=d=>{const n=until(d);return n<=0?(n===0?'oggi':'in corso'):n===1?'d
 const dayName=(n,t0)=>n===t0?'Oggi':n===t0+1?'Domani':longDate(dstr(n)).replace(/^./,c=>c.toUpperCase());
 const leaHome=d=>offDay(d)||ofKind('evento').some(e=>e.cat==='lea'&&e.start<=d&&e.end>=d);
 const ferieOn=d=>ofKind('evento').some(e=>e.cat==='ferie'&&e.start<=d&&e.end>=d);
-const in27=d=>d.startsWith(Y+'');
+const in27=inR;
 function dayItems(d){
  const ev=evOn(d).filter(e=>!isWe(e)&&e.cat!=='lea'),ot=datedOn(d).filter(e=>!(e.kind==='scadenza'&&e.done));
  const timed=e=>e.time&&(e.kind!=='evento'||e.start===d);
@@ -550,9 +553,9 @@ function upcomingEvents(from){
 }
 function renderBrief(){
  const h=now.getHours(),hi=h<5?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
- const A=in27(today)?today:Y+'-01-01',dl=dayItems(A);
+ const A=inR(today)?today:FIRST,dl=dayItems(A);
  let sum='';
- if(!in27(today)&&today<A)sum=`Mancano <b>${until(A)} giorni</b> al 2027. Il ${longDate(A)}: ${dl.length?dl.length+(dl.length===1?' cosa':' cose')+' in programma':'niente in programma'}.`;
+ if(!in27(today)&&today<A)sum=`Mancano <b>${until(A)} giorni</b>. Il ${longDate(A)}: ${dl.length?dl.length+(dl.length===1?' cosa':' cose')+' in programma':'niente in programma'}.`;
  else{
   const ev=dl.filter(e=>e.kind==='evento'),firstT=dl.find(e=>e.time),dues=dl.filter(e=>e.kind==='scadenza');
   sum=`Oggi ${ev.length?`<b>${ev.length} ${ev.length===1?'impegno':'impegni'}</b>`+(firstT?`, il primo alle <b>${firstT.time}</b>`:''):'nessun impegno'}${dues.length?`, <b>${dues.length} ${dues.length===1?'scadenza':'scadenze'}</b>`:''}. `;
@@ -564,12 +567,12 @@ function renderBrief(){
  $('o-brief').innerHTML=`<div><h2>${hi}${me?', '+esc(me):''}</h2><div class="dt">${longDate(today).replace(/^./,c=>c.toUpperCase())} ${today.slice(0,4)}</div></div>${wxHtml()}<div class="sum">${sum}</div>${nxH}`;
 }
 function renderToday(){
- const t0=dnum(today),start=Math.max(t0,dnum(Y+'-01-01')),A=dstr(start);
+ const t0=dnum(today),start=Math.max(t0,dnum(FIRST)),A=dstr(start);
  renderBrief();
  const late=ofKind('scadenza').filter(e=>!e.done&&e.date&&e.date<today).sort((a,b)=>a.date.localeCompare(b.date));
  $('o-late').innerHTML=late.length?`<div class="late-box"><h3>In ritardo</h3>${late.map(dueHtml).join('')}</div>`:'';
  // agenda
- $('o-agt').textContent=start===t0?'Oggi e domani':'1 e 2 gennaio';
+ $('o-agt').textContent=start===t0?'Oggi e domani':'I primi due giorni';
  $('o-hrs').setAttribute('aria-pressed',hourView);
  $('o-agenda').innerHTML=hourView?`<div class="days2">${dayPanel(start,t0)+dayPanel(start+1,t0)}</div>`:`<div class="ag">${agendaDay(start,t0)+agendaDay(start+1,t0)}</div>`;
  // Lea
@@ -581,7 +584,7 @@ function renderToday(){
  const schoolDays=e=>{let c=0;for(let t=dnum(e.start);t<=dnum(e.end);t++)if(!offDay(dstr(t)))c++;return c};
  const rng=e=>e.start===e.end?longDate(e.start):'dal '+longDate(e.start)+' al '+longDate(e.end);
  const leaEv=ofKind('evento').filter(e=>e.who==='Lea'&&e.cat!=='lea'&&e.end>=A&&!isWe(e)).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
- const mStart=A.slice(0,7),mDays=(()=>{let c=0;const m=+A.slice(5,7),n=new Date(Y,m,0).getDate();for(let g=1;g<=n;g++){const d=A.slice(0,8)+pad(g);if(!offDay(d)&&leaHome(d))c++}return c})();
+ const mStart=A.slice(0,7),mDays=(()=>{let c=0;const m=+A.slice(5,7),n=new Date(+A.slice(0,4),m,0).getDate();for(let g=1;g<=n;g++){const d=A.slice(0,8)+pad(g);if(!offDay(d)&&leaHome(d))c++}return c})();
  $('o-lea').innerHTML=`<div class="strip">${st}</div><div class="legend"><span><i style="background:var(--c-lea)"></i>a casa</span><span><i style="background:var(--c-ferie)"></i>Bruno in ferie</span></div><div class="facts">${cur?`<p>Ora: <b>${esc(cur.title)}</b>, fino a ${longDate(cur.end)}.</p>`:''}${nb?`<p>Prossima pausa da scuola: <b>${rng(nb)}</b> (${schoolDays(nb)} ${schoolDays(nb)===1?'giorno':'giorni'} di scuola), tra ${until(nb.start)} giorni.</p>`:''}<p>Giorni di scuola a casa in ${MESI[+A.slice(5,7)-1].toLowerCase()}: <b>${mDays}</b>.</p></div>${leaEv.length?'<div class="mini"><h3>Impegni di Lea</h3></div>'+leaEv.map(rowHtml).join(''):''}`;
  // da fare
  const lim=dstr(start+14),open=ofKind('scadenza').filter(e=>!e.done&&e.date&&e.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
@@ -649,7 +652,7 @@ function setKind(k){
 function openDlg(e,day,draft){
  editing=e&&!e.fixed&&!draft?e:null;
  const src=draft||editing||{};
- const d=day||(today.startsWith(Y+'')?today:Y+'-01-01');
+ const d=day||(inR(today)?today:FIRST);
  $('dt').textContent=editing?'Modifica':draft?'Conferma':day?'Giorno '+fmt(day):'Nuovo';
  let dl='';
  if(day&&!e&&!draft){const ho=holAt(day);dl=(ho?rowHtml(ho):'')+[...evOn(day),...datedOn(day)].map(rowHtml).join('');if(dl)dl+='<span class="hint">Oppure aggiungi qualcosa di nuovo:</span>'}
@@ -723,7 +726,7 @@ $('bar').addEventListener('click',ev=>{
  renderBar();renderCal();
 });
 $('cal').addEventListener('click',ev=>{
- const s=ev.target.closest('[data-step]');if(s){month=Math.max(0,Math.min(11,month+ +s.dataset.step));renderCal();return}
+ const s=ev.target.closest('[data-step]');if(s){month=Math.max(0,Math.min(MONTHS.length-1,month+ +s.dataset.step));renderCal();return}
  const mb=ev.target.closest('[data-month]');if(mb){month=+mb.dataset.month;view='mese';renderBar();renderCal();return}
  const b=ev.target.closest('[data-day]');if(b)openDlg(null,b.dataset.day);
 });
@@ -763,8 +766,9 @@ $('feedcopy').addEventListener('click',async()=>{const v=$('feed').value;if(!v)r
 const MN={gennaio:1,gen:1,febbraio:2,feb:2,marzo:3,mar:3,aprile:4,apr:4,maggio:5,mag:5,giugno:6,giu:6,luglio:7,lug:7,agosto:8,ago:8,settembre:9,set:9,sett:9,ottobre:10,ott:10,novembre:11,nov:11,dicembre:12,dic:12};
 const MRE='(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|gen|feb|mar|apr|mag|giu|lug|ago|sett|set|ott|nov|dic)\\b';
 const NUM={primo:1,uno:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10};
-const ymd=(m,d)=>{const last=new Date(Date.UTC(Y,m,0)).getUTCDate();return Y+'-'+pad(m)+'-'+pad(Math.min(Math.max(1,d),last))};
-const lastDay=m=>ymd(m,31);
+// senza anno: dicembre 2026 se quella data non è già passata, altrimenti 2027
+const ymd=(m,d,yy)=>{let y=+yy||Y;if(!yy&&m===12){const c='2026-12-'+pad(d);if(c>=today&&inR(c))y=2026}const last=new Date(Date.UTC(y,m,0)).getUTCDate();return y+'-'+pad(m)+'-'+pad(Math.min(Math.max(1,d),last))};
+const lastDay=(m,y)=>ymd(m,31,y);
 function parseLocal(txt){
  let t=' '+txt.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ')+' ';
  for(const[w,n]of Object.entries(NUM))t=t.replace(new RegExp('\\b(il |l\')'+w+'\\b','g'),'$1'+n);
@@ -787,13 +791,13 @@ function parseLocal(txt){
  // date
  if(m=take(new RegExp('\\bdal?l?\'? ?(\\d{1,2}) (?:'+MRE+' )?(?:al?l?\'? ?|fino al?l?\'? ?)(\\d{1,2}) '+MRE))){start=ymd(MN[m[2]||m[4]],+m[1]);end=ymd(MN[m[4]],+m[3])}
  else if(m=take(/\bdal?l?'? ?(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})? al?l?'? ?(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?/)){start=ymd(+m[2],+m[1]);end=ymd(+m[4],+m[3])}
- else if(m=take(new RegExp('\\b(?:il |l\'|lo |dal |dall\'|per il |di )?(\\d{1,2}) '+MRE+'(?: 20\\d\\d)?'))){start=ymd(MN[m[2]],+m[1])}
+ else if(m=take(new RegExp('\\b(?:il |l\'|lo |dal |dall\'|per il |di )?(\\d{1,2}) '+MRE+'(?: (20\\d\\d))?'))){start=ymd(MN[m[2]],+m[1],m[3])}
  else if(m=take(/\b(?:il |l'|per il )?(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?\b/)){start=ymd(+m[2],+m[1])}
  else if(take(/\bdopodomani\b/)){start=dstr(dnum(today)+2)}
  else if(take(/\bdomani\b/)){start=dstr(dnum(today)+1)}
  else if(take(/\boggi\b/)){start=today}
- else if(m=take(new RegExp('\\b(?:a|ad|in|di|per|fine|a fine|tutto|tutto il mese di'+(entro?'|':'')+') ?'+MRE))){const mm=MN[m[1]];start=ymd(mm,1);end=lastDay(mm);vague='Data indicativa: '+m[1]+'.'}
- if(start&&!start.startsWith(Y+''))start='';
+ else if(m=take(new RegExp('\\b(?:a|ad|in|di|per|fine|a fine|tutto|tutto il mese di'+(entro?'|':'')+') ?'+MRE))){const mm=MN[m[1]];start=ymd(mm,1,mm===12&&today<'2027-01-01'?2026:0);end=lastDay(mm,+start.slice(0,4));vague='Data indicativa: '+m[1]+'.'}
+ if(start&&!inR(start))start='';
  if(!end)end=start;if(end<start)[start,end]=[end,start];
  // chi
  let who='Famiglia';
@@ -843,7 +847,7 @@ let busy=false,base='',rec=null,listening=false,ai=false;
 const qmsg=t=>$('qmsg').textContent=t;
 async function parse(){
  const txt=$('q').value.trim();if(!txt||busy)return;
- if(!ai){const d=parseLocal(txt);if(d.kind==='evento'&&!d.start)d.start=d.end=today.startsWith(Y+'')?today:Y+'-01-01';qmsg('Controlla e salva.');$('q').value='';base='';return openDlg(null,null,d)}
+ if(!ai){const d=parseLocal(txt);if(d.kind==='evento'&&!d.start)d.start=d.end=inR(today)?today:FIRST;qmsg('Controlla e salva.');$('q').value='';base='';return openDlg(null,null,d)}
  busy=true;$('go').disabled=true;qmsg('Sto interpretando…');
  try{
   const r=await api('parse',{method:'POST',body:JSON.stringify({text:txt,today})});
@@ -909,7 +913,7 @@ $('logout').addEventListener('click',()=>logout(''));
 
 /* ---------- start ---------- */
 try{const v=localStorage.getItem(LSV);if(v==='mese'||v==='anno')view=v}catch{}
-if(today.startsWith(Y+''))month=now.getMonth();
+{const i=MONTHS.findIndex(([y,m])=>today.startsWith(y+'-'+pad(m+1)));month=i<0?1:i}
 try{const raw=JSON.parse(localStorage.getItem(LS)||'{}')||{};for(const[k,v]of Object.entries(raw)){const e=norm(k,v);if(e)items[k]=e}}catch{}
 renderBar();render();route();
 try{auth=JSON.parse(localStorage.getItem(LSA)||'null')}catch{}
