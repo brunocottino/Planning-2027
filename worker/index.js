@@ -75,6 +75,38 @@ export class Famiglia extends DurableObject {
     }
     return k;
   }
+  // lista della spesa condivisa: ogni modifica è un'operazione applicata qui, così due telefoni insieme non si cancellano a vicenda
+  async spesa(ops, by) {
+    const st = (await this.ctx.storage.get("spesa")) || { items: [], hist: {} };
+    const s = (x, n) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, n) : "");
+    const key = t => t.toLowerCase();
+    for (const o of Array.isArray(ops) ? ops.slice(0, 50) : []) {
+      if (!o || typeof o !== "object") continue;
+      const it = st.items.find(x => x.k === o.k);
+      if (o.op === "add") {
+        const t = s(o.t, 80); if (!t) continue;
+        const same = st.items.find(x => !x.d && key(x.t) === key(t));
+        if (same) { if (o.q) same.q = s(o.q, 30); continue; }
+        if (st.items.length >= 300) continue;
+        st.items.push({ k: s(o.k, 20) || Math.random().toString(36).slice(2, 10), t, q: s(o.q, 30), c: s(o.c, 40), by: by || "", at: Date.now(), d: false });
+      } else if (o.op === "check" && it) { it.d = !!o.d; it.dAt = Date.now(); it.dBy = by || ""; }
+      else if (o.op === "edit" && it) { const t = s(o.t, 80); if (t) it.t = t; it.q = s(o.q, 30); if (o.c) it.c = s(o.c, 40); }
+      else if (o.op === "del" && it) st.items = st.items.filter(x => x !== it);
+      else if (o.op === "done" || o.op === "clear") {
+        for (const x of st.items.filter(x => o.op === "clear" || x.d)) {
+          const h = st.hist[key(x.t)] || { t: x.t, n: 0 };
+          if (x.d) { h.n++; h.last = Date.now(); }
+          h.c = x.c || h.c; st.hist[key(x.t)] = h;
+        }
+        st.items = o.op === "clear" ? [] : st.items.filter(x => !x.d);
+        const hk = Object.keys(st.hist);
+        if (hk.length > 150) for (const k of hk.sort((a, b) => (st.hist[a].last || 0) - (st.hist[b].last || 0)).slice(0, hk.length - 150)) delete st.hist[k];
+      } else if (o.op === "forget") delete st.hist[key(s(o.t, 80))];
+    }
+    st.upd = Date.now();
+    if (ops && ops.length) await this.ctx.storage.put("spesa", st);
+    return st;
+  }
   async del(id) {
     await this.ctx.storage.delete("i:" + id);
     await this.ctx.storage.put("rev", Date.now());
@@ -200,6 +232,10 @@ export default {
     const by = decodeURIComponent(request.headers.get("x-chi") || "").slice(0, 20);
 
     if (u.pathname === "/api/items" && request.method === "GET") return json(await store.all());
+    if (u.pathname === "/api/spesa") {
+      if (request.method === "GET") return json(await store.spesa([], by));
+      if (request.method === "POST") { const body = await request.json().catch(() => ({})); return json(await store.spesa(body.ops, by)); }
+    }
     if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env, store)}` });
     const m = u.pathname.match(/^\/api\/items\/([^/]+)$/);
     if (m) {

@@ -222,6 +222,36 @@ dialog::backdrop{background:#0008}
 .mini h3{font-size:16px;margin:4px 0 0}
 .feedd summary{font:600 18px Outfit,sans-serif;cursor:pointer;padding:6px 0}
 .feedd{margin-top:24px}
+.sph{display:flex;align-items:center;gap:12px;margin-bottom:12px}.sph>div{flex:1}.sph h2{font-size:30px}
+.spadd{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--bg);padding:6px 0}
+@media(min-width:900px){.spadd{top:52px}}
+.spadd input{flex:1;min-height:52px;font-size:17px;padding:0 16px;border-radius:26px;border:2px solid var(--line);background:var(--card)}
+.spadd input:focus{border-color:var(--band);outline:none}
+.spmic,.spgo{min-height:52px;min-width:52px;border-radius:26px;border:0;font-weight:600}
+.spmic{background:var(--c-lea);color:#fff;display:grid;place-items:center}.spmic svg{width:22px;height:22px}.spmic.on{background:#d0342c}
+.spgo{background:var(--ink);color:var(--bg);display:grid;place-items:center}
+body.sp .quick,body.sp .qmsg{display:none}body.sp header{padding:12px 0 10px}body.sp header h1{font-size:24px}
+@media(max-width:480px){nav a{font-size:11.5px;padding:9px 0}nav a svg{width:21px;height:21px}}
+.spsug,.freq{display:flex;gap:8px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none}
+.spsug:empty{display:none}
+.spsug button,.freq button{flex:none;min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:15px;white-space:nowrap}
+.freq button b{font-weight:600;color:var(--c-evento);margin-right:4px}
+.sph3{font:600 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 4px 6px}
+.sprow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:6px 6px 6px 14px;margin-bottom:6px;min-height:56px;user-select:none;-webkit-user-select:none;cursor:pointer}
+.sprow .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center}
+.sprow.d .ck{background:var(--c-evento);border-color:var(--c-evento)}
+.sprow.d .ck::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.sprow b{font-weight:600;font-size:17px;overflow-wrap:anywhere}.sprow .q{font-size:14px;color:var(--mute);margin-left:6px}
+.sprow.d b{text-decoration:line-through;color:var(--mute)}
+.sprow .who{font:600 12px Inter,sans-serif;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--mute)}
+.sprow .mo{border:0;background:none;min-width:44px;min-height:44px;font-size:20px;color:var(--mute)}
+.spfoot{display:grid;gap:8px;margin-top:18px}
+.spfoot button{min-height:52px;border-radius:26px;border:0;font-weight:600;font-size:16px}
+.spfoot .big{background:var(--c-evento);color:#fff}
+.spfoot .lite{background:none;border:1px solid var(--line);color:var(--red);font-weight:500}
+.spempty{text-align:center;padding:30px 10px;color:var(--mute)}
+.spempty b{display:block;font:600 20px Outfit,sans-serif;color:var(--ink);margin-bottom:6px}
+@media(prefers-reduced-motion:no-preference){.sprow{transition:transform .12s,opacity .2s}.sprow:active{transform:scale(.98)}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;width:min(560px,94vw);background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #0004;display:grid;gap:8px;font-size:15px}
 .toast b{font-weight:600}.toast .tb{display:flex;gap:8px;justify-content:flex-end}
 .toast button{border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);background:none;color:var(--bg);border-radius:18px;min-height:36px;padding:0 14px}
@@ -245,6 +275,7 @@ dialog::backdrop{background:#0008}
 <div class="toast" id="toast" hidden role="status"><div id="toast-t"></div><div class="tb"><button type="button" id="toast-edit">Modifica</button><button type="button" id="toast-undo">Annulla</button></div></div>
 <nav id="nav">
 <a href="#oggi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Oggi</a>
+<a href="#spesa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg>Spesa</a>
 <a href="#calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</a>
 <a href="#scadenze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Scadenze</a>
 <a href="#liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M4 20h16"/></svg>Liste</a>
@@ -292,9 +323,18 @@ dialog::backdrop{background:#0008}
 <div class="cards" id="notes"></div>
 </section>
 
+<section id="v-spesa" hidden>
+<div class="sph"><div><h2>Spesa</h2><div class="hint" id="sp-count"></div></div><button type="button" class="tog" id="sp-share">Invia su WhatsApp</button></div>
+<form class="spadd" id="sp-form" autocomplete="off"><input id="sp-q" placeholder="Cosa serve? Es. 2 litri di latte, pane" aria-label="Aggiungi alla spesa" enterkeyhint="done" autocapitalize="sentences"><button type="button" class="spmic" id="sp-mic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="spgo" aria-label="Aggiungi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
+<div class="spsug" id="sp-sug"></div>
+<div id="sp-freq"></div>
+<div id="sp-list"></div>
+<div id="sp-cart"></div>
+<div class="spfoot" id="sp-foot"></div>
+</section>
 <section id="v-liste" hidden>
 <div class="head"><h2>Liste</h2><button class="add" data-new="lista">+ Lista</button></div>
-<p class="hint" style="margin:-6px 0 14px">Spesa, valigia, cose da comprare per la scuola: scrivi una voce e premi Invio. Le spunte si vedono subito anche sul telefono dell'altro.</p>
+<p class="hint" style="margin:-6px 0 14px">Valigia, cose per la scuola, regali: scrivi una voce e premi Invio. La spesa ha la sua pagina. Le spunte si vedono subito anche sul telefono dell'altro.</p>
 <div class="cards" id="lists"></div>
 <div class="sec"><div class="head"><h2>Progetti</h2><button class="add" data-new="progetto">+ Progetto</button></div>
 <div class="cards" id="projects"></div></div>
@@ -615,9 +655,10 @@ function renderToday(){
  const rows=cds.sort((a,b)=>a.start.localeCompare(b.start)).map(e=>e.fixed?cdRow(e,'Festa in settimana · '+longDate(e.start)):cdRow(e,lab[e.cat]+' · '+(e.start===e.end?longDate(e.start):rng(e))+(e.time?' · '+timeLbl(e):'')));
  $('o-count').innerHTML=rows.length?rows.join(''):'<p class="empty" style="padding:0">Aggiungi ferie, viaggi e compleanni per vederli qui.</p>';
  // liste
- const ls=ofKind('lista').filter(e=>e.tasks.some(x=>!x.d)).sort((a,b)=>(b.upd||b.at||0)-(a.upd||a.at||0)).slice(0,2);
- $('o-lists-w').hidden=!ofKind('lista').length;
- $('o-lists').innerHTML=ls.length?ls.map(e=>{const op=e.tasks.map((x,i)=>[x,i]).filter(([x])=>!x.d);return `<div class="mini"><h3>${esc(e.title)} <span class="hint">${op.length} da fare</span></h3></div><div class="tasks">${op.slice(0,6).map(([x,i])=>`<label><input type="checkbox" data-task="${esc(e.id)}" data-i="${i}"><span>${esc(x.t)}</span></label>`).join('')}${op.length>6?`<span class="hint">e altre ${op.length-6}</span>`:''}</div>`}).join(''):'<p class="empty" style="padding:0">Tutte le liste sono spuntate.</p>';
+ const ls=ofKind('lista').filter(e=>e.tasks.some(x=>!x.d)).sort((a,b)=>(b.upd||b.at||0)-(a.upd||a.at||0)).slice(0,1);
+ const spo=spesa.items.filter(x=>!x.d);
+ $('o-lists-w').hidden=false;
+ $('o-lists').innerHTML=`<a class="row" href="#spesa" style="text-decoration:none;color:inherit"><i style="background:var(--c-evento)"></i><div><b>Spesa</b><span>${spo.length?esc(spo.slice(0,6).map(x=>x.t).join(', '))+(spo.length>6?'…':''):'Niente da comprare'}</span></div><em>${spo.length?spo.length+' da prendere':''}</em></a>`+(ls.length?ls.map(e=>{const op=e.tasks.map((x,i)=>[x,i]).filter(([x])=>!x.d);return `<div class="mini"><h3>${esc(e.title)} <span class="hint">${op.length} da fare</span></h3></div><div class="tasks">${op.slice(0,6).map(([x,i])=>`<label><input type="checkbox" data-task="${esc(e.id)}" data-i="${i}"><span>${esc(x.t)}</span></label>`).join('')}${op.length>6?`<span class="hint">e altre ${op.length-6}</span>`:''}</div>`}).join(''):'');
  // note
  const pins=ofKind('nota').filter(e=>e.pin);
  $('o-pins-w').hidden=!pins.length;
@@ -635,13 +676,122 @@ function renderStats(){
  const st=[[days('ferie'),'giorni di ferie Bruno'],[days('lea'),'giorni di scuola con Lea a casa'],[ofKind('scadenza').filter(e=>!e.done).length,'scadenze aperte'],[ofKind('progetto').filter(e=>(e.status||'attivo')==='attivo').length,'progetti attivi'],[ofKind('lista').reduce((n,e)=>n+e.tasks.filter(x=>!x.d).length,0),'voci nelle liste']];
  $('stats').innerHTML=st.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
 }
-function render(){renderToday();renderCal();renderDues();renderLists();renderNotes();renderProjects();renderStats()}
+function render(){renderSpesa();renderToday();renderCal();renderDues();renderLists();renderNotes();renderProjects();renderStats()}
+
+/* ---------- spesa ---------- */
+const LSS='planning2027-spesa';
+let spesa={items:[],hist:{}};try{spesa=JSON.parse(localStorage.getItem(LSS)||'null')||spesa}catch{}
+const REPARTI=[
+ ['Frutta e verdura',/\b(mel[ae]|pere?|banan[ae]|arance?|mandarin|clementin|limon|uva|fragol|kiwi|ananas|frutta|verdur|insalat|lattuga|rucola|pomodor|patat|cipoll|aglio|carot|zucchin|melanzan|peperon|spinac|broccol|cavol|finocch|sedano|funghi|zucca|basilico|prezzemolo|avocado|mirtill|lampon|frutti di bosco|pesche?|albicocc|ciliegi|anguria|melone|legumi)/],
+ ['Pane e forno',/\b(pane|panin|focacc|piadin|grissin|crackers?|fette biscottate|pancarr|tramezzin|pizza|bresciane|taralli)/],
+ ['Latte, uova e formaggi',/\b(latte|yogurt|yogourt|uov[ao]|burro|panna|formagg|mozzarell|parmigian|grana|ricotta|mascarpone|stracchino|scamorz|gorgonzola|fontina|emmental|philadelphia|kefir|skyr)/],
+ ['Carne, pesce e salumi',/\b(carne|pollo|tacchino|manzo|maiale|vitello|macinat|hamburger|salsicc|bistecc|cotolett|wurstel|prosciutt|salame|mortadell|bresaola|speck|pancetta|affettat|pesce|salmone|tonno fresco|merluzzo|orata|branzino|gamber|cozze|vongole)/],
+ ['Pasta, riso e dispensa',/\b(pasta|spaghett|penne|fusill|rigaton|lasagn|riso|farin|zucchero|sale|olio|aceto|passata|pelati|sugo|pesto|tonno|legumi|ceci|fagioli|lenticch|piselli|mais|brodo|dado|spezie|pepe|maionese|ketchup|senape|cracker|cous ?cous|orzo|farro|polenta|lievito)/],
+ ['Colazione e dolci',/\b(caff[eè]|tè|the|tisan|camomill|biscott|cereali|muesli|marmellat|nutella|miele|merendin|cioccolat|caramell|torta|crostat|brioche|cornett|dolci|gelato|budin)/],
+ ['Surgelati',/\b(surgelat|bastoncin|minestrone surgelato|piselli surgelati|ghiaccio)/],
+ ['Bevande',/\b(acqua|vino|birra|succ[oh]|aranciata|coca|bibit|spumante|prosecco|tonica|latte di (mandorla|soia|avena))/],
+ ['Casa e pulizia',/\b(detersiv|ammorbident|candeggin|sgrassat|spugn|sacchett|sacchi|carta (igienica|cucina|forno)|scottex|tovagliol|stagnola|alluminio|pellicola|pile|lampadin|anticalcare|pastiglie lavastoviglie|brillantante|piatti di carta|bicchieri)/],
+ ['Igiene e cura',/\b(sapone|shampoo|balsamo|bagnoschiuma|dentifricio|spazzolin|deodorante|rasoi|assorbent|cotton|crema|cerott|fazzolett|salviett|collutorio|filo interdentale)/],
+ ['Bimbi',/\b(pannolin|omogeneizzat|biberon|pappa|salviette per bimbi|crema per il cambio)/],
+ ['Animali',/\b(croccantin|scatolett[ae] (per il |per )?(gatto|cane)|lettiera|cibo per)/]
+];
+const repOf=t=>{const x=' '+t.toLowerCase();const r=REPARTI.find(([,re])=>re.test(x));return r?r[0]:'Altro'};
+const QN={un:1,uno:1,una:1,"un'":1,mezzo:.5,mezza:.5,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,dodici:12};
+function parseQty(raw){
+ let t=raw.trim().replace(/\s+/g,' ').replace(/^(e|poi|anche|ancora)\s+/i,'').replace(/^(il|lo|la|i|gli|le|l'|del|dello|della|dei|degli|delle)\s+/i,'');
+ const m=t.match(/^(\d+(?:[.,]\d+)?|un'?|uno|una|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici)\s*(kg|chil[oi]|g|gr|grammi|ett[oi]|litr[oi]|l|lt|ml|pacc[oh]i?|pacco|confezion[ei]|bottigli[ae]|scatol[ae]|scatolett[ae]|vasett[oi]|barattol[oi]|rotol[oi]|pezz[oi]|lattin[ae]|vaschett[ae]|buste?|sacchett[oi]|cass[ae]|cespi?|mazz[oi]|dozzin[ae]|fett[ae])?\b\s*(?:di |d')?(.*)$/i);
+ if(m&&m[3]){t=m[3];const n=m[1].toLowerCase();const q=(QN[n]??n)+(m[2]?' '+m[2].toLowerCase():'');return{t:t.replace(/^./,c=>c.toUpperCase()),q:q==='1'?'':q}}
+ return{t:t.replace(/^./,c=>c.toUpperCase()),q:''};
+}
+const splitItems=v=>v.split(/\s*(?:,|;|\n|\be\b|\bpiù\b)\s*/i).map(x=>x.trim()).filter(x=>x.length>1);
+const spKey=()=>Math.random().toString(36).slice(2,10);
+function spLocal(ops){
+ for(const o of ops){const it=spesa.items.find(x=>x.k===o.k);
+  if(o.op==='add'){const same=spesa.items.find(x=>!x.d&&x.t.toLowerCase()===o.t.toLowerCase());if(same){if(o.q)same.q=o.q}else spesa.items.push({k:o.k,t:o.t,q:o.q,c:o.c,by:me,at:Date.now(),d:false})}
+  else if(o.op==='check'&&it){it.d=o.d;it.dAt=Date.now()}
+  else if(o.op==='edit'&&it){it.t=o.t;it.q=o.q;if(o.c)it.c=o.c}
+  else if(o.op==='del'&&it)spesa.items=spesa.items.filter(x=>x!==it);
+  else if(o.op==='done'||o.op==='clear'){for(const x of spesa.items.filter(x=>o.op==='clear'||x.d)){const k=x.t.toLowerCase(),h=spesa.hist[k]||{t:x.t,n:0};if(x.d){h.n++;h.last=Date.now()}h.c=x.c||h.c;spesa.hist[k]=h}spesa.items=o.op==='clear'?[]:spesa.items.filter(x=>!x.d)}
+  else if(o.op==='forget')delete spesa.hist[o.t.toLowerCase()];
+ }
+}
+let spPending=0;
+async function spOp(ops){
+ spLocal(ops);try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday();
+ spPending++;
+ try{const j=await api('spesa',{method:'POST',body:JSON.stringify({ops})});spPending--;if(!spPending){spesa=j;try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday()}status('Salvato')}
+ catch(err){spPending--;if(err.message!=='401')status('Spesa non salvata: '+err.message)}
+}
+function spAdd(text){
+ const ops=splitItems(text).map(parseQty).filter(x=>x.t).map(x=>({op:'add',k:spKey(),t:x.t.slice(0,80),q:x.q,c:repOf(x.t)}));
+ if(ops.length)spOp(ops);return ops;
+}
+let spSeen=null;
+async function loadSpesa(){
+ const j=await api('spesa');
+ if(spPending)return;
+ // avviso quando l'altro aggiunge qualcosa
+ if(spSeen){const nuovi=j.items.filter(x=>!spSeen.has(x.k)&&x.by&&x.by!==me);if(nuovi.length)toast(`<b>${esc(nuovi[0].by)}</b> ha aggiunto alla spesa: ${esc(nuovi.map(x=>x.t).join(', '))}`,null,null)}
+ spSeen=new Set(j.items.map(x=>x.k));
+ spesa=j;try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday();
+}
+const initials=n=>n?n[0].toUpperCase():'';
+function spRow(x){return `<div class="sprow ${x.d?'d':''}" data-sp="${esc(x.k)}" role="checkbox" aria-checked="${x.d}" tabindex="0"><span class="ck"></span><div><b>${esc(x.t)}</b>${x.q?`<span class="q">${esc(x.q)}</span>`:''}</div>${x.by?`<span class="who" title="Aggiunto da ${esc(x.by)}">${esc(initials(x.by))}</span>`:'<span></span>'}<button type="button" class="mo" data-spmo="${esc(x.k)}" aria-label="Modifica ${esc(x.t)}">⋯</button></div>`}
+function renderSpesa(){
+ if(!$('sp-list'))return;
+ const open=spesa.items.filter(x=>!x.d),done=spesa.items.filter(x=>x.d).sort((a,b)=>(b.dAt||0)-(a.dAt||0));
+ $('sp-count').textContent=open.length?`${open.length} da prendere${done.length?' · '+done.length+' nel carrello':''}`:done.length?'Tutto nel carrello':'Lista vuota';
+ const groups={};const known=new Set(REPARTI.map(r=>r[0]));open.forEach(x=>{const c=known.has(x.c)?x.c:repOf(x.t);(groups[c]=groups[c]||[]).push(x)});
+ const order=[...REPARTI.map(r=>r[0]),'Altro'];
+ $('sp-list').innerHTML=open.length?order.filter(c=>groups[c]).map(c=>`<div class="sph3">${c}</div>`+groups[c].sort((a,b)=>a.t.localeCompare(b.t)).map(spRow).join('')).join(''):(done.length?'':'<div class="spempty"><b>Lista vuota</b>Scrivi o detta cosa serve, oppure tocca un acquisto abituale qui sopra.</div>');
+ $('sp-cart').innerHTML=done.length?`<div class="sph3">Nel carrello (${done.length})</div>`+done.map(spRow).join(''):'';
+ const inList=new Set(open.map(x=>x.t.toLowerCase()));
+ const fr=Object.values(spesa.hist||{}).filter(h=>!inList.has(h.t.toLowerCase())).sort((a,b)=>(b.n-a.n)||((b.last||0)-(a.last||0))).slice(0,14);
+ $('sp-freq').innerHTML=fr.length?`<div class="sph3">Di solito comprate</div><div class="freq">${fr.map(h=>`<button type="button" data-spre="${esc(h.t)}"><b>+</b>${esc(h.t)}</button>`).join('')}</div>`:'';
+ $('sp-foot').innerHTML=(done.length?`<button type="button" class="big" id="sp-done">Spesa fatta: togli le ${done.length} prese</button>`:'')+(spesa.items.length?`<button type="button" class="lite" id="sp-clear">Cancella tutta la lista</button>`:'');
+}
+function spSuggest(){
+ const v=$('sp-q').value.split(',').pop().trim().toLowerCase();
+ if(v.length<2){$('sp-sug').innerHTML='';return}
+ const inList=new Set(spesa.items.filter(x=>!x.d).map(x=>x.t.toLowerCase()));
+ const pool=[...Object.values(spesa.hist||{}).map(h=>h.t),'Latte','Pane','Uova','Burro','Yogurt','Mozzarella','Parmigiano','Prosciutto cotto','Pasta','Riso','Passata di pomodoro','Olio','Zucchero','Farina','Caffè','Biscotti','Mele','Banane','Arance','Insalata','Pomodori','Patate','Cipolle','Carote','Zucchine','Pollo','Carne macinata','Tonno','Acqua','Succo di frutta','Detersivo piatti','Detersivo lavatrice','Carta igienica','Scottex','Sacchetti spazzatura','Dentifricio','Shampoo','Bagnoschiuma','Fazzoletti','Pannolini','Cereali','Marmellata','Nutella','Gelato','Pizza surgelata','Bastoncini di pesce'];
+ const seen=new Set(),out=[];for(const t of pool){const k=t.toLowerCase();if(seen.has(k)||inList.has(k))continue;seen.add(k);if(k.startsWith(v)||k.includes(' '+v))out.push(t);if(out.length>=8)break}
+ $('sp-sug').innerHTML=out.map(t=>`<button type="button" data-spsug="${esc(t)}">${esc(t)}</button>`).join('');
+}
+$('sp-q').addEventListener('input',spSuggest);
+$('sp-form').addEventListener('submit',ev=>{ev.preventDefault();const v=$('sp-q').value.trim();if(!v)return;const ops=spAdd(v);$('sp-q').value='';$('sp-sug').innerHTML='';if(ops.length)status('Aggiunto: '+ops.map(o=>o.t).join(', '))});
+$('v-spesa').addEventListener('click',ev=>{
+ const sg=ev.target.closest('[data-spsug]');if(sg){const parts=$('sp-q').value.split(',');parts.pop();const pre=parts.join(',').trim();$('sp-q').value='';$('sp-sug').innerHTML='';spAdd((pre?pre+', ':'')+sg.dataset.spsug);$('sp-q').focus();return}
+ const re=ev.target.closest('[data-spre]');if(re){const h=spesa.hist[re.dataset.spre.toLowerCase()];spOp([{op:'add',k:spKey(),t:re.dataset.spre,q:'',c:h?.c||repOf(re.dataset.spre)}]);if(navigator.vibrate)navigator.vibrate(8);return}
+ const mo=ev.target.closest('[data-spmo]');if(mo){const x=spesa.items.find(i=>i.k===mo.dataset.spmo);if(!x)return;
+  const v=prompt('Modifica (lascia vuoto per togliere dalla lista):',(x.q?x.q+' ':'')+x.t);if(v===null)return;
+  if(!v.trim())spOp([{op:'del',k:x.k}]);else{const p=parseQty(v);spOp([{op:'edit',k:x.k,t:p.t,q:p.q,c:repOf(p.t)}])}return}
+ const row=ev.target.closest('[data-sp]');if(row){const x=spesa.items.find(i=>i.k===row.dataset.sp);if(x){spOp([{op:'check',k:x.k,d:!x.d}]);if(navigator.vibrate)navigator.vibrate(10)}return}
+ if(ev.target.closest('#sp-done')){spOp([{op:'done'}]);toast('Spesa fatta. Le cose prese restano tra gli acquisti abituali, pronte da riaggiungere.',null,null);return}
+ if(ev.target.closest('#sp-clear')){if(confirm('Cancellare tutta la lista della spesa, anche le cose ancora da prendere?'))spOp([{op:'clear'}]);return}
+});
+$('v-spesa').addEventListener('keydown',ev=>{const row=ev.target.closest('[data-sp]');if(row&&(ev.key===' '||ev.key==='Enter')){ev.preventDefault();row.click()}});
+$('sp-share').addEventListener('click',()=>{
+ const open=spesa.items.filter(x=>!x.d);if(!open.length){toast('La lista è vuota.',null,null);return}
+ const txt='Spesa:\n'+open.map(x=>'- '+x.t+(x.q?' ('+x.q+')':'')).join('\n');
+ if(navigator.share)navigator.share({text:txt}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(txt);
+});
+// microfono della spesa: dettatura del browser se c'è, altrimenti tastiera
+$('sp-mic').addEventListener('click',()=>{
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){$('sp-q').focus();status('Tocca il microfono della tastiera e detta, poi Aggiungi.');return}
+ const r=new R();r.lang='it-IT';r.interimResults=false;
+ r.onresult=ev=>{const t=[...ev.results].map(x=>x[0].transcript).join(' ');const ops=spAdd(t);if(ops.length)toast('Aggiunto alla spesa: '+esc(ops.map(o=>o.t).join(', ')),()=>spOp(ops.map(o=>({op:'del',k:o.k}))),null)};
+ r.onerror=()=>{$('sp-q').focus();status('Usa il microfono della tastiera.')};
+ r.onend=()=>$('sp-mic').classList.remove('on');
+ try{r.start();$('sp-mic').classList.add('on')}catch{$('sp-q').focus()}
+});
 
 /* ---------- routing ---------- */
-const VIEWS=['oggi','calendario','scadenze','liste','note'];
+const VIEWS=['oggi','spesa','calendario','scadenze','liste','note'];
 function route(){
  let v=location.hash.slice(1);if(v==='progetti')v='liste';if(!VIEWS.includes(v))v='oggi';
- VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+ VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('sp',v==='spesa');if(v==='spesa'&&auth)loadSpesa().catch(()=>{});
  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 addEventListener('hashchange',route);
@@ -908,17 +1058,14 @@ function parseLocal(txt){
 }
 /* ---------- quick add (text + voice) ---------- */
 let undoFn=null,lastSaved=null,toastT=0;
-function toast(html,undo,saved){$('toast-t').innerHTML=html;undoFn=undo;lastSaved=saved;$('toast-edit').hidden=!saved;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,9000)}
+function toast(html,undo,saved){$('toast-t').innerHTML=html;undoFn=undo;lastSaved=saved;$('toast-edit').hidden=!saved;$('toast-undo').hidden=!undo;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,9000)}
 const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function autoAdd(d,txt){
  if(d.kind==='acquisto'){
-  if(!d.tasks.length)return openDlg(null,null,{kind:'lista',title:'Spesa',tasks:[{t:txt,d:false}]});
-  const l=ofKind('lista').find(e=>e.title.toLowerCase()===d.title.toLowerCase());
-  const add=d.tasks.filter(x=>!l||!l.tasks.some(y=>!y.d&&y.t.toLowerCase()===x.t.toLowerCase()));
-  const e=l?{...l,tasks:[...l.tasks,...add]}:{id:newId(),kind:'lista',title:d.title,who:'Famiglia',text:'',tasks:add,at:Date.now(),by:me};
-  const prev=l?{...l}:null;save(e);
-  qmsg('Aggiunto alla lista '+d.title+'.');
-  return toast(`Nella lista <b>${esc(d.title)}</b>: ${esc(add.map(x=>x.t).join(', ')||'già presente')}`,()=>prev?save(prev):remove(e.id),e);
+  if(!d.tasks.length){location.hash='spesa';$('sp-q').value=txt;return}
+  const ops=d.tasks.map(x=>{const p=parseQty(x.t);return{op:'add',k:spKey(),t:p.t,q:p.q,c:repOf(p.t)}});
+  spOp(ops);qmsg('Aggiunto alla spesa.');
+  return toast(`Nella <b>spesa</b>: ${esc(ops.map(o=>o.t+(o.q?' ('+o.q+')':'')).join(', '))}`,()=>spOp(ops.map(o=>({op:'del',k:o.k}))),null);
  }
  if(d.kind==='evento'&&!d.start){d.start=d.end=inR(today)?today:FIRST;qmsg('Non ho capito il giorno: controlla e salva.');return openDlg(null,null,d)}
  if(d.kind==='lista'||d.kind==='progetto'){qmsg('Controlla e salva.');return openDlg(null,null,d)}
@@ -994,8 +1141,9 @@ async function load(){
  status('Sincronizzato · '+me);
  if(!$('feed').value)api('feed').then(j=>{$('feed').value=j.url||''}).catch(()=>{});
 }
-async function sync(){if(!auth||document.hidden||$('dlg').open)return;try{await load()}catch(err){if(err.message!=='401')status('Non raggiungibile: riprovo')}}
+async function sync(){if(!auth||document.hidden||$('dlg').open)return;try{await load();await loadSpesa()}catch(err){if(err.message!=='401')status('Non raggiungibile: riprovo')}}
 setInterval(sync,20000);
+setInterval(()=>{if(auth&&!document.hidden&&location.hash==='#spesa')loadSpesa().catch(()=>{})},5000);
 document.addEventListener('visibilitychange',sync);addEventListener('focus',sync);
 $('logout').addEventListener('click',()=>logout(''));
 
