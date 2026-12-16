@@ -107,6 +107,18 @@ export class Famiglia extends DurableObject {
     if (ops && ops.length) await this.ctx.storage.put("spesa", st);
     return st;
   }
+  // chi accompagna e chi ritira Lea, giorno per giorno
+  async turni(op, by) {
+    const t = (await this.ctx.storage.get("turni")) || {};
+    if (op && /^\d{4}-\d\d-\d\d$/.test(op.d) && ["porta", "prende"].includes(op.f)) {
+      const v = typeof op.v === "string" ? op.v.slice(0, 20) : "";
+      t[op.d] = { ...(t[op.d] || {}), [op.f]: v };
+      const cut = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+      for (const d of Object.keys(t)) if (d < cut) delete t[d];
+      await this.ctx.storage.put("turni", t);
+    }
+    return t;
+  }
   async del(id) {
     await this.ctx.storage.delete("i:" + id);
     await this.ctx.storage.put("rev", Date.now());
@@ -232,6 +244,10 @@ export default {
     const by = decodeURIComponent(request.headers.get("x-chi") || "").slice(0, 20);
 
     if (u.pathname === "/api/items" && request.method === "GET") return json(await store.all());
+    if (u.pathname === "/api/turni") {
+      const body = request.method === "POST" ? await request.json().catch(() => null) : null;
+      return json(await store.turni(body, by));
+    }
     if (u.pathname === "/api/spesa") {
       if (request.method === "GET") return json(await store.spesa([], by));
       if (request.method === "POST") { const body = await request.json().catch(() => ({})); return json(await store.spesa(body.ops, by)); }
