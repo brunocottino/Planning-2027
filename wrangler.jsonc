@@ -3,7 +3,7 @@
 // Indirizzo: planning-2027.<account>.workers.dev. Tutto sul piano gratuito, senza carta.
 // Variabile da mettere nel pannello Cloudflare (Settings > Variables and Secrets), tipo Secret:
 //   CHIAVE  una frase lunga a caso: protegge i dati. Il link di famiglia è https://<indirizzo>/?k=<CHIAVE>
-// Le frasi scritte o dettate le interpreta la pagina stessa, gratis. (ANTHROPIC_API_KEY, a pagamento, non serve.)
+// Le frasi scritte o dettate le interpreta la pagina stessa, gratis.
 {
   "name": "planning-2027",
   "compatibility_date": "2026-11-01",

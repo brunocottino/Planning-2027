@@ -1203,7 +1203,7 @@ async function load(){
  rev=j.rev;const next={};
  for(const[k,v]of Object.entries(j.items||{})){const e=norm(k,v);if(e)next[k]=e}
  items=next;persist();render();
- status('Sincronizzato');$('menu-b').textContent=initials(me)||'?';
+ status('Sincronizzato');if(auth?.pw&&new URLSearchParams(location.search).get('k')!==auth.pw)history.replaceState(null,'','/?k='+encodeURIComponent(auth.pw)+location.hash);$('menu-b').textContent=initials(me)||'?';
  if(!$('feed').value)api('feed').then(j=>{$('feed').value=j.url||''}).catch(()=>{});
 }
 const dayNow=()=>{const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
@@ -1219,8 +1219,10 @@ try{const v=localStorage.getItem(LSV);if(v==='mese'||v==='anno')view=v}catch{}
 try{const raw=JSON.parse(localStorage.getItem(LS)||'{}')||{};for(const[k,v]of Object.entries(raw)){const e=norm(k,v);if(e)items[k]=e}}catch{}
 renderBar();render();route();
 try{auth=JSON.parse(localStorage.getItem(LSA)||'null')}catch{}
+let urlK='';
 {const sp=new URLSearchParams(location.search),k=sp.get('k'),shared=[sp.get('title'),sp.get('text')].filter(Boolean).join(' ');
- if(k){auth={...(auth||{}),pw:k};try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}}
+ // la chiave salvata sul telefono vince su quella dell'indirizzo: l'icona sulla Home tiene il link con cui è stata aggiunta
+ urlK=k||'';if(k&&!auth?.pw){auth={...(auth||{}),pw:k};try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}}
  // il link di famiglia resta nell'indirizzo: "Aggiungi a Home" lo porta nell'app
  if(auth?.pw)history.replaceState(null,'','/?k='+encodeURIComponent(auth.pw)+location.hash);
  if(shared)setTimeout(()=>openSheet(shared.slice(0,300)),300);}
@@ -1228,7 +1230,9 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(
 fetch('/api/stato').then(r=>r.json()).catch(()=>({})).then(st=>{
  needPw=!!st.protetto;
  if(!needPw)status('Attenzione: manca la CHIAVE nel pannello Cloudflare, i dati sono aperti a chi ha l\'indirizzo');
- if(auth?.who&&(auth.pw||!needPw)){me=auth.who;$('menu-b').textContent=initials(me);$('l-who').value=me;load().catch(err=>{if(err.message!=='401')status('Non raggiungibile: dati salvati su questo dispositivo')})}
+ if(auth?.who&&(auth.pw||!needPw)){me=auth.who;$('menu-b').textContent=initials(me);$('l-who').value=me;const tried=auth.pw;load().catch(err=>{if(err.message!=='401')return status('Non raggiungibile: dati salvati su questo dispositivo');
+  // la chiave salvata non va più: prova quella del link appena aperto
+  if(urlK&&urlK!==tried){auth={pw:urlK,who:me};try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}load().then(()=>{$('login').hidden=true}).catch(()=>{})}})}
  else showLogin('');
 });
 }
