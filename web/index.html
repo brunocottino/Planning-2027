@@ -233,6 +233,10 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;width:62px;height:62px;border-radius:50%;border:0;background:var(--band);color:#fff;box-shadow:0 8px 24px #1240e066,0 2px 6px #0003;display:grid;place-items:center}
 .fab svg{width:28px;height:28px}
+.fab.on,.talk.on{background:#d0342c;animation:pulse 1.2s infinite}
+.talk{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:18px;background:var(--band);color:#fff;padding:14px 18px;margin:0 0 16px;text-align:start}
+.talk svg{flex:none;width:30px;height:30px}.talk span{display:grid;font-size:13px;opacity:.95}.talk b{font:600 19px Outfit,sans-serif}
+body:has(#v-oggi:not([hidden])) .fab{display:none}
 body.sp .fab{display:none}body.sp .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 @media(min-width:900px){.fab{bottom:28px}}
 .sheet{position:fixed;inset:0;z-index:60}
@@ -305,7 +309,7 @@ body.sp .fab{display:none}body.sp .toast{bottom:calc(84px + env(safe-area-inset-
 </div></header>
 
 <div class="toast" id="toast" hidden role="status"><div id="toast-t"></div><div class="tb"><button type="button" id="toast-edit">Modifica</button><button type="button" id="toast-undo">Annulla</button></div></div>
-<button type="button" class="fab" id="fab" aria-label="Aggiungi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<button type="button" class="fab" id="fab" aria-label="Parla per aggiungere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <div class="sheet" id="sheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="grab"></div><h3 id="sheet-t">Cosa aggiungo?</h3><div id="sheet-body"></div>
 <div class="ex" id="sheet-ex"><button type="button">Dentista di Lea giovedì alle 17</button><button type="button">Latte, pane e 6 uova</button><button type="button">Pagare il bollo entro fine mese</button><button type="button">Cena dai nonni sabato</button><button type="button">Piscina di Lea ogni martedì alle 17</button></div></div></div>
 <div class="sheet" id="menu" hidden><div class="sheet-bg" data-close></div><div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="menu-t"><div class="grab"></div><h3 id="menu-t">Impostazioni</h3>
@@ -329,6 +333,7 @@ body.sp .fab{display:none}body.sp .toast{bottom:calc(84px + env(safe-area-inset-
 <main class="wrap">
 <section id="v-oggi">
 <div class="brief" id="o-brief"></div>
+<button type="button" class="talk" id="talk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span><b>Tocca e parla</b>"Domani alle 10 dentista di Lea", "compra latte e pane"</span></button>
 <div id="o-late"></div>
 <div class="home">
 <div class="box wide"><div class="bh"><h2 id="o-agt">Oggi e domani</h2><button type="button" class="tog" id="o-hrs" aria-pressed="false">Vista a ore</button></div><div id="o-agenda"></div><a class="more" href="#calendario" style="justify-self:start">Tutta l'agenda ›</a></div>
@@ -830,12 +835,12 @@ $('sp-mic').addEventListener('click',()=>{
 });
 
 /* ---------- foglio Aggiungi ---------- */
-function openSheet(prefill){
+function openSheet(prefill,noFocus){
  $('sheet').hidden=false;if(typeof prefill==='string')$('q').value=prefill;
- const q=$('q');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch{}
+ if(noFocus)return;const q=$('q');q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch{}
 }
-function closeSheet(){$('sheet').hidden=true;$('q').blur()}
-$('fab').addEventListener('click',()=>openSheet());
+function closeSheet(){quiet();$('sheet').hidden=true;$('q').blur()}
+$('fab').addEventListener('click',talk);$('talk').addEventListener('click',talk);
 $('sheet').addEventListener('click',ev=>{if(ev.target.closest('[data-close]'))closeSheet();const ex=ev.target.closest('#sheet-ex button');if(ex){$('q').value=ex.textContent;$('q').focus()}});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(!$('sheet').hidden)closeSheet();$('menu').hidden=true}});
 /* ---------- menu impostazioni ---------- */
@@ -1113,7 +1118,7 @@ function parseLocal(txt){
  else if(/\b(daniela|dani|mia moglie)\b/.test(t))who='Daniela';
  else if(/\b(bruno|mio marito)\b/.test(t))who='Bruno';
  else if(/\b(noi|dobbiamo|andiamo|abbiamo|ci vediamo|famiglia|tutti|nonni|zii|cugini)\b/.test(t))who='Famiglia';
- else if(/\b(io|devo|ho|mio|mia|miei|mie|vado|sono|mi|ricordami)\b/.test(t))who=me||'Famiglia';
+ else if(/\b(io|devo|ho|mio|mia|miei|mie|vado|sono|mi|ricordami|aggiungi|segna|metti|appuntamento|riunione|telefonata|chiamare|chiama|visita)\b/.test(t))who=me||'Famiglia';
  // tipo e categoria
  let kind='',cat='evento',kindName='';
  const listM=t.match(/^\s*(?:la |una )?(?:lista|elenco)\b( (?:della |per la |per il |per |di )?[^:,]*)?:?(.*)$/);
@@ -1152,6 +1157,7 @@ function parseLocal(txt){
   title=has(RX.cibo)||has(/\bspesa\b/)||!tasks.length?'Spesa':'Da comprare';
  }else{
   let o=clean(' '+txt.replace(/[’']/g,"'").replace(/\s+/g,' ')+' ');
+  o=o.replace(/\b(un|una|l')\s*(appuntamento|impegno)\b/gi,'appuntamento').replace(/\bper\s+(?=(dal|dalla|dallo|dai|dalle|con|da)\b)/gi,'');
   o=o.replace(/\b(ricordami|ricordati|ricorda(rsi)?|aggiungi|metti|segna|inserisci)( di| che)?\b|\b(nota|scadenza|progetto)\b:?/gi,' ')
    .replace(/^\s*(io |noi )?(devo|dobbiamo|ho|abbiamo|c'è|bisogna)( di| il| la| lo| un| una)?\b/i,' ')
    .replace(/\b(lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|lunedi|martedi|mercoledi|giovedi|venerdi|prossim[oa])(?=[\s,.;!?]|$)/gi,' ')
@@ -1178,39 +1184,75 @@ function autoAdd(d,txt){
   spOp(ops);qmsg('Aggiunto alla spesa.');
   return toast(`Nella <b>spesa</b>: ${esc(ops.map(o=>o.t+(o.q?' ('+o.q+')':'')).join(', '))}`,()=>spOp(ops.map(o=>({op:'del',k:o.k}))),null);
  }
- if(d.kind==='evento'&&!d.start){d.start=d.end=inR(today)?today:FIRST;qmsg('Non ho capito il giorno: controlla e salva.');return openDlg(null,null,d)}
- if(d.kind==='lista'||d.kind==='progetto'){qmsg('Controlla e salva.');return openDlg(null,null,d)}
+ if(d.kind==='evento'&&!d.start){const{cat,start,end,tend,...r}=d;d={...r,kind:'scadenza',date:''}}
+ if((d.kind==='lista'||d.kind==='progetto')&&!d.tasks?.length)d.tasks=[];
  const e={...d,id:newId(),at:Date.now(),by:me};if(e.kind==='scadenza')e.done=false;
  save(e);
- const what=e.kind==='evento'?catOf(e.cat).name:e.kind==='scadenza'?(e.rep?'Da fare '+REP[e.rep]:e.date?'Da fare':'Da fare, senza data'):'Nota';
+ const what=e.kind==='evento'?catOf(e.cat).name:e.kind==='scadenza'?(e.rep?'Da fare '+REP[e.rep]:e.date?'Da fare':'Da fare, senza data: toccalo per dargli un giorno'):e.kind==='lista'?'Lista'+(e.tasks.length?' di '+e.tasks.length:''):e.kind==='progetto'?'Progetto':'Nota';
  const when=e.kind==='evento'?longDate(e.start)+(e.end!==e.start?' – '+longDate(e.end):''):e.date?'entro '+longDate(e.date):'';
  qmsg('Salvato. Puoi modificarlo o annullarlo.');
  toast(`<b>${esc(e.title)}</b><br>${esc(what)} · ${esc(e.who)}${when?' · '+esc(when):''}${e.time?' alle '+e.time+(e.tend?'–'+e.tend:''):''}`,()=>remove(e.id),e);
 }
 $('toast-undo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true;qmsg('Annullato.')});
 $('toast-edit').addEventListener('click',()=>{$('toast').hidden=true;if(lastSaved&&items[lastSaved.id])openDlg(items[lastSaved.id])});
-let base='',rec=null,listening=false;
+let base='',rec=null,listening=false,busy=false;
 const qmsg=t=>$('qmsg').textContent=t;
-function parse(){
- const txt=$('q').value.trim();if(!txt)return;
- $('q').value='';base='';autoAdd(parseLocal(txt),txt);
+/* capire la frase: prima l'IA gratuita sul server, se non risponde l'interprete locale */
+const okD=x=>typeof x==='string'&&D.test(x)&&inR(x)?x:'';
+const okT=x=>typeof x==='string'&&T.test(x)?x:'';
+const cap1=t=>String(t||'').trim().replace(/^./,c=>c.toUpperCase()).slice(0,100);
+function fromAI(a,loc){
+ const who=WHO.includes(a.chi)?a.chi:loc.who,voci=(Array.isArray(a.voci)?a.voci:[]).map(x=>String(x).trim()).filter(Boolean).slice(0,40);
+ const title=cap1(a.titolo)||loc.title,text=String(a.dettagli||'').slice(0,500);
+ if(a.tipo==='spesa')return voci.length?{kind:'acquisto',title:'Spesa',who,tasks:voci.map(t=>({t:cap1(t),d:false}))}:null;
+ if(a.tipo==='lista')return{kind:'lista',title,who,text,date:'',tasks:voci.map(t=>({t:t.slice(0,200),d:false}))};
+ if(a.tipo==='nota')return{kind:'nota',title,who,text,date:''};
+ const day=okD(a.giorno)||(loc.kind==='evento'?loc.start:loc.date)||'',time=okT(a.ora);
+ const rep=['settimana','mese','trimestre','anno'].includes(a.ripeti)?a.ripeti:'';
+ if(a.tipo==='evento'&&day&&!rep){
+  const end=okD(a.giorno_fine);const tend=okT(a.ora_fine);
+  const d={kind:'evento',title,who,text,cat:CATS.some(c=>c.id===a.categoria)?a.categoria:'evento',start:day,end:end&&end>=day?end:day};
+  if(time){d.time=time;if(tend>time)d.tend=tend}return d;
+ }
+ const d={kind:'scadenza',title,who,text,date:day};if(rep)d.rep=rep;if(time)d.time=time;return d;
+}
+async function capisci(txt){
+ const loc=parseLocal(txt);
+ if(!navigator.onLine)return loc;
+ try{
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
+  const a=await api('capisci',{method:'POST',body:JSON.stringify({text:txt,today}),signal:ctl.signal}).finally(()=>clearTimeout(tm));
+  return fromAI(a,loc)||loc;
+ }catch{return loc}
+}
+window.__capisci=capisci;
+async function parse(){
+ const txt=$('q').value.trim();if(!txt||busy)return;
+ busy=true;$('go').disabled=true;qmsg('Sto capendo…');
+ try{const d=await capisci(txt);$('q').value='';base='';autoAdd(d,txt)}
+ finally{busy=false;$('go').disabled=false}
 }
 $('go').addEventListener('click',parse);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();parse()}});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function setMic(on){listening=on;$('mic').classList.toggle('on',on);$('mic').querySelector('span').textContent=on?'Stop':'Parla';if(on)qmsg('Ti ascolto… tocca Stop quando hai finito.')}
-function kbDictation(why){$('q').focus();qmsg((why?why+' ':'')+'Tocca il microfono della tastiera e detta, poi premi Aggiungi.')}
-$('mic').addEventListener('click',()=>{
+function setMic(on){listening=on;for(const id of['mic','fab','talk'])$(id).classList.toggle('on',on);$('mic').querySelector('span').textContent=on?'Stop':'Parla';if(on)qmsg('Ti ascolto… parla pure, salvo quando ti fermi.')}
+function kbDictation(why){$('q').focus();qmsg((why?why+' ':'')+'Tocca il microfono della tastiera, detta e premi Invio.')}
+let recStop=false;
+function listen(){
  if(!SR){kbDictation('');return}
  if(listening){rec&&rec.stop();return}
- base=$('q').value.trim();
- rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=true;
- let stopped=false,got=false;
- rec.onresult=ev=>{got=true;let fin='',part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;ev.results[i].isFinal?fin+=t:part+=t}if(fin)base=(base+' '+fin).trim();$('q').value=(base+' '+part).trim()};
- rec.onerror=ev=>{stopped=true;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'||ev.error==='audio-capture')kbDictation('Qui il microfono dell\'app non è disponibile.');else if(ev.error==='no-speech')qmsg('Non ho sentito niente, riprova.');else qmsg('Dettatura interrotta, riprova.')};
- rec.onend=()=>{setMic(false);if(!stopped&&$('q').value.trim())parse()};
+ base=$('q').value.trim();recStop=false;
+ rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=false;
+ rec.onresult=ev=>{let fin='',part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;ev.results[i].isFinal?fin+=t:part+=t}if(fin)base=(base+' '+fin).trim();$('q').value=(base+' '+part).trim()};
+ rec.onerror=ev=>{recStop=true;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'||ev.error==='audio-capture')kbDictation('Qui il microfono dell\'app non è disponibile.');else if(ev.error==='no-speech')qmsg('Non ho sentito niente: tocca Parla e riprova.');else if(ev.error!=='aborted')qmsg('Dettatura interrotta, riprova.')};
+ rec.onend=()=>{setMic(false);if(!recStop&&$('q').value.trim())parse()};
  try{rec.start();setMic(true)}catch{kbDictation('')}
-});
+}
+function quiet(){if(listening&&rec){recStop=true;rec.abort()}}
+$('mic').addEventListener('click',listen);
+// un tocco: si apre il foglio e ascolta subito
+function talk(){openSheet(null,!!SR);if(SR)listen()}
+$('q').addEventListener('keydown',quiet);
 
 /* ---------- login + sync ---------- */
 // msg: link mancante o sbagliato (si dimentica la chiave); senza msg: solo cambio persona

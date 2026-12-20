@@ -175,6 +175,67 @@ async function same(a, b) {
   return crypto.subtle.timingSafeEqual(x, y);
 }
 
+/* ---------- "capisci": la frase detta diventa una voce, con l'IA gratuita di Cloudflare (Workers AI) ----------
+   Sul piano gratuito c'è una quota al giorno; finita quella la chiamata fallisce e la pagina usa il suo interprete locale. */
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const GG = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+const CATS_AI = ["evento", "salute", "lavoro", "scuola", "sport", "commissioni", "viaggio", "comp", "ferie", "lea"];
+const AI_SCHEMA = {
+  type: "object",
+  properties: {
+    tipo: { type: "string", enum: ["evento", "scadenza", "nota", "lista", "spesa"] },
+    titolo: { type: "string" },
+    chi: { type: "string", enum: ["Bruno", "Daniela", "Lea", "Famiglia"] },
+    categoria: { type: "string", enum: CATS_AI },
+    giorno: { type: "string" },
+    giorno_fine: { type: "string" },
+    ora: { type: "string" },
+    ora_fine: { type: "string" },
+    ripeti: { type: "string", enum: ["", "settimana", "mese", "trimestre", "anno"] },
+    voci: { type: "array", items: { type: "string" } },
+    dettagli: { type: "string" },
+  },
+  required: ["tipo", "titolo", "chi"],
+};
+function aiPrompt(today, me) {
+  const t0 = Date.parse(today + "T12:00:00Z");
+  const days = [];
+  for (let i = 0; i < 15; i++) {
+    const d = new Date(t0 + i * 864e5);
+    days.push(`${d.toISOString().slice(0, 10)} ${GG[d.getUTCDay()]}${i === 0 ? " (oggi)" : i === 1 ? " (domani)" : i === 2 ? " (dopodomani)" : ""}`);
+  }
+  return `Sei l'assistente dell'agenda di una famiglia italiana di Vigevano: Bruno (papà), Daniela (mamma), Lea (la figlia, va a scuola). Chi parla adesso è ${me || "Bruno"}.
+Trasforma la frase in UNA voce dell'agenda e rispondi solo con il JSON richiesto.
+Calendario dei prossimi giorni:
+${days.join("\n")}
+L'agenda va dal 2026-12-01 al 2027-12-31: senza anno usa la prima data futura.
+
+tipo:
+- "evento": succede in un giorno o un periodo (appuntamento, visita, cena, festa, partita, viaggio, ferie, riunione, telefonata a un'ora).
+- "scadenza": una cosa da fare o pagare, con o senza data ("ricordami di", "devo", "pagare", "rinnovare", "chiamare" senza un'ora precisa).
+- "spesa": cose da comprare al supermercato o in negozio; metti ogni prodotto in voci, con la quantità se detta ("2 litri di latte").
+- "lista": un elenco che non è la spesa (valigia, regali, cose per la scuola), con le voci.
+- "nota": un'informazione da ricordare senza nulla da fare (codici, idee, misure).
+titolo: breve e chiaro, con la maiuscola, senza data, ora e persona se sono già nei campi (es. "Dentista", "Cena dai nonni", "Pagare il bollo"). Se dice solo "un appuntamento" senza dire con chi, il titolo è "Appuntamento".
+chi: la persona interessata. "io", "devo", "ho" = ${me || "Bruno"}. "noi", "tutti", la casa = "Famiglia". Visite, scuola, attività di Lea = "Lea".
+categoria (solo evento): salute (medici, dentista, esami), lavoro, scuola (scuola e attività di Lea), sport, commissioni (negozi, uffici, banca, auto), viaggio, comp (compleanni e feste), ferie (ferie di Bruno), lea (Lea a casa da scuola), evento (tutto il resto).
+giorno: YYYY-MM-DD. Per l'evento è il giorno in cui succede; per la scadenza è il giorno entro cui farla. Lascia "" se la frase non dice quando. giorno_fine solo per periodi di più giorni.
+ora e ora_fine: HH:MM nel formato 24 ore. Le ore da 1 a 7 senza "di mattina" sono di pomeriggio (alle 5 = 17:00). "pranzo" = 13:00, "cena" = 20:00, "mattina" = 09:00, "pomeriggio" = 15:00, "sera" = 20:00, se non c'è un'ora precisa. Senza indicazioni lascia "".
+ripeti: "settimana" se dice "ogni lunedì" o simili, "mese" per "ogni mese", altrimenti "".
+dettagli: luogo, indirizzo o altro detto nella frase che non sta nel titolo, altrimenti "".`;
+}
+async function capisci(env, text, today, me) {
+  const r = await env.AI.run(MODEL, {
+    messages: [{ role: "system", content: aiPrompt(today, me) }, { role: "user", content: text }],
+    response_format: { type: "json_schema", json_schema: AI_SCHEMA },
+    max_tokens: 400,
+    temperature: 0,
+  });
+  let o = r && r.response;
+  if (typeof o === "string") { const m = o.match(/\{[\s\S]*\}/); o = m ? JSON.parse(m[0]) : null; }
+  return o && typeof o === "object" ? o : null;
+}
+
 export default {
   async fetch(request, env) {
     const u = new URL(request.url);
@@ -209,6 +270,19 @@ export default {
     if (u.pathname === "/api/spesa") {
       if (request.method === "GET") return json(await store.spesa([], by));
       if (request.method === "POST") { const body = await request.json().catch(() => ({})); return json(await store.spesa(body.ops, by)); }
+    }
+    if (u.pathname === "/api/capisci" && request.method === "POST") {
+      if (!env.AI) return json({ error: "non attivo" }, 501);
+      const b = await request.json().catch(() => ({}));
+      const text = typeof b.text === "string" ? b.text.slice(0, 500).trim() : "";
+      const today = DATE.test(b.today) ? b.today : new Date().toISOString().slice(0, 10);
+      if (!text) return json({ error: "frase vuota" }, 400);
+      try {
+        const r = await Promise.race([capisci(env, text, today, by), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 9000))]);
+        return r ? json(r) : json({ error: "non capita" }, 422);
+      } catch (e) {
+        return json({ error: "non disponibile" }, 503);
+      }
     }
     if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env, store)}` });
     const m = u.pathname.match(/^\/api\/items\/([^/]+)$/);
