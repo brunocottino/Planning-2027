@@ -184,7 +184,9 @@ export default {
       h.set("x-robots-tag", "noindex");
       return new Response(r.body, { status: r.status, headers: h });
     }
-    if (u.pathname === "/api/stato") return json({ protetto: !!env.CHIAVE });
+    // Accesso libero (scelta di Bruno, dicembre 2026). Per rimettere il lucchetto: variabile PROTEZIONE = "si" su Cloudflare.
+    const lock = env.PROTEZIONE === "si" && !!env.CHIAVE;
+    if (u.pathname === "/api/stato") return json({ protetto: lock });
     const store = env.STORE.get(env.STORE.idFromName("famiglia"));
     if (u.pathname === "/api/calendario.ics") {
       const k = u.searchParams.get("k") || "";
@@ -192,8 +194,8 @@ export default {
       const { items } = await store.all();
       return new Response(ics(items), { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "private, max-age=900", "x-robots-tag": "noindex" } });
     }
-    // CHIAVE (pannello Cloudflare) protegge i dati: la pagina la riceve una volta dal link di famiglia ?k=...
-    if (env.CHIAVE) {
+    // con il lucchetto attivo la pagina manda la CHIAVE ricevuta una volta dal link di famiglia ?k=...
+    if (lock) {
       const k = request.headers.get("x-chiave") || "";
       if (!k || !(await same(k, env.CHIAVE))) return json({ error: "Link di famiglia mancante o sbagliato." }, 401);
     }
