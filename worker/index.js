@@ -224,15 +224,26 @@ ora e ora_fine: HH:MM nel formato 24 ore. Le ore da 1 a 7 senza "di mattina" son
 ripeti: "settimana" se dice "ogni lunedì" o simili, "mese" per "ogni mese", altrimenti "".
 dettagli: luogo, indirizzo o altro detto nella frase che non sta nel titolo, altrimenti "".`;
 }
-async function capisci(env, text, today, me) {
-  const r = await env.AI.run(MODEL, {
-    messages: [{ role: "system", content: aiPrompt(today, me) }, { role: "user", content: text }],
-    response_format: { type: "json_schema", json_schema: AI_SCHEMA },
-    max_tokens: 400,
-    temperature: 0,
-  });
-  let o = r && r.response;
-  if (typeof o === "string") { const m = o.match(/\{[\s\S]*\}/); o = m ? JSON.parse(m[0]) : null; }
+// modelli provati (solo per la scelta, poi resta MODEL)
+const PROVA = { llama: MODEL, oss: "@cf/openai/gpt-oss-120b", qwen: "@cf/qwen/qwen3-30b-a3b-fp8", mistral: "@cf/mistralai/mistral-small-3.1-24b-instruct", scout: "@cf/meta/llama-4-scout-17b-16e-instruct" };
+const textOf = r => {
+  if (!r) return null;
+  if (r.response !== undefined) return r.response;
+  if (r.output_text) return r.output_text;
+  const ch = r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content;
+  if (ch) return ch;
+  const msg = Array.isArray(r.output) && r.output.find(o => o.type === "message");
+  return msg && msg.content && msg.content[0] && msg.content[0].text;
+};
+async function capisci(env, text, today, me, m, fmt) {
+  const model = PROVA[m] || MODEL;
+  const sys = aiPrompt(today, me) + "\nRispondi SOLO con un oggetto JSON con le chiavi: tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.";
+  const opt = m === "oss"
+    ? { instructions: sys, input: text, reasoning: { effort: "low" } }
+    : { messages: [{ role: "system", content: sys }, { role: "user", content: text }], max_tokens: 400, temperature: 0 };
+  if (fmt && m !== "oss") opt.response_format = { type: "json_schema", json_schema: AI_SCHEMA };
+  let o = textOf(await env.AI.run(model, opt));
+  if (typeof o === "string") { const x = o.replace(/<think>[\s\S]*?<\/think>/g, "").match(/\{[\s\S]*\}/); o = x ? JSON.parse(x[0]) : null; }
   return o && typeof o === "object" ? o : null;
 }
 
@@ -278,10 +289,10 @@ export default {
       const today = DATE.test(b.today) ? b.today : new Date().toISOString().slice(0, 10);
       if (!text) return json({ error: "frase vuota" }, 400);
       try {
-        const r = await Promise.race([capisci(env, text, today, by), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 9000))]);
+        const r = await Promise.race([capisci(env, text, today, by, b.m, b.fmt), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 20000))]);
         return r ? json(r) : json({ error: "non capita" }, 422);
       } catch (e) {
-        return json({ error: "non disponibile" }, 503);
+        return json({ error: "non disponibile", d: String(e && e.message || e).slice(0, 200) }, 503);
       }
     }
     if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env, store)}` });
