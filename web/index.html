@@ -1207,7 +1207,8 @@ function fromAI(a,loc){
  if(a.tipo==='spesa')return voci.length?{kind:'acquisto',title:'Spesa',who,tasks:voci.map(t=>({t:cap1(t),d:false}))}:null;
  if(a.tipo==='lista')return{kind:'lista',title,who,text,date:'',tasks:voci.map(t=>({t:t.slice(0,200),d:false}))};
  if(a.tipo==='nota')return{kind:'nota',title,who,text,date:''};
- const day=okD(a.giorno)||(loc.kind==='evento'?loc.start:loc.date)||'',time=okT(a.ora);
+ const day=okD(a.giorno)||(loc.kind==='evento'?loc.start:loc.date)||'',locDay=loc.kind==='evento'?loc.start:loc.date;
+ const time=okT(a.ora)||(locDay===day&&loc.time)||'';
  const rep=['settimana','mese','trimestre','anno'].includes(a.ripeti)?a.ripeti:'';
  if(a.tipo==='evento'&&day&&!rep){
   const end=okD(a.giorno_fine);const tend=okT(a.ora_fine);
