@@ -1104,7 +1104,9 @@ const RX={
  todo:/\b(chiamare|telefonare|richiamare|scrivere|mandare|inviare|rispondere|portare|prenotare|sistemare|aggiustare|riparare|fare|preparare|cercare|controllare|chiedere|organizzare|regalo|ricordami|ricordati|ricordarsi|devo|dobbiamo|bisogna)\b/,
  cibo:/\b(latte|pane|uova|frutta|verdura|pasta|riso|carne|pesce|formaggio|yogurt|burro|acqua|vino|birra|caffè|zucchero|farina|olio|sale|biscotti|merendine|prosciutto|insalata|pomodori|patate|mele|banane|detersivo|carta igienica|sapone|shampoo|pannolini|tonno|nutella|cereali|succo|gelato|pizza)\b/
 };
+function hoursW(x){const H={una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,undici:11,dodici:12};return x.replace(/\b(alle|le|verso le|per le|ore|all') ?(una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici)\b/gi,(x,p,w)=>(p.toLowerCase()==="all'"?p:p+' ')+H[w.toLowerCase()]).replace(/\b(\d{1,2}) e (venti|dieci|cinque|quaranta|trenta)\b/gi,(x,h,m)=>h+':'+{venti:20,dieci:10,cinque:'05',quaranta:40,trenta:30}[m.toLowerCase()])}
 function parseLocal(txt){
+ txt=hoursW(' '+txt+' ').trim();
  let t=' '+txt.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ')+' ';
  for(const[w,n]of Object.entries(NUM))t=t.replace(new RegExp('\\b(il |l\')'+w+'\\b','g'),'$1'+n);
  t=t.replace(/(\d+)º|(\d+)°/g,'$1$2');
@@ -1133,6 +1135,7 @@ function parseLocal(txt){
  else if(!part&&(m=take(/\b(mattina|pomeriggio|sera|notte)\b/)))part=m[1];
  const pm=/pomeriggio|sera|stanotte|notte/.test(part),am=/mattin|stamani/.test(part);
  if(time){const h=+time.slice(0,2);if(h<12&&(pm||(!am&&h>=1&&h<=6))){time=pad(h+12)+time.slice(2);if(tend&&+tend.slice(0,2)<12)tend=pad(+tend.slice(0,2)+12)+tend.slice(2)}}
+ if(time&&+time.slice(0,2)<12&&!am&&has(/\b(cena|aperitivo|cinema|teatro|concerto)\b/))time=pad(+time.slice(0,2)+12)+time.slice(2);
  const entro=!!take(/\bentro (il |l'|la fine di |fine (?!mese))?/);
  // date
  const wdNext=(w,next)=>{let n=(w-wday(today)+7)%7;if(n===0)n=7;return dstr(dnum(today)+n)};
@@ -1267,7 +1270,7 @@ async function capisci(txt){
  const loc=parseLocal(txt);
  if(!navigator.onLine)return loc;
  try{
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
   const a=await api('capisci',{method:'POST',body:JSON.stringify({text:txt,today}),signal:ctl.signal}).finally(()=>clearTimeout(tm));
   return fromAI(a,loc)||loc;
  }catch{return loc}
@@ -1285,15 +1288,34 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function setMic(on){listening=on;for(const id of['mic','fab','talk'])$(id).classList.toggle('on',on);$('mic').querySelector('span').textContent=on?'Stop':'Parla';if(on)qmsg('Ti ascolto… parla pure, salvo quando ti fermi.')}
 function kbDictation(why){$('q').focus();qmsg((why?why+' ':'')+'Tocca il microfono della tastiera, detta e premi Invio.')}
 let recStop=false;
+// iPhone: la dettatura ripete i pezzi già detti e si ferma alla prima pausa.
+// Qui ascoltiamo di continuo, ricostruiamo la frase da zero a ogni risultato
+// (togliendo i pezzi doppi) e chiudiamo noi dopo 2 secondi di silenzio.
+function joinHeard(results){
+ let acc='';
+ for(let i=0;i<results.length;i++){
+  const t=(results[i][0]?.transcript||'').trim();if(!t)continue;
+  const A=acc.toLowerCase(),T=t.toLowerCase();
+  if(!acc)acc=t;
+  else if(T.startsWith(A))acc=t;            // risultato che contiene tutto il precedente
+  else if(A.endsWith(T)||A.includes(T))continue; // pezzo già sentito
+  else acc+=' '+t;
+ }
+ // parole ripetute di fila ("domani domani")
+ return acc.replace(/\b(\p{L}+)(\s+\1\b)+/giu,'$1').replace(/\s+/g,' ').trim();
+}
+let silT=0,maxT=0;
 function listen(){
  if(!SR){kbDictation('');return}
  if(listening){rec&&rec.stop();return}
  base=$('q').value.trim();recStop=false;
- rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=false;
- rec.onresult=ev=>{let fin='',part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;ev.results[i].isFinal?fin+=t:part+=t}if(fin)base=(base+' '+fin).trim();$('q').value=(base+' '+part).trim()};
- rec.onerror=ev=>{recStop=true;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'||ev.error==='audio-capture')kbDictation('Qui il microfono dell\'app non è disponibile.');else if(ev.error==='no-speech')qmsg('Non ho sentito niente: tocca Parla e riprova.');else if(ev.error!=='aborted')qmsg('Dettatura interrotta, riprova.')};
- rec.onend=()=>{setMic(false);if(!recStop&&$('q').value.trim())parse()};
- try{rec.start();setMic(true)}catch{kbDictation('')}
+ rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+ const done=()=>{clearTimeout(silT);clearTimeout(maxT);try{rec.stop()}catch{}};
+ rec.onresult=ev=>{const h=joinHeard(ev.results);$('q').value=(base+' '+h).trim();clearTimeout(silT);silT=setTimeout(done,2000)};
+ rec.onspeechend=()=>{clearTimeout(silT);silT=setTimeout(done,900)};
+ rec.onerror=ev=>{recStop=true;clearTimeout(silT);clearTimeout(maxT);if(ev.error==='not-allowed'||ev.error==='service-not-allowed'||ev.error==='audio-capture')kbDictation('Qui il microfono dell\'app non è disponibile.');else if(ev.error==='no-speech')qmsg('Non ho sentito niente: tocca Parla e riprova.');else if(ev.error!=='aborted')qmsg('Dettatura interrotta, riprova.')};
+ rec.onend=()=>{clearTimeout(silT);clearTimeout(maxT);setMic(false);if(!recStop&&$('q').value.trim())parse()};
+ try{rec.start();setMic(true);silT=setTimeout(done,7000);maxT=setTimeout(done,25000)}catch{kbDictation('')}
 }
 function quiet(){if(listening&&rec){recStop=true;rec.abort()}}
 $('mic').addEventListener('click',listen);

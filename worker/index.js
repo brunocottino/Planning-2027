@@ -189,6 +189,7 @@ function aiPrompt(today, me) {
   }
   return `Sei l'assistente dell'agenda di una famiglia italiana di Vigevano: Bruno (papà), Daniela (mamma), Lea (la figlia, va a scuola). Chi parla adesso è ${me || "Bruno"}.
 Trasforma la frase in UNA voce dell'agenda e rispondi solo con il JSON richiesto.
+La frase arriva dalla dettatura vocale del telefono: può avere parole ripetute, punteggiatura assente, numeri scritti in lettere ("alle otto e mezza" = 08:30 o 20:30 secondo il contesto, "il quindici" = giorno 15), parole storpiate da nomi simili (es. "Leah", "le a", "lei" riferito alla figlia = Lea; "Danny", "Dani" = Daniela). Capisci il senso e correggi, non copiare gli errori nel titolo.
 Calendario dei prossimi giorni:
 ${days.join("\n")}
 L'agenda va dal 2026-12-01 al 2027-12-31: senza anno usa la prima data futura.
@@ -200,7 +201,7 @@ tipo:
 - "lista": un elenco che non è la spesa (valigia, regali, cose per la scuola), con le voci.
 - "nota": un'informazione da ricordare senza nulla da fare (codici, idee, misure).
 titolo: breve e chiaro, con la maiuscola, senza data, ora e persona se sono già nei campi (es. "Dentista", "Cena dai nonni", "Pagare il bollo"). Se dice solo "un appuntamento" senza dire con chi, il titolo è "Appuntamento".
-chi: la persona interessata. "io", "devo", "ho" = ${me || "Bruno"}. "noi", "tutti", la casa = "Famiglia". Visite, scuola, attività di Lea = "Lea".
+chi: la persona interessata. "io", "devo", "ho" = ${me || "Bruno"}. "noi", "tutti", la casa = "Famiglia". Cene, pranzi, feste, viaggi e uscite dove va tutta la famiglia, senza un nome = "Famiglia". La spesa = "Famiglia". Visite, scuola, attività di Lea = "Lea".
 categoria (solo evento): salute (medici, dentista, esami), lavoro, scuola (scuola e attività di Lea), sport, commissioni (negozi, uffici, banca, auto), viaggio, comp (compleanni e feste), ferie (ferie di Bruno), lea (Lea a casa da scuola), evento (tutto il resto).
 giorno: YYYY-MM-DD. Per l'evento è il giorno in cui succede; per la scadenza è il giorno entro cui farla. Lascia "" se la frase non dice quando. giorno_fine solo per periodi di più giorni.
 ora e ora_fine: HH:MM nel formato 24 ore. Le ore da 1 a 7 senza "di mattina" sono di pomeriggio (alle 5 = 17:00). "pranzo" = 13:00, "cena" = 20:00, "mattina" = 09:00, "pomeriggio" = 15:00, "sera" = 20:00, se non c'è un'ora precisa. Senza indicazioni lascia "".
