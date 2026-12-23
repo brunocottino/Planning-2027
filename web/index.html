@@ -921,6 +921,8 @@ async function spSend(r,bufs,rate){
   const done=/\b(basta|ho finito|è tutto)\W*$/i.test(txt);
   const voci=Array.isArray(j.voci)?j.voci:null;
   let ops=[];
+  const tog=(Array.isArray(j.togli)?j.togli:[]).map(v=>fold(String(v))).filter(Boolean);
+  if(tog.length){const hit=spesa.items.filter(x=>!x.d&&tog.some(n=>fold(x.t).includes(n)||n.includes(fold(x.t))));if(hit.length){spOp(hit.map(x=>({op:'del',k:x.k})));r.removed.push(...hit.map(x=>x.t))}}
   if(voci&&voci.length){ops=voci.map(v=>{const p=parseQty(v);return{op:'add',k:spKey(),t:cap1(p.t),q:p.q,c:repOf(p.t)}});spOp(ops)}
   else if(txt&&voci===null)ops=spAdd(txt.replace(/\b(basta|ho finito|è tutto)\W*$/i,''));
   if(ops.length){r.added.push(...ops);if(navigator.vibrate)navigator.vibrate(10)}
@@ -929,7 +931,8 @@ async function spSend(r,bufs,rate){
  finally{r.pending--;if(spRec===r)spLive(r.added.length?'Ti ascolto… aggiunti: '+r.added.slice(-4).map(o=>o.t).join(', '):'Ti ascolto… dì le cose una dopo l\'altra');else spEnd(r)}
 }
 function spEnd(r){if(r.pending>0||r.ended)return;r.ended=true;spLive('');
- if(r.added.length)toast('Aggiunti alla spesa: <b>'+esc(r.added.map(o=>o.t).join(', '))+'</b>',()=>spOp(r.added.map(o=>({op:'del',k:o.k}))),null)}
+ const msg=[r.added.length?'Aggiunti: <b>'+esc(r.added.map(o=>o.t).join(', '))+'</b>':'',r.removed.length?'Tolti: <b>'+esc(r.removed.join(', '))+'</b>':''].filter(Boolean).join('<br>');
+ if(msg)toast(msg,r.added.length?()=>spOp(r.added.map(o=>({op:'del',k:o.k}))):null,null)}
 function spStop(){const r=spRec;if(!r)return;spRec=null;
  try{r.proc.disconnect();r.src.disconnect()}catch{}r.stream.getTracks().forEach(t=>t.stop());try{r.ctx.close()}catch{}
  $('sp-mic').classList.remove('on');
@@ -941,7 +944,7 @@ async function spMic(){
  const ctx=new AC();try{await ctx.resume()}catch{}
  const src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(4096,1,1);
  const t0=performance.now();let floor=0,nf=0,last=t0;
- const r=spRec={ctx,stream,src,proc,bufs:[],rate:ctx.sampleRate,spoke:false,added:[],pending:0,ended:false};
+ const r=spRec={ctx,stream,src,proc,bufs:[],rate:ctx.sampleRate,spoke:false,added:[],removed:[],pending:0,ended:false};
  proc.onaudioprocess=ev=>{
   if(spRec!==r)return;const x=ev.inputBuffer.getChannelData(0);r.bufs.push(new Float32Array(x));
   let q=0;for(let i=0;i<x.length;i++)q+=x[i]*x[i];const rms=Math.sqrt(q/x.length),now=performance.now();
@@ -1357,14 +1360,40 @@ async function capisci(txt){
  try{
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
   const a=await api('capisci',{method:'POST',body:JSON.stringify({text:txt,today}),signal:ctl.signal}).finally(()=>clearTimeout(tm));
-  return fromAI(a,loc)||loc;
+  lastAI=a;return fromAI(a,loc)||loc;
  }catch{return loc}
+}
+let lastAI=null;
+// "sposta", "cancella", "fatto", "togli dalla spesa": cose già presenti. true se l'ha gestita.
+function act(a,loc,txt){
+ if(!a||typeof a!=='object')return false;
+ const az=a.azione||'nuovo';
+ if(a.tipo==='spesa'&&az==='elimina'){
+  const names=(Array.isArray(a.voci)?a.voci:[]).map(v=>fold(String(v)));
+  const hit=spesa.items.filter(x=>!x.d&&names.some(n=>n&&(fold(x.t).includes(n)||n.includes(fold(x.t)))));
+  if(!hit.length)return false;closeSheet();
+  spOp(hit.map(x=>({op:'del',k:x.k})));
+  toast('Tolti dalla spesa: <b>'+esc(hit.map(x=>x.t).join(', '))+'</b>',()=>spOp(hit.map(x=>({op:'add',k:spKey(),t:x.t,q:x.q,c:x.c}))),null);return true;
+ }
+ const old=a.id&&items[a.id];
+ if(!old||!['modifica','elimina','fatto'].includes(az))return false;
+ closeSheet();
+ if(az==='elimina'){remove(old.id);toast('Cancellato: <b>'+esc(old.title)+'</b>',()=>save(old),null);return true}
+ if(az==='fatto'){const e={...old,done:true};save(e);toast('Fatto: <b>'+esc(old.title)+'</b>',()=>save(old),null);return true}
+ const d=fromAI({...a,azione:'nuovo'},loc);if(!d||d.kind==='acquisto')return false;
+ const e={...old,...d,id:old.id,at:Date.now(),by:me};
+ if(e.kind!=='evento'){delete e.start;delete e.end;delete e.cat;delete e.tend}
+ if(e.kind==='evento'){delete e.date;delete e.done;if(!d.time){delete e.time;delete e.tend}}
+ if(e.kind==='scadenza'&&!d.time)delete e.time;
+ save(e);
+ const when=e.kind==='evento'?longDate(e.start)+(e.time?' alle '+e.time:''):e.date?longDate(e.date):'';
+ toast('Modificato: <b>'+esc(e.title)+'</b>'+(when?'<br>'+esc(when):''),()=>save(old),e);return true;
 }
 window.__capisci=capisci;
 async function parse(){
  const txt=$('q').value.trim();if(!txt||busy)return;
  busy=true;$('go').disabled=true;qmsg('Sto capendo…');
- try{const d=await capisci(txt);$('q').value='';base='';autoAdd(d,txt)}
+ try{lastAI=null;const d=await capisci(txt);$('q').value='';base='';if(!act(lastAI,parseLocal(txt),txt))autoAdd(d,txt)}
  finally{busy=false;$('go').disabled=false}
 }
 $('go').addEventListener('click',parse);
@@ -1457,8 +1486,9 @@ async function stopRec(send){
   const txt=(j.testo||'').trim();
   if(!txt){qmsg('Non ho capito: riprova parlando più vicino al telefono.');return}
   $('q').value=txt;qmsg('Ho sentito: "'+txt+'"');
-  const loc=parseLocal(txt),d=(j.ai&&fromAI(j.ai,loc))||loc;
-  $('q').value='';base='';autoAdd(d,txt);
+  const loc=parseLocal(txt);
+  $('q').value='';base='';
+  if(!act(j.ai,loc,txt))autoAdd((j.ai&&fromAI(j.ai,loc))||loc,txt);
  }catch{qmsg('Senza rete non posso ascoltare: scrivi o usa il microfono della tastiera.');$('q').focus()}
  finally{busy=false;$('go').disabled=false}
 }

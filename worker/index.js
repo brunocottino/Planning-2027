@@ -222,28 +222,71 @@ function b64(buf) {
   for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
   return btoa(s);
 }
-async function trascrivi(env, buf) {
+async function trascrivi(env, buf, hint) {
   const r = await env.AI.run(WHISPER, {
     audio: b64(buf), language: "it", task: "transcribe", vad_filter: true,
-    initial_prompt: "Agenda di famiglia. Bruno, Daniela, Lea. Vigevano. Dentista, pediatra, farmacia, posta, spesa, scuola, piscina, compleanno.",
+    initial_prompt: hint || "Agenda di famiglia. Bruno, Daniela, Lea. Vigevano. Dentista, pediatra, farmacia, posta, spesa, scuola, piscina, compleanno.",
   });
   return String(r?.text || "").replace(/\s+/g, " ").trim();
 }
 
 // spesa a voce: dal testo detto, solo l'elenco dei prodotti
-async function vociSpesa(env, text) {
-  const sys = `Dalla frase detta a voce estrai i prodotti da comprare per la lista della spesa di una famiglia italiana.
-Ogni prodotto è una voce, con la quantità davanti se è detta ("2 litri di latte", "6 uova", "un chilo di mele"). Numeri in cifre.
-Ignora le parole di contorno: poi, e, anche, aggiungi, metti, mi serve, ci vuole, ah, ok, basta, fine.
-Correggi gli errori evidenti della dettatura (es. "pane grattugiato", "parmigiano", "carta igienica"). Nomi con la maiuscola iniziale.
-Rispondi SOLO con JSON: {"voci":["..."]}. Se non c'è nessun prodotto: {"voci":[]}.`;
+async function vociSpesa(env, text, ctx) {
+  const c = ctx || { sp: [], abituali: [] };
+  const sys = `Gestisci a voce la lista della spesa di una famiglia italiana.
+Nella lista ora c'è: ${c.sp.join(", ") || "(vuota)"}.
+Prodotti che comprano di solito: ${c.abituali.join(", ") || "(nessuno)"}.
+Dalla frase detta capisci cosa aggiungere e cosa togliere.
+- aggiungi: ogni prodotto è una voce, con la quantità davanti se è detta ("2 litri di latte", "6 uova", "1 kg di mele"). Numeri in cifre. Se cambia solo la quantità di un prodotto già in lista ("le uova sono 12"), aggiungilo con la quantità nuova.
+- togli: i prodotti da togliere ("togli il latte", "il pane non serve più", "il pane c'è già"), scritti come nella lista.
+- Se si corregge da solo ("latte, anzi no yogurt", "due, no tre bottiglie") vale l'ultima cosa detta: il prodotto scartato non va aggiunto.
+- Ignora le parole di contorno: poi, e, anche, aggiungi, metti, mi serve, ci vuole, ehm, allora, ok, basta, fine.
+- Correggi gli errori della dettatura: se una parola somiglia a un prodotto vero o a uno dei prodotti abituali, usa quello (es. "pane grattato" = "Pangrattato", "carta igenica" = "Carta igienica"). Nomi con la maiuscola iniziale.
+Rispondi SOLO con JSON: {"aggiungi":["..."],"togli":["..."]}.`;
   let o = textOf(await env.AI.run(MODEL, { instructions: sys, input: text, reasoning: { effort: "low" } }));
   if (typeof o === "string") { const x = o.match(/\{[\s\S]*\}/); o = x ? JSON.parse(x[0]) : null; }
-  return Array.isArray(o?.voci) ? o.voci.map(v => String(v).trim()).filter(Boolean).slice(0, 40) : [];
+  const L = a => (Array.isArray(a) ? a.map(v => String(v).trim()).filter(Boolean).slice(0, 40) : []);
+  return { aggiungi: L(o?.aggiungi), togli: L(o?.togli) };
 }
 
-async function capisci(env, text, today, me) {
-  const sys = aiPrompt(today, me) + "\nRispondi SOLO con un oggetto JSON con le chiavi: tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.";
+// quello che c'è già: serve per correggere i nomi e per "sposta", "cancella", "fatto", "togli"
+function contesto(items, spesa, today) {
+  const lim = new Date(Date.parse(today + "T12:00:00Z") + 75 * 864e5).toISOString().slice(0, 10);
+  const from = new Date(Date.parse(today + "T12:00:00Z") - 7 * 864e5).toISOString().slice(0, 10);
+  const righe = Object.entries(items)
+    .filter(([, e]) => (e.kind === "evento" && e.cat !== "lea" && (e.end || e.start) >= from && e.start <= lim) || (e.kind === "scadenza" && !e.done && (!e.date || e.date <= lim)))
+    .sort((a, b) => String(a[1].start || a[1].date || "9").localeCompare(String(b[1].start || b[1].date || "9")))
+    .slice(0, 90)
+    .map(([id, e]) => `${id} | ${e.kind === "evento" ? "evento" : "da fare"} | ${e.title} | ${e.who || ""} | ${e.kind === "evento" ? e.start + (e.end && e.end !== e.start ? "→" + e.end : "") : e.date || "senza data"}${e.time ? " " + e.time : ""}`);
+  const sp = (spesa.items || []).filter(x => !x.d).map(x => x.t + (x.q ? " (" + x.q + ")" : ""));
+  const abituali = Object.values(spesa.hist || {}).sort((a, b) => (b.n || 0) - (a.n || 0)).slice(0, 40).map(h => h.t);
+  return { righe, sp, abituali };
+}
+function hintVoce(ctx) {
+  const parole = [...new Set([...ctx.righe.map(r => r.split(" | ")[2]), ...ctx.sp, ...ctx.abituali])].join(", ");
+  return ("Agenda di famiglia. Bruno, Daniela, Lea. Vigevano. " + parole).slice(0, 600);
+}
+
+async function capisci(env, text, today, me, ctx) {
+  const c = ctx || { righe: [], sp: [], abituali: [] };
+  const sys = aiPrompt(today, me) + `
+
+COSA C'È GIÀ IN AGENDA (id | tipo | titolo | chi | giorno ora):
+${c.righe.join("\n") || "(niente)"}
+NELLA LISTA DELLA SPESA: ${c.sp.join(", ") || "(vuota)"}
+
+azione:
+- "nuovo": una cosa nuova da inserire (è il caso normale).
+- "modifica": se chiede di spostare, cambiare ora, giorno, titolo o persona di una cosa GIÀ in agenda ("sposta il dentista a giovedì", "la cena è alle 21", "il parrucchiere di Daniela è venerdì non giovedì"). Metti in id l'id esatto dalla lista e in tutti gli altri campi i valori COMPLETI come devono diventare (anche quelli che non cambiano).
+- "elimina": se chiede di cancellare o togliere una cosa già in agenda ("cancella la cena con i Rossi", "il dentista è saltato"). Metti l'id.
+- "fatto": se dice che una cosa da fare è fatta ("ho fatto la farmacia", "bollo pagato"). Metti l'id.
+- Per la spesa: tipo "spesa", azione "nuovo" con le voci da aggiungere; azione "elimina" con in voci i prodotti da togliere ("togli il latte"). Se cambia la quantità ("le uova sono 12"), azione "nuovo" con la voce nuova.
+Usa modifica, elimina o fatto SOLO se nella lista c'è chiaramente la cosa di cui parla; se ci sono dubbi tra due, scegli quella più vicina nel tempo. Altrimenti è "nuovo".
+
+Correzioni dentro la frase: se si corregge da solo ("alle 10, anzi no alle 11", "martedì, no mercoledì", "latte, no yogurt") vale l'ultima cosa detta. Ignora esitazioni ("ehm", "aspetta", "allora").
+Se una parola sembra storpiata dalla dettatura e somiglia a un titolo già in agenda o a un prodotto della spesa, usa quello.
+
+Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.`;
   let o = textOf(await env.AI.run(MODEL, { instructions: sys, input: text, reasoning: { effort: "low" } }));
   if (typeof o === "string") { const x = o.match(/\{[\s\S]*\}/); o = x ? JSON.parse(x[0]) : null; }
   if (!o || typeof o !== "object") return null;
@@ -309,15 +352,16 @@ export default {
       if (buf.byteLength > 3e6) return json({ error: "audio troppo lungo" }, 413);
       const today = DATE.test(u.searchParams.get("today")) ? u.searchParams.get("today") : new Date().toISOString().slice(0, 10);
       try {
-        const testo = await Promise.race([trascrivi(env, buf), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 15000))]);
+        const ctx = contesto((await store.all()).items || {}, await store.spesa([], by), today);
+        const testo = await Promise.race([trascrivi(env, buf, hintVoce(ctx)), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 15000))]);
         if (!testo) return json({ testo: "" });
         if (u.searchParams.get("modo") === "spesa") {
           let voci = null;
-          try { voci = await Promise.race([vociSpesa(env, testo), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 10000))]); } catch {}
-          return json({ testo, voci });
+          try { voci = await Promise.race([vociSpesa(env, testo, ctx), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 10000))]); } catch {}
+          return json({ testo, voci: voci ? voci.aggiungi : null, togli: voci ? voci.togli : [] });
         }
         let ai = null;
-        try { ai = await Promise.race([capisci(env, testo, today, by), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 12000))]); } catch {}
+        try { ai = await Promise.race([capisci(env, testo, today, by, ctx), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 12000))]); } catch {}
         return json({ testo, ai });
       } catch (e) {
         return json({ error: "non disponibile" }, 503);
@@ -330,7 +374,8 @@ export default {
       const today = DATE.test(b.today) ? b.today : new Date().toISOString().slice(0, 10);
       if (!text) return json({ error: "frase vuota" }, 400);
       try {
-        const r = await Promise.race([capisci(env, text, today, by), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 12000))]);
+        const ctx = contesto((await store.all()).items || {}, await store.spesa([], by), today);
+        const r = await Promise.race([capisci(env, text, today, by, ctx), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 12000))]);
         return r ? json(r) : json({ error: "non capita" }, 422);
       } catch (e) {
         return json({ error: "non disponibile" }, 503);
