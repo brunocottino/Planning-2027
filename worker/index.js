@@ -268,8 +268,15 @@ function hintVoce(ctx) {
 }
 
 async function capisci(env, text, today, me, ctx, model) {
-  const c = ctx || { righe: [], sp: [], abituali: [] };
-  const sys = aiPrompt(today, me) + `
+  // l'elenco di cosa c'è già serve solo per spostare, cancellare, spuntare o togliere: altrimenti si risparmia tempo
+  const modifica = /\b(spost|anticip|posticip|rimand|cancell|elimin|togli|leva|annull|salt|fatt|pagat|finit|cambi|invece|corregg|ritirat|preso|comprat|non serv|non c'è|non ce|c'è già|è alle|e alle|è il|è di|è per|era|non è|diventa)/i.test(text);
+  const c = modifica && ctx ? ctx : { righe: [], sp: [], abituali: [] };
+  const sys = aiPrompt(today, me) + (!modifica ? `
+
+azione: sempre "nuovo".
+Correzioni dentro la frase: se si corregge da solo ("alle 10, anzi no alle 11", "martedì, no mercoledì", "latte, no yogurt") vale l'ultima cosa detta. Ignora esitazioni ("ehm", "aspetta", "allora").
+
+Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.` : "") + (!modifica ? "" : `
 
 COSA C'È GIÀ IN AGENDA (id | tipo | titolo | chi | giorno ora):
 ${c.righe.join("\n") || "(niente)"}
@@ -286,7 +293,7 @@ Usa modifica, elimina o fatto SOLO se nella lista c'è chiaramente la cosa di cu
 Correzioni dentro la frase: se si corregge da solo ("alle 10, anzi no alle 11", "martedì, no mercoledì", "latte, no yogurt") vale l'ultima cosa detta. Ignora esitazioni ("ehm", "aspetta", "allora").
 Se una parola sembra storpiata dalla dettatura e somiglia a un titolo già in agenda o a un prodotto della spesa, usa quello.
 
-Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.`;
+Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.`);
   let o = textOf(await env.AI.run(model || MODEL, { instructions: sys, input: text, reasoning: { effort: "low" } }));
   if (typeof o === "string") { const x = o.match(/\{[\s\S]*\}/); o = x ? JSON.parse(x[0]) : null; }
   if (!o || typeof o !== "object") return null;
