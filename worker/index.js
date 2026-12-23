@@ -203,7 +203,7 @@ tipo:
 titolo: breve e chiaro, con la maiuscola, senza data, ora e persona se sono già nei campi (es. "Dentista", "Cena dai nonni", "Pagare il bollo"). Se dice solo "un appuntamento" senza dire con chi, il titolo è "Appuntamento".
 chi: la persona interessata. "io", "devo", "ho" = ${me || "Bruno"}. "noi", "tutti", la casa = "Famiglia". Cene, pranzi, feste, viaggi e uscite dove va tutta la famiglia, senza un nome = "Famiglia". La spesa = "Famiglia". Visite, scuola, attività di Lea = "Lea".
 categoria (solo evento): salute (medici, dentista, esami), lavoro, scuola (scuola e attività di Lea), sport, commissioni (negozi, uffici, banca, auto), viaggio, comp (compleanni e feste), ferie (ferie di Bruno), lea (Lea a casa da scuola), evento (tutto il resto).
-giorno: YYYY-MM-DD. Per l'evento è il giorno in cui succede; per la scadenza è il giorno entro cui farla. Lascia "" se la frase non dice quando. giorno_fine solo per periodi di più giorni.
+giorno: YYYY-MM-DD. Per l'evento è il giorno in cui succede; per la scadenza è il giorno entro cui farla. Se la frase non dice quando, è per oggi: usa la data di oggi. giorno_fine solo per periodi di più giorni.
 ora e ora_fine: HH:MM nel formato 24 ore. Le ore da 1 a 7 senza "di mattina" sono di pomeriggio (alle 5 = 17:00). "pranzo" = 13:00, "cena" = 20:00, "mattina" = 09:00, "pomeriggio" = 15:00, "sera" = 20:00, se non c'è un'ora precisa. Senza indicazioni lascia "".
 ripeti: "settimana" se dice "ogni lunedì" o simili, "mese" per "ogni mese", altrimenti "".
 dettagli: luogo, indirizzo o altro detto nella frase che non sta nel titolo, altrimenti "".`;

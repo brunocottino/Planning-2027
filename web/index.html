@@ -1250,12 +1250,15 @@ function autoAdd(d,txt){
   spOp(ops);qmsg('Aggiunto alla spesa.');
   return toast(`Nella <b>spesa</b>: ${esc(ops.map(o=>o.t+(o.q?' ('+o.q+')':'')).join(', '))}`,()=>spOp(ops.map(o=>({op:'del',k:o.k}))),null);
  }
- if(d.kind==='evento'&&!d.start){const{cat,start,end,tend,...r}=d;d={...r,kind:'scadenza',date:''}}
+ // senza data vuol dire oggi
+ if(d.kind==='evento'&&!d.start)d={...d,start:today,end:today};
+ if(d.kind==='scadenza'&&!d.date&&!d.rep)d={...d,date:today};
  if((d.kind==='lista'||d.kind==='progetto')&&!d.tasks?.length)d.tasks=[];
  const e={...d,id:newId(),at:Date.now(),by:me};if(e.kind==='scadenza')e.done=false;
  save(e);
  const what=e.kind==='evento'?catOf(e.cat).name:e.kind==='scadenza'?(e.rep?'Da fare '+REP[e.rep]:e.date?'Da fare':'Da fare, senza data: toccalo per dargli un giorno'):e.kind==='lista'?'Lista'+(e.tasks.length?' di '+e.tasks.length:''):e.kind==='progetto'?'Progetto':'Nota';
- const when=e.kind==='evento'?longDate(e.start)+(e.end!==e.start?' – '+longDate(e.end):''):e.date?'entro '+longDate(e.date):'';
+ const LD=x=>x===today?'oggi':longDate(x);
+ const when=e.kind==='evento'?LD(e.start)+(e.end!==e.start?' – '+LD(e.end):''):e.date?(e.date===today?'per oggi':'entro '+LD(e.date)):'';
  qmsg('Salvato. Puoi modificarlo o annullarlo.');
  toast(`<b>${esc(e.title)}</b><br>${esc(what)} · ${esc(e.who)}${when?' · '+esc(when):''}${e.time?' alle '+e.time+(e.tend?'–'+e.tend:''):''}`,()=>remove(e.id),e);
 }
@@ -1276,12 +1279,13 @@ function fromAI(a,loc){
  const day=okD(a.giorno)||(loc.kind==='evento'?loc.start:loc.date)||'',locDay=loc.kind==='evento'?loc.start:loc.date;
  const time=okT(a.ora)||(locDay===day&&loc.time)||'';
  const rep=['settimana','mese','trimestre','anno'].includes(a.ripeti)?a.ripeti:'';
- if(a.tipo==='evento'&&day&&!rep){
+ if(a.tipo==='evento'&&!rep){
+  const day0=day||today;
   const end=okD(a.giorno_fine);const tend=okT(a.ora_fine);
-  const d={kind:'evento',title,who,text,cat:CATS.some(c=>c.id===a.categoria)?a.categoria:'evento',start:day,end:end&&end>=day?end:day};
+  const d={kind:'evento',title,who,text,cat:CATS.some(c=>c.id===a.categoria)?a.categoria:'evento',start:day0,end:end&&end>=day0?end:day0};
   if(time){d.time=time;if(tend>time)d.tend=tend}return d;
  }
- const d={kind:'scadenza',title,who,text,date:day};if(rep)d.rep=rep;if(time)d.time=time;return d;
+ const d={kind:'scadenza',title,who,text,date:day||(rep?'':today)};if(rep)d.rep=rep;if(time)d.time=time;return d;
 }
 async function capisci(txt){
  const loc=parseLocal(txt);
