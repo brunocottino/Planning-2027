@@ -391,6 +391,11 @@ body.vo main{padding-bottom:24px}
 .ladd input{background:light-dark(#f2f2f7,#2c2c2e);border:0;border-radius:12px}
 .ladd button,.card .open,.clr{background:light-dark(#f2f2f7,#2c2c2e);border:0;border-radius:12px;font-weight:600;color:var(--band)}
 .card h3{font-size:19px}
+/* onde del registratore */
+.lvl{display:none;height:46px;align-items:center;justify-content:center;gap:6px;--l:0}
+body.rec .lvl{display:flex}
+.lvl i{width:6px;border-radius:3px;background:var(--grad);height:calc(8px + var(--l) * 38px);transition:height .08s}
+.lvl i:nth-child(2),.lvl i:nth-child(6){height:calc(8px + var(--l) * 28px)}.lvl i:nth-child(1),.lvl i:nth-child(7){height:calc(6px + var(--l) * 16px)}.lvl i:nth-child(3),.lvl i:nth-child(5){height:calc(8px + var(--l) * 34px)}
 @media(prefers-reduced-motion:no-preference){.it,.tile,.talk,.row,.chk{transition:transform .12s}.it:active,.tile:active,.talk:active,.row:active{transform:scale(.98)}}
 </style>
 </head>
@@ -403,6 +408,7 @@ body.vo main{padding-bottom:24px}
 <button class="go" id="go">Aggiungi</button>
 </div>
 <div class="hero" id="o-hero"></div>
+<div class="lvl" id="lvl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="qmsg" id="qmsg">Parla come a una persona: "dentista di Lea giovedì alle 5", "comprare latte e pane", "pagare il bollo entro fine mese". Capisco cosa è, quando e per chi, e lo salvo.</div>
 </div></header>
 
@@ -923,7 +929,7 @@ $('m-invite').addEventListener('click',async()=>{
  try{if(navigator.share){await navigator.share({title:'Planning',text,url});return}}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);$('m-invite').textContent='Copiato'}catch{prompt('Copia il link',url)}
 });
-$('sheet-body').append(document.querySelector('.quick'),$('qmsg'));
+$('sheet-body').append(document.querySelector('.quick'),$('lvl'),$('qmsg'));
 
 /* ---------- chi accompagna e chi ritira Lea ---------- */
 const LST='planning2027-turni',TURNO=['','Bruno','Daniela','Nonni'];
@@ -1207,6 +1213,7 @@ function parseLocal(txt){
   else if(has(/\b(viaggio|vacanza|vacanze|weekend a|gita|crociera|volo|mare|montagna|settimana bianca|hotel|albergo)\b/))cat='viaggio';
  }
  else if(has(RX.todo)||has(RX.salute)||has(RX.commissioni)||has(RX.scadenza))kind='scadenza';
+ if(kind==='evento'&&cat==='commissioni'&&!has(/\b(parrucchier|barbiere|estetista|notaio|commercialista|appuntamento)/))kind='scadenza';
  else kind='nota';
  who=who||'Famiglia';
  // titolo
@@ -1279,6 +1286,7 @@ function fromAI(a,loc){
  const day=okD(a.giorno)||(loc.kind==='evento'?loc.start:loc.date)||'',locDay=loc.kind==='evento'?loc.start:loc.date;
  const time=okT(a.ora)||(locDay===day&&loc.time)||'';
  const rep=['settimana','mese','trimestre','anno'].includes(a.ripeti)?a.ripeti:'';
+ if(a.tipo==='evento'&&a.categoria==='commissioni'&&!/parrucchier|barbiere|estetista|notaio|commercialista|appuntamento/i.test(a.titolo||''))a={...a,tipo:'scadenza'};
  if(a.tipo==='evento'&&!rep){
   const day0=day||today;
   const end=okD(a.giorno_fine);const tend=okT(a.ora_fine);
@@ -1306,7 +1314,7 @@ async function parse(){
 $('go').addEventListener('click',parse);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();parse()}});
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function setMic(on){listening=on;for(const id of['mic','fab','talk'])$(id).classList.toggle('on',on);$('mic').querySelector('span').textContent=on?'Stop':'Parla';if(on)qmsg('Ti ascolto… parla pure, salvo quando ti fermi.')}
+function setMic(on){listening=on;for(const id of['mic','fab','talk'])$(id).classList.toggle('on',on);$('mic').querySelector('span').textContent=on?'Stop':'Parla';if(on)qmsg('Ti ascolto… parla pure, mi fermo quando smetti.')}
 function kbDictation(why){$('q').focus();qmsg((why?why+' ':'')+'Tocca il microfono della tastiera, detta e premi Invio.')}
 let recStop=false;
 // iPhone: la dettatura ripete i pezzi già detti e si ferma alla prima pausa.
@@ -1338,10 +1346,67 @@ function listen(){
  rec.onend=()=>{clearTimeout(silT);clearTimeout(maxT);setMic(false);if(!recStop&&$('q').value.trim())parse()};
  try{rec.start();setMic(true);silT=setTimeout(done,7000);maxT=setTimeout(done,25000)}catch{kbDictation('')}
 }
-function quiet(){if(listening&&rec){recStop=true;rec.abort()}}
-$('mic').addEventListener('click',listen);
+function quiet(){if(rx){stopRec(false);return}if(listening&&rec){recStop=true;rec.abort()}}
+$('mic').addEventListener('click',()=>{if(rx)return stopRec(true);if(canRec&&navigator.onLine)return record();listen()});
 // un tocco: si apre il foglio e ascolta subito
-function talk(){openSheet(null,!!SR);if(SR)listen()}
+/* ---------- registratore: l'audio va al server e lo trascrive Whisper ----------
+   Più preciso della dettatura di Safari, che nelle app aggiunte alla Home sbaglia o si blocca.
+   Si ferma da solo dopo 1,5 secondi di silenzio. */
+const AC=window.AudioContext||window.webkitAudioContext;
+const canRec=!!(navigator.mediaDevices?.getUserMedia&&AC);
+let rx=null;
+function wav16(bufs,rate){
+ let n=0;for(const b of bufs)n+=b.length;
+ const all=new Float32Array(n);let o=0;for(const b of bufs){all.set(b,o);o+=b.length}
+ const ratio=rate/16000,len=Math.floor(n/ratio),pcm=new Int16Array(len);
+ for(let i=0;i<len;i++){const a=Math.floor(i*ratio),b=Math.min(n,Math.floor((i+1)*ratio));let s=0;for(let j=a;j<b;j++)s+=all[j];const v=Math.max(-1,Math.min(1,s/Math.max(1,b-a)));pcm[i]=v<0?v*0x8000:v*0x7fff}
+ const h=new DataView(new ArrayBuffer(44)),w=(p,t)=>{for(let i=0;i<t.length;i++)h.setUint8(p+i,t.charCodeAt(i))};
+ w(0,'RIFF');h.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);
+ h.setUint32(24,16000,true);h.setUint32(28,32000,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,len*2,true);
+ return new Blob([h,pcm],{type:'audio/wav'});
+}
+async function record(){
+ if(rx){stopRec(true);return}
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+ catch{if(SR)return listen();return kbDictation('Il microfono non è permesso.')}
+ const ctx=new AC();try{await ctx.resume()}catch{}
+ const src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(4096,1,1);
+ const t0=performance.now();let floor=0,nf=0,spoke=false,last=t0;
+ rx={ctx,stream,src,proc,bufs:[],rate:ctx.sampleRate,spoke:false};
+ proc.onaudioprocess=ev=>{
+  if(!rx)return;const x=ev.inputBuffer.getChannelData(0);rx.bufs.push(new Float32Array(x));
+  let q=0;for(let i=0;i<x.length;i++)q+=x[i]*x[i];const rms=Math.sqrt(q/x.length),now=performance.now();
+  if(now-t0<350){floor=(floor*nf+rms)/(++nf);return}
+  const th=Math.max(0.012,floor*2.8);
+  $('lvl').style.setProperty('--l',Math.min(1,rms/0.15).toFixed(2));
+  if(rms>th){spoke=rx.spoke=true;last=now}
+  if(spoke&&now-last>1500)stopRec(true);
+  else if(!spoke&&now-t0>7000){stopRec(false);qmsg('Non ho sentito niente: tocca e riprova.')}
+  else if(now-t0>30000)stopRec(true);
+ };
+ src.connect(proc);proc.connect(ctx.destination);
+ setMic(true);document.body.classList.add('rec');
+}
+async function stopRec(send){
+ const r=rx;if(!r)return;rx=null;
+ try{r.proc.disconnect();r.src.disconnect()}catch{}r.stream.getTracks().forEach(t=>t.stop());try{r.ctx.close()}catch{}
+ setMic(false);document.body.classList.remove('rec');
+ if(!send||!r.spoke)return;
+ const blob=wav16(r.bufs,r.rate);
+ busy=true;$('go').disabled=true;qmsg('Sto scrivendo quello che hai detto…');
+ try{
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
+  const j=await api('ascolta?today='+today,{method:'POST',body:blob,headers:{'content-type':'audio/wav'},signal:ctl.signal}).finally(()=>clearTimeout(tm));
+  const txt=(j.testo||'').trim();
+  if(!txt){qmsg('Non ho capito: riprova parlando più vicino al telefono.');return}
+  $('q').value=txt;qmsg('Ho sentito: "'+txt+'"');
+  const loc=parseLocal(txt),d=(j.ai&&fromAI(j.ai,loc))||loc;
+  $('q').value='';base='';autoAdd(d,txt);
+ }catch{qmsg('Senza rete non posso ascoltare: scrivi o usa il microfono della tastiera.');$('q').focus()}
+ finally{busy=false;$('go').disabled=false}
+}
+function talk(){if(rx)return stopRec(true);if(canRec&&navigator.onLine){openSheet(null,true);record();return}openSheet(null,!!SR);if(SR)listen()}
 $('q').addEventListener('keydown',quiet);
 
 /* ---------- login + sync ---------- */

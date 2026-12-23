@@ -195,8 +195,8 @@ ${days.join("\n")}
 L'agenda va dal 2026-12-01 al 2027-12-31: senza anno usa la prima data futura.
 
 tipo:
-- "evento": succede in un giorno o un periodo (appuntamento, visita, cena, festa, partita, viaggio, ferie, riunione, telefonata a un'ora).
-- "scadenza": una cosa da fare o pagare, con o senza data ("ricordami di", "devo", "pagare", "rinnovare", "chiamare" senza un'ora precisa).
+- "evento": un appuntamento o qualcosa che succede (visita medica, dentista, parrucchiere, cena, festa, partita, viaggio, ferie, riunione, scuola).
+- "scadenza": una cosa da fare, da spuntare quando è fatta: pagare, rinnovare, chiamare, e TUTTE le commissioni (farmacia, posta, banca, ritirare, portare, lavanderia, ferramenta, comune, negozi), anche con un'ora. Una parola sola come "farmacia" o "posta" è una commissione: titolo "Farmacia", "Posta".
 - "spesa": cose da comprare al supermercato o in negozio; metti ogni prodotto in voci, con la quantità se detta ("2 litri di latte").
 - "lista": un elenco che non è la spesa (valigia, regali, cose per la scuola), con le voci.
 - "nota": un'informazione da ricordare senza nulla da fare (codici, idee, misure).
@@ -215,6 +215,21 @@ const textOf = r => {
   const msg = Array.isArray(r.output) && r.output.find(o => o.type === "message");
   return msg && msg.content && msg.content[0] && msg.content[0].text;
 };
+// voce: l'audio registrato sul telefono (WAV 16 kHz) diventa testo con Whisper
+const WHISPER = "@cf/openai/whisper-large-v3-turbo";
+function b64(buf) {
+  const u = new Uint8Array(buf); let s = "";
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+async function trascrivi(env, buf) {
+  const r = await env.AI.run(WHISPER, {
+    audio: b64(buf), language: "it", task: "transcribe", vad_filter: true,
+    initial_prompt: "Agenda di famiglia. Bruno, Daniela, Lea. Vigevano. Dentista, pediatra, farmacia, posta, spesa, scuola, piscina, compleanno.",
+  });
+  return String(r?.text || "").replace(/\s+/g, " ").trim();
+}
+
 async function capisci(env, text, today, me) {
   const sys = aiPrompt(today, me) + "\nRispondi SOLO con un oggetto JSON con le chiavi: tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.";
   let o = textOf(await env.AI.run(MODEL, { instructions: sys, input: text, reasoning: { effort: "low" } }));
@@ -274,6 +289,22 @@ export default {
     if (u.pathname === "/api/spesa") {
       if (request.method === "GET") return json(await store.spesa([], by));
       if (request.method === "POST") { const body = await request.json().catch(() => ({})); return json(await store.spesa(body.ops, by)); }
+    }
+    if (u.pathname === "/api/ascolta" && request.method === "POST") {
+      if (!env.AI) return json({ error: "non attivo" }, 501);
+      const buf = await request.arrayBuffer();
+      if (buf.byteLength < 2000) return json({ error: "audio vuoto" }, 400);
+      if (buf.byteLength > 3e6) return json({ error: "audio troppo lungo" }, 413);
+      const today = DATE.test(u.searchParams.get("today")) ? u.searchParams.get("today") : new Date().toISOString().slice(0, 10);
+      try {
+        const testo = await Promise.race([trascrivi(env, buf), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 15000))]);
+        if (!testo) return json({ testo: "" });
+        let ai = null;
+        try { ai = await Promise.race([capisci(env, testo, today, by), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 12000))]); } catch {}
+        return json({ testo, ai });
+      } catch (e) {
+        return json({ error: "non disponibile" }, 503);
+      }
     }
     if (u.pathname === "/api/capisci" && request.method === "POST") {
       if (!env.AI) return json({ error: "non attivo" }, 501);
