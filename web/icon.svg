@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><clipPath id="r0"><rect width="1024" height="1024" rx="228"/></clipPath><g clip-path="url(#r0)"><defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d22a0"/><stop offset=".5" stop-color="#4b1fbf"/><stop offset="1" stop-color="#7d1fae"/></linearGradient>
-<radialGradient id="hi" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#ff6aa8" stop-opacity=".5"/><stop offset="1" stop-color="#ff6aa8" stop-opacity="0"/></radialGradient>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1f5c"/><stop offset="0.5" stop-color="#1450a8"/><stop offset="1" stop-color="#16b5c9"/></linearGradient>
+<radialGradient id="hi" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="#7fe8ff" stop-opacity="0.35"/><stop offset="1" stop-color="#7fe8ff" stop-opacity="0"/></radialGradient>
 <radialGradient id="tl" cx=".15" cy="0" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset=".5" stop-color="#ff9a4a"/><stop offset="1" stop-color="#ff4a7d"/></linearGradient>
+<linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="0.5" stop-color="#ff9a4a"/><stop offset="1" stop-color="#ff5f5a"/></linearGradient>
 <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="46"/></filter>
 <filter id="s" x="-20%" y="-50%" width="140%" height="250%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#1c0a5a" flood-opacity=".35"/></filter>
 </defs>
 <rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#hi)"/><rect width="1024" height="1024" fill="url(#tl)"/>
 <g transform="translate(0 -36)">
-<path d="M212 560a300 300 0 0 1 600 0z" fill="#ff8a5c" opacity=".6" filter="url(#g)"/>
+<path d="M212 560a300 300 0 0 1 600 0z" fill="#ff5f5a" opacity=".55" filter="url(#g)"/>
 <path d="M212 560a300 300 0 0 1 600 0z" fill="url(#sun)"/>
 <g stroke-linecap="round" stroke-width="46" filter="url(#s)">
 <line x1="212" y1="646" x2="812" y2="646" stroke="#fff"/>
