@@ -375,6 +375,22 @@ body.vo main{padding-bottom:24px}
 
 .dh{margin-top:16px}
 .it>.tt small,.it .tt small{font-size:14px}
+/* giro 3 */
+.sheet .go{background:var(--grad);color:#fff;box-shadow:0 4px 14px #7c3aed40}
+.sheet .mic{background:linear-gradient(135deg,#ffb23e,#ff5f6d);color:#fff}
+.sheet .mic.on{background:#ff3b30}
+.qmsg{margin:4px 0 6px}
+.ex button{border:0;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-weight:500}
+.card.pin{box-shadow:var(--shadow);background:linear-gradient(180deg,color-mix(in srgb,var(--c-lea) 10%,var(--card)),var(--card) 70%)}
+.card.pin h3::before{content:"📌 ";font-size:.9em}
+.prog{height:8px;background:light-dark(#ececf1,#2c2c2e)}.prog i{background:var(--grad);border-radius:4px}
+.head{align-items:center}
+.hcount{flex:1;color:var(--mute);font-size:15px;font-weight:600}
+#v-scadenze>.head{margin-bottom:12px}
+.sec .head{margin:26px 0 10px}
+.ladd input{background:light-dark(#f2f2f7,#2c2c2e);border:0;border-radius:12px}
+.ladd button,.card .open,.clr{background:light-dark(#f2f2f7,#2c2c2e);border:0;border-radius:12px;font-weight:600;color:var(--band)}
+.card h3{font-size:19px}
 @media(prefers-reduced-motion:no-preference){.it,.tile,.talk,.row,.chk{transition:transform .12s}.it:active,.tile:active,.talk:active,.row:active{transform:scale(.98)}}
 </style>
 </head>
@@ -436,10 +452,10 @@ body.vo main{padding-bottom:24px}
 </section>
 
 <section id="v-scadenze" hidden>
-<div class="head"><h2>Da fare</h2><button class="add" data-new="scadenza">+ Da fare</button></div>
+<div class="head"><h2>Da fare</h2><span class="hcount" id="df-count"></span><button class="add" data-new="scadenza">+ Da fare</button></div>
 <div class="list" id="dues"></div>
 <div class="sec"><div class="head"><h2>Liste</h2><button class="add" data-new="lista">+ Lista</button></div>
-<p class="hint" style="margin:-6px 0 14px">Valigia, cose per la scuola, regali: scrivi una voce e premi Invio. La spesa ha la sua pagina. Le spunte si vedono subito anche sul telefono dell'altro.</p>
+
 <div class="cards" id="lists"></div></div>
 <div class="sec"><div class="head"><h2>Progetti</h2><button class="add" data-new="progetto">+ Progetto</button></div>
 <div class="cards" id="projects"></div></div>
@@ -654,7 +670,7 @@ function renderLists(){
  const keep=document.activeElement?.dataset?.addto,val=keep?document.activeElement.value:'';
  $('lists').innerHTML=l.length?l.map(e=>{
   const open=e.tasks.filter(x=>!x.d).length,dn=e.tasks.length-open;
-  return `<div class="card"><h3>${esc(e.title)}</h3><div class="meta"><span>${esc(e.who||'Famiglia')}</span><span>${open} da fare</span>${byName(e)?`<span>${byName(e).slice(3)}</span>`:''}</div><form class="ladd" data-form="${esc(e.id)}"><input data-addto="${esc(e.id)}" placeholder="Aggiungi una voce" aria-label="Aggiungi a ${esc(e.title)}" maxlength="200"><button type="submit">Aggiungi</button></form><div class="tasks">${taskRows(e)}</div><div class="btns" style="justify-content:flex-start">${dn?`<button type="button" class="clr" data-clear="${esc(e.id)}">Togli le ${dn} spuntate</button>`:''}<button class="open" type="button" data-id="${esc(e.id)}">Modifica</button></div></div>`}).join(''):'<p class="empty">Nessuna lista. Per esempio "Valigia per il mare" o "Regali di Natale".</p>';
+  return `<div class="card"><h3>${esc(e.title)}</h3><div class="meta"><span>${esc(e.who||'Famiglia')}</span><span>${open} da fare</span>${byName(e)?`<span>${byName(e).slice(3)}</span>`:''}</div><form class="ladd" data-form="${esc(e.id)}"><input data-addto="${esc(e.id)}" placeholder="Aggiungi una voce" aria-label="Aggiungi a ${esc(e.title)}" maxlength="200"><button type="submit">Aggiungi</button></form><div class="tasks">${taskRows(e)}</div><div class="btns" style="justify-content:flex-start">${dn?`<button type="button" class="clr" data-clear="${esc(e.id)}">${dn===1?'Togli la spuntata':'Togli le '+dn+' spuntate'}</button>`:''}<button class="open" type="button" data-id="${esc(e.id)}">Modifica</button></div></div>`}).join(''):'<p class="empty">Nessuna lista. Per esempio "Valigia per il mare" o "Regali di Natale".</p>';
  if(keep){const inp=document.querySelector(`[data-addto="${CSS.escape(keep)}"]`);if(inp){inp.value=val;inp.focus()}}
 }
 // pannello di un giorno: cose di tutto il giorno in alto, poi la griglia a ore
@@ -769,7 +785,7 @@ function renderStats(){
  const st=[[days('ferie'),'giorni di ferie Bruno'],[days('lea'),'giorni di scuola con Lea a casa'],[ofKind('scadenza').filter(e=>!e.done).length,'scadenze aperte'],[ofKind('progetto').filter(e=>(e.status||'attivo')==='attivo').length,'progetti attivi'],[ofKind('lista').reduce((n,e)=>n+e.tasks.filter(x=>!x.d).length,0),'voci nelle liste']];
  $('stats').innerHTML=st.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
 }
-function render(){renderSpesa();renderToday();renderCal();renderDues();renderLists();renderNotes();renderProjects();renderStats()}
+function render(){renderSpesa();renderToday();renderCal();renderDues();renderLists();renderNotes();renderProjects();renderStats();{const o=ofKind('scadenza').filter(e=>!e.done),l=o.filter(e=>e.date&&e.date<today).length;$('df-count').textContent=o.length?o.length+(o.length===1?' aperta':' aperte')+(l?' · '+l+' in ritardo':''):'Tutto fatto'}}
 
 /* ---------- spesa ---------- */
 const LSS='planning2027-spesa';
