@@ -267,7 +267,7 @@ function hintVoce(ctx) {
   return ("Agenda di famiglia. Bruno, Daniela, Lea. Vigevano. " + parole).slice(0, 600);
 }
 
-async function capisci(env, text, today, me, ctx) {
+async function capisci(env, text, today, me, ctx, model) {
   const c = ctx || { righe: [], sp: [], abituali: [] };
   const sys = aiPrompt(today, me) + `
 
@@ -287,7 +287,7 @@ Correzioni dentro la frase: se si corregge da solo ("alle 10, anzi no alle 11", 
 Se una parola sembra storpiata dalla dettatura e somiglia a un titolo già in agenda o a un prodotto della spesa, usa quello.
 
 Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.`;
-  let o = textOf(await env.AI.run(MODEL, { instructions: sys, input: text, reasoning: { effort: "low" } }));
+  let o = textOf(await env.AI.run(model || MODEL, { instructions: sys, input: text, reasoning: { effort: "low" } }));
   if (typeof o === "string") { const x = o.match(/\{[\s\S]*\}/); o = x ? JSON.parse(x[0]) : null; }
   if (!o || typeof o !== "object") return null;
   if (!["Bruno", "Daniela", "Lea", "Famiglia"].includes(o.chi)) o.chi = /^(io|me)$/i.test(String(o.chi || "").trim()) && me ? me : "Famiglia";
@@ -375,7 +375,8 @@ export default {
       if (!text) return json({ error: "frase vuota" }, 400);
       try {
         const ctx = contesto((await store.all()).items || {}, await store.spesa([], by), today);
-        const r = await Promise.race([capisci(env, text, today, by, ctx), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 12000))]);
+        const prova = ["@cf/openai/gpt-oss-20b", "@cf/openai/gpt-oss-120b"].includes(b.modello) ? b.modello : null; // solo per confronti
+        const r = await Promise.race([capisci(env, text, today, by, ctx, prova), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 12000))]);
         return r ? json(r) : json({ error: "non capita" }, 422);
       } catch (e) {
         return json({ error: "non disponibile" }, 503);

@@ -1,5 +1,6 @@
-// Planning: l'app si apre anche senza rete. I dati (/api) non passano mai dalla cache.
-const V = 'planning-v14';
+// Planning: l'app si apre subito dalla copia salvata, anche senza rete.
+// La versione nuova si scarica in sottofondo e l'app la carica quando è ferma. I dati (/api) non passano mai dalla cache.
+const V = 'planning-v15';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/apple-touch-icon.png', '/icon.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -8,13 +9,9 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
   if (r.mode === 'navigate' && u.pathname !== '/' && u.pathname !== '/index.html') return; // altre pagine: solo rete
-  if (r.mode === 'navigate') {
-    // prima la rete (versione nuova), senza rete la copia salvata
-    e.respondWith(fetch(r).then(res => keep('/', res)).catch(() => caches.match('/', { ignoreSearch: true })));
-    return;
-  }
-  e.respondWith(caches.match(r).then(hit => {
-    const net = fetch(r).then(res => keep(r, res));
+  const key = r.mode === 'navigate' ? '/' : r;
+  e.respondWith(caches.match(key, { ignoreSearch: r.mode === 'navigate' }).then(hit => {
+    const net = fetch(r).then(res => keep(key, res));
     if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
     return net;
   }));

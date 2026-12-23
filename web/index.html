@@ -391,6 +391,19 @@ body.vo main{padding-bottom:24px}
 .ladd input{background:light-dark(#f2f2f7,#2c2c2e);border:0;border-radius:12px}
 .ladd button,.card .open,.clr{background:light-dark(#f2f2f7,#2c2c2e);border:0;border-radius:12px;font-weight:600;color:var(--band)}
 .card h3{font-size:19px}
+/* reattività: tocchi immediati, niente zoom col doppio tocco, animazioni brevi */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,a,[data-sp],[data-id]{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+@media(prefers-reduced-motion:no-preference){
+ .sheet-p{animation:up .2s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(60px);opacity:.3}}
+ .sheet-bg{animation:fade .2s ease-out}@keyframes fade{from{opacity:0}}
+ .toast:not([hidden]){animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}@keyframes pop{from{transform:translate(-50%,16px);opacity:0}}
+ main>section:not([hidden]){animation:vin .16s ease-out}@keyframes vin{from{opacity:.4;transform:translateY(4px)}}
+ button:active,.sprow:active,.it:active,nav a:active{transition:transform .08s;transform:scale(.97)}
+ nav a:active{transform:scale(.92)}
+}
+.sprow.d{transition:opacity .2s}
 /* spesa a voce */
 .splive{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 12px 10px 14px;margin-bottom:10px;box-shadow:0 6px 20px #ff5f6d2e}
 .splive .lvl{display:flex;height:34px;gap:4px;flex:none}.splive .lvl i{width:4px;background:linear-gradient(135deg,#ffb23e,#ff5f6d)}
@@ -799,7 +812,8 @@ function renderStats(){
  const st=[[days('ferie'),'giorni di ferie Bruno'],[days('lea'),'giorni di scuola con Lea a casa'],[ofKind('scadenza').filter(e=>!e.done).length,'scadenze aperte'],[ofKind('progetto').filter(e=>(e.status||'attivo')==='attivo').length,'progetti attivi'],[ofKind('lista').reduce((n,e)=>n+e.tasks.filter(x=>!x.d).length,0),'voci nelle liste']];
  $('stats').innerHTML=st.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
 }
-function render(){renderSpesa();renderToday();renderCal();renderDues();renderLists();renderNotes();renderProjects();renderStats();{const o=ofKind('scadenza').filter(e=>!e.done),l=o.filter(e=>e.date&&e.date<today).length;$('df-count').textContent=o.length?o.length+(o.length===1?' aperta':' aperte')+(l?' · '+l+' in ritardo':''):'Tutto fatto'}}
+// ridisegna subito solo la pagina aperta; le altre appena il telefono è libero
+function render(){VIEWS.forEach(v=>dirty.add(v));flushView();{const o=ofKind('scadenza').filter(e=>!e.done),l=o.filter(e=>e.date&&e.date<today).length;$('df-count').textContent=o.length?o.length+(o.length===1?' aperta':' aperte')+(l?' · '+l+' in ritardo':''):'Tutto fatto'};clearTimeout(idleT);idleT=setTimeout(()=>{for(const v of [...dirty]){dirty.delete(v);RENDER[v]()}},350)}
 
 /* ---------- spesa ---------- */
 const LSS='planning2027-spesa';
@@ -1001,9 +1015,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-turno]')
 
 /* ---------- routing ---------- */
 const VIEWS=['oggi','spesa','calendario','scadenze','note'];
+let curView='oggi',idleT=0;const dirty=new Set();
+const RENDER={oggi:()=>renderToday(),spesa:()=>renderSpesa(),calendario:()=>{renderCal();renderStats()},scadenze:()=>{renderDues();renderLists();renderProjects()},note:()=>renderNotes()};
+function flushView(){if(dirty.has(curView)){dirty.delete(curView);RENDER[curView]()}}
 function route(){
  let v=location.hash.slice(1);if(v==='aggiungi'){history.replaceState(null,'',location.pathname+location.search+'#oggi');openSheet()}if(v==='progetti'||v==='liste')v='scadenze';if(!VIEWS.includes(v))v='oggi';
- VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('sp',v==='spesa');document.body.classList.toggle('vo',v==='oggi');
+ curView=v;flushView();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('sp',v==='spesa');document.body.classList.toggle('vo',v==='oggi');
  $('ht').textContent={oggi:'Planning',spesa:'Spesa',calendario:'Agenda',scadenze:'Da fare',note:'Note'}[v];if(v==='spesa'&&auth)loadSpesa().catch(()=>{});
  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
@@ -1522,7 +1539,7 @@ async function load(){
  if(!$('feed').value)api('feed').then(j=>{$('feed').value=j.url||''}).catch(()=>{});
 }
 const dayNow=()=>{const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
-async function sync(){if(document.hidden)return;if(dayNow()!==today&&!$('dlg').open)return location.reload();if(!auth||$('dlg').open)return;renderToday();try{await load();await loadSpesa();await loadTurni()}catch(err){if(err.message!=='401')status('Non raggiungibile: riprovo')}}
+async function sync(){if(document.hidden)return;if(dayNow()!==today&&!$('dlg').open)return location.reload();if(!auth||$('dlg').open)return;renderToday();try{await Promise.all([load(),loadSpesa(),loadTurni()])}catch(err){if(err.message!=='401')status('Non raggiungibile: riprovo')}}
 setInterval(sync,20000);
 setInterval(()=>{if(auth&&!document.hidden&&location.hash==='#spesa')loadSpesa().catch(()=>{})},5000);
 document.addEventListener('visibilitychange',sync);addEventListener('focus',sync);addEventListener('online',sync);
@@ -1541,10 +1558,17 @@ let urlK='';
  // il link di famiglia resta nell'indirizzo: "Aggiungi a Home" lo porta nell'app
  if(k)history.replaceState(null,'','/'+location.hash);
  if(shared)setTimeout(()=>openSheet(shared.slice(0,300)),300);}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker'in navigator){
+ const hadSW=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.register('/sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+ // versione nuova pronta: si ricarica quando non stai facendo niente (niente fogli aperti, niente voce)
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW)return;const go=()=>{const busyUI=$('dlg').open||!$('sheet').hidden||!$('menu').hidden||rx||spRec||listening;if(busyUI)return setTimeout(go,3000);location.reload()};setTimeout(go,800)});
+}
+// chi è già entrato: i dati partono subito, tutti insieme, senza aspettare /api/stato
+const early=auth?.who?(me=auth.who,load()):null;if(early)early.catch(()=>{});
 fetch('/api/stato').then(r=>r.json()).catch(()=>({})).then(st=>{
  needPw=!!st.protetto;
- if(auth?.who&&(auth.pw||!needPw)){me=auth.who;$('menu-b').textContent=initials(me);$('l-who').value=me;const tried=auth.pw;load().then(()=>{loadSpesa().catch(()=>{});loadTurni().catch(()=>{})}).catch(err=>{if(err.message!=='401')return status('Non raggiungibile: dati salvati su questo dispositivo');
+ if(auth?.who&&(auth.pw||!needPw)){me=auth.who;$('menu-b').textContent=initials(me);$('l-who').value=me;const tried=auth.pw;loadSpesa().catch(()=>{});loadTurni().catch(()=>{});(early||load()).catch(err=>{if(err.message!=='401')return status('Non raggiungibile: dati salvati su questo dispositivo');
   // la chiave salvata non va più: prova quella del link appena aperto
   if(urlK&&urlK!==tried){auth={pw:urlK,who:me};try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}load().then(()=>{$('login').hidden=true}).catch(()=>{})}})}
  else showLogin('');
