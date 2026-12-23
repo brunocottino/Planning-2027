@@ -224,6 +224,22 @@ async function capisci(env, text, today, me) {
   return o;
 }
 
+// riepilogo compatto per il widget della Home (app Scriptable)
+const CCOL = { ferie: "#3b82f6", comp: "#ff2d78", evento: "#00b39f", salute: "#e5484d", lavoro: "#8e9bb3", scuola: "#e0a100", sport: "#6fbf2a", commissioni: "#16a7cc", viaggio: "#8b5cf6", tbd: "#8e8e93" };
+function riepilogo(items, spesa) {
+  const fmt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" });
+  const oggi = fmt.format(new Date()), dom = fmt.format(new Date(Date.now() + 864e5));
+  const L = Object.values(items);
+  const giorno = d => {
+    const ev = L.filter(e => e.kind === "evento" && e.cat !== "lea" && e.start <= d && (e.end || e.start) >= d)
+      .map(e => ({ t: e.title, h: e.start === d ? e.time || "" : "", fino: e.start !== (e.end || e.start) ? e.end : "", c: CCOL[e.cat] || CCOL.evento, chi: e.who && e.who !== "Famiglia" ? e.who : "" }));
+    const sc = L.filter(e => e.kind === "scadenza" && !e.done && e.date === d).map(e => ({ t: e.title, h: e.time || "", c: "#ff453a", fare: true, chi: e.who && e.who !== "Famiglia" ? e.who : "" }));
+    return [...ev, ...sc].sort((a, b) => (a.h || "00").localeCompare(b.h || "00"));
+  };
+  const aperte = L.filter(e => e.kind === "scadenza" && !e.done);
+  return { oggi, domani: dom, eventiOggi: giorno(oggi), eventiDomani: giorno(dom), daFare: aperte.length, ritardo: aperte.filter(e => e.date && e.date < oggi).length, spesa: spesa.filter(x => !x.d).length };
+}
+
 export default {
   async fetch(request, env) {
     const u = new URL(request.url);
@@ -272,6 +288,7 @@ export default {
         return json({ error: "non disponibile" }, 503);
       }
     }
+    if (u.pathname === "/api/riepilogo") return json(riepilogo((await store.all()).items || {}, (await store.spesa([], by)).items || []));
     if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env, store)}` });
     const m = u.pathname.match(/^\/api\/items\/([^/]+)$/);
     if (m) {

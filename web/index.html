@@ -418,6 +418,7 @@ body.vo main{padding-bottom:24px}
 <p class="hint">Eventi e scadenze compaiono nel calendario di iPhone o Google e si aggiornano da soli. Su iPhone: Impostazioni, Calendario, Account, Aggiungi account, Altro, Aggiungi calendario abbonamento.</p>
 <div class="feed"><input id="feed" readonly aria-label="Indirizzo del calendario" placeholder="Disponibile dopo l'accesso"><button class="add" id="feedcopy" type="button">Copia</button></div>
 <p class="hint">Chi ha questo indirizzo vede il calendario: condividilo solo in famiglia.</p></details>
+<div class="mrow"><div><b>Widget per la Home</b><span>Oggi, domani e spesa sulla schermata Home</span></div><a class="tog" href="/widget" style="text-decoration:none;color:inherit;display:inline-flex;align-items:center">Prepara</a></div>
 <div class="mrow"><div><b>Aggiorna</b><span id="m-sync">Scarica l'ultima versione dell'app</span></div><button type="button" class="tog" id="m-reload">Ricarica</button></div>
 </div></div>
 <nav id="nav">
@@ -928,7 +929,7 @@ $('sheet-body').append(document.querySelector('.quick'),$('qmsg'));
 const LST='planning2027-turni',TURNO=['','Bruno','Daniela','Nonni'];
 let turni={};try{turni=JSON.parse(localStorage.getItem(LST)||'{}')||{}}catch{}
 async function loadTurni(){turni=await api('turni');try{localStorage.setItem(LST,JSON.stringify(turni))}catch{}renderToday()}
-function turniHtml(d){const t=turni[d]||{};const b=(f,l)=>`<button type="button" class="${t[f]?'set':''}" data-turno="${d}|${f}">${l}: <b>${esc(t[f]||'?')}</b></button>`;return `<div class="turni">${b('porta','Accompagna')}${b('prende','Ritira')}</div>`}
+function turniHtml(d){const t=turni[d]||{};const b=(f,l,q)=>`<button type="button" class="${t[f]?'set':''}" data-turno="${d}|${f}">${t[f]?`${l} <b>${esc(t[f])}</b>`:q}</button>`;return `<div class="turni">${b('porta','Porta','Chi porta Lea?')}${b('prende','Prende','Chi prende Lea?')}</div>`}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-turno]');if(!b)return;const[d,f]=b.dataset.turno.split('|');const cur=(turni[d]||{})[f]||'';const v=TURNO[(TURNO.indexOf(cur)+1)%TURNO.length];
  turni[d]={...(turni[d]||{}),[f]:v};try{localStorage.setItem(LST,JSON.stringify(turni))}catch{}renderToday();renderCal();if(navigator.vibrate)navigator.vibrate(8);
  api('turni',{method:'POST',body:JSON.stringify({d,f,v})}).then(t=>{turni=t}).catch(()=>status('Non salvato, riprovo'))});
