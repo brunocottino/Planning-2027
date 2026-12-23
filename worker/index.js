@@ -230,6 +230,18 @@ async function trascrivi(env, buf) {
   return String(r?.text || "").replace(/\s+/g, " ").trim();
 }
 
+// spesa a voce: dal testo detto, solo l'elenco dei prodotti
+async function vociSpesa(env, text) {
+  const sys = `Dalla frase detta a voce estrai i prodotti da comprare per la lista della spesa di una famiglia italiana.
+Ogni prodotto è una voce, con la quantità davanti se è detta ("2 litri di latte", "6 uova", "un chilo di mele"). Numeri in cifre.
+Ignora le parole di contorno: poi, e, anche, aggiungi, metti, mi serve, ci vuole, ah, ok, basta, fine.
+Correggi gli errori evidenti della dettatura (es. "pane grattugiato", "parmigiano", "carta igienica"). Nomi con la maiuscola iniziale.
+Rispondi SOLO con JSON: {"voci":["..."]}. Se non c'è nessun prodotto: {"voci":[]}.`;
+  let o = textOf(await env.AI.run(MODEL, { instructions: sys, input: text, reasoning: { effort: "low" } }));
+  if (typeof o === "string") { const x = o.match(/\{[\s\S]*\}/); o = x ? JSON.parse(x[0]) : null; }
+  return Array.isArray(o?.voci) ? o.voci.map(v => String(v).trim()).filter(Boolean).slice(0, 40) : [];
+}
+
 async function capisci(env, text, today, me) {
   const sys = aiPrompt(today, me) + "\nRispondi SOLO con un oggetto JSON con le chiavi: tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.";
   let o = textOf(await env.AI.run(MODEL, { instructions: sys, input: text, reasoning: { effort: "low" } }));
@@ -299,6 +311,11 @@ export default {
       try {
         const testo = await Promise.race([trascrivi(env, buf), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 15000))]);
         if (!testo) return json({ testo: "" });
+        if (u.searchParams.get("modo") === "spesa") {
+          let voci = null;
+          try { voci = await Promise.race([vociSpesa(env, testo), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 10000))]); } catch {}
+          return json({ testo, voci });
+        }
         let ai = null;
         try { ai = await Promise.race([capisci(env, testo, today, by), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 12000))]); } catch {}
         return json({ testo, ai });
