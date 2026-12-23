@@ -1359,7 +1359,9 @@ function fromAI(a,loc){
  if(a.tipo==='spesa')return voci.length?{kind:'acquisto',title:'Spesa',who,tasks:voci.map(t=>({t:cap1(t),d:false}))}:null;
  if(a.tipo==='lista')return{kind:'lista',title,who,text,date:'',tasks:voci.map(t=>({t:t.slice(0,200),d:false}))};
  if(a.tipo==='nota')return{kind:'nota',title,who,text,date:''};
- const day=okD(a.giorno)||(loc.kind==='evento'?loc.start:loc.date)||'',locDay=loc.kind==='evento'?loc.start:loc.date;
+ const locDay=loc.kind==='evento'?loc.start:loc.date;
+ // "ogni martedì": il giorno della settimana lo calcola il telefono, l'assistente a volte sbaglia
+ const day=(['settimana','mese','trimestre','anno'].includes(a.ripeti)&&locDay)||okD(a.giorno)||locDay||'';
  const time=okT(a.ora)||(locDay===day&&loc.time)||'';
  const rep=['settimana','mese','trimestre','anno'].includes(a.ripeti)?a.ripeti:'';
  if(a.tipo==='evento'&&a.categoria==='commissioni'&&!/parrucchier|barbiere|estetista|notaio|commercialista|appuntamento/i.test(a.titolo||''))a={...a,tipo:'scadenza'};
