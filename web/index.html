@@ -409,10 +409,10 @@ body.vo main{padding-bottom:24px}
 .mapload{display:grid;place-items:center;height:100%;color:var(--mute);font-size:14px}
 .mapsum{font-size:14px;color:var(--mute);padding:0 2px}.mapsum b{color:var(--ink)}
 .mlh{margin:10px 2px 2px;font:700 13px var(--fb);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
-.mrow{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;border-top:1px solid var(--line)}.mlh+.mrow{border-top:0}
+.tripr{display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;border-top:1px solid var(--line)}.mlh+.tripr{border-top:0}
 .mgo,.mtx{border:0;background:none;font:inherit;color:inherit;text-align:start;padding:9px 0}
 .mn{display:grid;place-items:center;width:28px;height:28px;border-radius:14px;background:#6d4aff;color:#fff;font:700 13px var(--fh)}
-.mgo .mn{color:#fff!important}.mrow.now .mn{background:#ff7a1a}.mrow.past .mn{background:#8e8e93}.mgo:disabled .mn{opacity:.35}
+.mgo .mn{color:#fff!important}.tripr.now .mn{background:#ff7a1a}.tripr.past .mn{background:#8e8e93}.mgo:disabled .mn{opacity:.35}
 .mtx b{display:block;font-weight:600}.mtx span{font-size:13px;color:var(--mute)}
 .mpin span{display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:var(--pc);box-shadow:0 3px 10px #0005;border:2px solid #fff}
 .mpin i{transform:rotate(45deg);font:700 13px var(--fh);font-style:normal;color:#fff}
@@ -421,6 +421,11 @@ body.vo main{padding-bottom:24px}
 .leaflet-tooltip.mtip{background:var(--card);color:var(--ink);border:0;border-radius:8px;box-shadow:0 2px 8px #0003;font:600 12px var(--fb);padding:2px 7px}.leaflet-tooltip.mtip::before{display:none}
 .leaflet-popup-content{font:14px/1.4 var(--fb)}.mpop{margin-top:6px;border:0;border-radius:8px;background:#6d4aff;color:#fff;font:600 13px var(--fb);padding:5px 12px}
 .leaflet-container .leaflet-control-attribution{font-size:9px;background:#fff9}
+/* smartphone */
+.it.span .tt small,.it .tt small{white-space:normal;overflow:visible;text-overflow:clip}
+@media(max-width:380px){.mvh h3{font-size:20px}.it{grid-template-columns:4px 46px minmax(0,1fr)}}
+input[data-toggle]{width:26px;height:26px}
+.more-done{border:0;background:none;color:var(--band);font:600 15px var(--fb);padding:12px 4px}
 /* reattività: tocchi immediati, niente zoom col doppio tocco, animazioni brevi */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,a,[data-sp],[data-id]{touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -496,7 +501,7 @@ body.rec .lvl{display:flex}
 </section>
 
 <section id="v-calendario" hidden>
-<input id="cs" class="cs" type="search" placeholder="Cerca in agenda, scadenze e note" aria-label="Cerca" enterkeyhint="search">
+<input id="cs" class="cs" type="search" placeholder="Cerca" aria-label="Cerca" enterkeyhint="search">
 <div class="list" id="cs-res" hidden></div>
 <div class="stats" id="stats"></div>
 <div class="bar" id="bar"></div>
@@ -513,9 +518,9 @@ body.rec .lvl{display:flex}
 <div class="sec"><div class="head"><h2>Liste</h2><button class="add" data-new="lista">+ Lista</button></div>
 
 <div class="cards" id="lists"></div></div>
-<div class="sec"><div class="head"><h2>Progetti</h2><button class="add" data-new="progetto">+ Progetto</button></div>
+<div class="sec" id="proj-sec"><div class="head"><h2>Progetti</h2><button class="add" data-new="progetto">+ Progetto</button></div>
 <div class="cards" id="projects"></div></div>
-<div class="sec"><h2>Fatte</h2><div class="list" id="duesDone"></div></div>
+<div class="sec" id="done-sec"><h2>Fatte</h2><div class="list" id="duesDone"></div></div>
 </section>
 
 <section id="v-note" hidden>
@@ -526,7 +531,7 @@ body.rec .lvl{display:flex}
 <section id="v-spesa" hidden>
 <div class="sph"><div><h2>Spesa</h2><div class="hint" id="sp-count"></div></div><button type="button" class="tog" id="sp-share">Invia su WhatsApp</button></div>
 <div class="splive" id="sp-live" hidden><div class="lvl" id="sp-lvl"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="sp-live-t"></span><button type="button" id="sp-stop">Fine</button></div>
-<form class="spadd" id="sp-form" autocomplete="off"><input id="sp-q" placeholder="Cosa serve? Es. 2 litri di latte, pane" aria-label="Aggiungi alla spesa" enterkeyhint="done" autocapitalize="sentences"><button type="button" class="spmic" id="sp-mic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="spgo" aria-label="Aggiungi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
+<form class="spadd" id="sp-form" autocomplete="off"><input id="sp-q" placeholder="Cosa serve?" aria-label="Aggiungi alla spesa" enterkeyhint="done" autocapitalize="sentences"><button type="button" class="spmic" id="sp-mic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="spgo" aria-label="Aggiungi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
 <div class="spsug" id="sp-sug"></div>
 <div id="sp-freq"></div>
 <div id="sp-list"></div>
@@ -651,7 +656,8 @@ const durLbl=n=>n===1?'un giorno':n+' giorni';
 const shortD=d=>+d.slice(8)+' '+MESI[+d.slice(5,7)-1].slice(0,3).toLowerCase();
 const rangeLbl=(a,b)=>a.slice(0,7)===b.slice(0,7)?'dal '+(+a.slice(8))+' al '+shortD(b):'dal '+shortD(a)+' al '+shortD(b);
 const rel=d=>{const n=dnum(d)-dnum(today);return n===0?'oggi':n===1?'domani':n===-1?'ieri':n<0?Math.abs(n)+' gg fa':'tra '+n+' gg'};
-const byName=e=>e.by?' · di '+esc(e.by):'';
+// "di …" solo se l'ha scritto qualcun altro
+const byName=e=>e.by&&e.by!==me&&e.by!==e.who?' · di '+esc(e.by):'';
 
 /* ---------- calendar ---------- */
 function renderBar(){
@@ -703,7 +709,7 @@ function renderUpcoming(){
  const t0=dnum(today);let h='';
  for(let n=t0;n<=t0+45;n++){
   const d=dstr(n);if(!inR(d))break;
-  const l=dayList(d,today).filter(e=>e.kind!=='evento'||shownEv(e)),p=dayPills(d,n===t0)+ongoing(d,today);
+  const l=dayList(d,today).filter(e=>e.kind!=='evento'||shownEv(e)),p=dayPills(d,n===t0)+ongoing(d,today,l.length>0);
   if(!l.length&&!p)continue;
   h+=`<div class="dh">${n===t0?'Oggi':n===t0+1?'Domani':sdate(d).replace(/^./,c=>c.toUpperCase())}${p?' '+p:''}</div>`+l.map(e=>itHtml(e,d)).join('');
  }
@@ -766,7 +772,7 @@ function renderMap(){
  const y=tr.filter(e=>e.geo&&Number.isFinite(e.geo.lat)),km=y.reduce((a,e)=>a+2*kmTo(e.geo),0),cc=new Set(y.map(e=>e.geo.cc).filter(Boolean));
  $('mapsum').innerHTML=tr.length?`<b>${tr.length}</b> ${tr.length===1?'viaggio':'viaggi'} · <b>${cc.size}</b> ${cc.size===1?'paese':'paesi'} · <b>${km.toLocaleString('it-IT')}</b> km andata e ritorno`:'Nessun viaggio ancora. Scrivi o di\' per esempio "viaggio a Monaco dal 3 al 7 gennaio".';
  const grp=[['now','In corso'],['next','In arrivo'],['past','Fatti']];let n=0;const num={};tr.forEach(e=>num[e.id]=++n);
- $('maplist').innerHTML=grp.map(([k,l])=>{const g=tr.filter(e=>stOf(e)===k);if(k==='past')g.reverse();if(!g.length)return'';return `<h4 class="mlh">${l}</h4>`+g.map(e=>{const ok=e.geo&&Number.isFinite(e.geo.lat);return `<div class="mrow ${k}"><button type="button" class="mgo" data-geo="${esc(e.id)}" ${ok?'':'disabled'}><span class="mn">${num[e.id]}</span></button><button type="button" class="mtx" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><span>${ok?esc(e.geo.n)+' · '+kmTo(e.geo).toLocaleString('it-IT')+' km · ':esc(placeOf(e)||'')+(e.geo?' · luogo non trovato, tocca per correggere · ':' · cerco… · ')}${e.start===e.end?shortD(e.start):rangeLbl(e.start,e.end)}${k==='next'?' · '+rel(e.start):''}</span></button></div>`}).join('')}).join('');
+ $('maplist').innerHTML=grp.map(([k,l])=>{const g=tr.filter(e=>stOf(e)===k);if(k==='past')g.reverse();if(!g.length)return'';return `<h4 class="mlh">${l}</h4>`+g.map(e=>{const ok=e.geo&&Number.isFinite(e.geo.lat);return `<div class="tripr ${k}"><button type="button" class="mgo" data-geo="${esc(e.id)}" ${ok?'':'disabled'}><span class="mn">${num[e.id]}</span></button><button type="button" class="mtx" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><span>${ok?esc(e.geo.n)+' · '+kmTo(e.geo).toLocaleString('it-IT')+' km · ':esc(placeOf(e)||'')+(e.geo?' · luogo non trovato, tocca per correggere · ':' · cerco… · ')}${e.start===e.end?shortD(e.start):rangeLbl(e.start,e.end)}${k==='next'?' · '+rel(e.start):''}</span></button></div>`}).join('')}).join('');
  geoFill();
  loadLeaflet().then(L=>{
   if(view!=='mappa'||!$('mapw'))return;
@@ -813,11 +819,14 @@ function dueHtml(e){
  const n=e.date?dnum(e.date)-dnum(today):null,cls=e.done?'':n!==null&&n<0?'late':n!==null&&n<=7?'soon':'';
  return `<div class="chk ${e.done?'done':''}"><input type="checkbox" data-toggle="${esc(e.id)}" ${e.done?'checked':''} aria-label="Fatta"><button type="button" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><span>${esc(e.who||'Famiglia')}${e.rep&&REP[e.rep]?' · '+REP[e.rep]:''}${e.text?' · '+esc(e.text.slice(0,80)):''}${byName(e)}</span></button><em class="${cls}">${e.time?e.time+' · ':''}${e.date?fmt(e.date)+' · '+rel(e.date):'senza data'}</em></div>`;
 }
+let showAllDone=false;
+document.addEventListener('click',ev=>{if(ev.target.closest('[data-alldone]')){showAllDone=true;renderDues()}});
 function renderDues(){
  const l=ofKind('scadenza').sort((a,b)=>(a.date||'9').localeCompare(b.date||'9'));
  const open=l.filter(e=>!e.done),done=l.filter(e=>e.done).reverse();
  $('dues').innerHTML=open.length?open.map(dueHtml).join(''):'<p class="empty">Nessuna scadenza aperta. Aggiungine una, per esempio "rinnovo assicurazione casa il 15 marzo".</p>';
- $('duesDone').innerHTML=done.length?done.map(dueHtml).join(''):'<p class="empty">Ancora nessuna.</p>';
+ $('done-sec').hidden=!done.length;
+ $('duesDone').innerHTML=done.slice(0,showAllDone?99:4).map(dueHtml).join('')+(done.length>4&&!showAllDone?`<button type="button" class="more-done" data-alldone>Mostra tutte (${done.length})</button>`:'');
 }
 function renderNotes(){
  const q=$('ns').value.trim().toLowerCase();
@@ -827,6 +836,7 @@ function renderNotes(){
 function renderProjects(){
  const order={attivo:0,pausa:1,fatto:2};
  const l=ofKind('progetto').sort((a,b)=>(order[a.status||'attivo']-order[b.status||'attivo'])||(a.date||'9').localeCompare(b.date||'9'));
+ $('proj-sec').hidden=!l.length;
  $('projects').innerHTML=l.length?l.map(e=>{
   const t=e.tasks,dn=t.filter(x=>x.d).length,pct=t.length?Math.round(dn/t.length*100):0;
   return `<div class="card"><h3>${esc(e.title)}</h3><div class="meta"><span>${esc(e.who||'Famiglia')}</span><span>${{attivo:'Attivo',pausa:'In pausa',fatto:'Concluso'}[e.status||'attivo']}</span>${e.date?`<span>entro ${fmt(e.date)}</span>`:''}${t.length?`<span>${dn}/${t.length} fatte</span>`:''}</div>${t.length?`<div class="prog"><i style="width:${pct}%"></i></div>`:''}${e.text?`<p>${esc(e.text)}</p>`:''}<div class="tasks">${taskRows(e)}</div><button class="open" type="button" data-id="${esc(e.id)}">Modifica</button></div>`}).join(''):'<p class="empty">Nessun progetto. Per esempio "Ristrutturazione bagno" o "Viaggio in Giappone", con le attività da spuntare.</p>';
@@ -906,7 +916,7 @@ function dayList(d,from){
  return [...[...ev,...ot].filter(e=>!timed(e)),...[...ev,...ot].filter(timed).sort((a,b)=>a.time.localeCompare(b.time))];
 }
 // impegni lunghi già iniziati: nei giorni dopo il primo restano visibili come etichetta
-const ongoing=(d,from)=>evOn(d).filter(e=>!isWe(e)&&!['lea','ferie'].includes(e.cat)&&e.start<d&&d>from).map(e=>pill((isTrip(e)?'✈︎ ':'')+e.title+' · '+(e.end===d?'ultimo giorno':(dnum(d)-dnum(e.start)+1)+'/'+nDays(e)),catOf(e.cat).c)).join('');
+const ongoing=(d,from,busy)=>evOn(d).filter(e=>!isWe(e)&&!['lea','ferie'].includes(e.cat)&&e.start<d&&d>from&&(busy||e.end===d)).map(e=>pill((isTrip(e)?'✈︎ ':'')+e.title+' · '+(e.end===d?'ultimo giorno':(dnum(d)-dnum(e.start)+1)+'/'+nDays(e)),catOf(e.cat).c)).join('');
 const leaBreak=d=>ofKind('evento').find(e=>e.cat==='lea'&&e.start<=d&&e.end>=d);
 function dayPills(d,always){
  const ho=holAt(d),br=!offDay(d)&&leaBreak(d);let t='';
@@ -946,7 +956,7 @@ function renderToday(){
  // prossimi giorni, raggruppati
  let h='',rows=0;
  for(let n=start+2;n<start+9&&rows<10;n++){
-  const d=dstr(n);if(!inR(d))break;const l=dayList(d,dstr(start+2)),p=dayPills(d,false)+ongoing(d,dstr(start+2));if(!l.length&&!p)continue;
+  const d=dstr(n);if(!inR(d))break;const l=dayList(d,dstr(start+2)),p=dayPills(d,false)+ongoing(d,dstr(start+2),l.length>0);if(!l.length&&!p)continue;
   h+=`<div class="dh">${sdate(d).replace(/^./,c=>c.toUpperCase())}${p?' '+p:''}</div>`+l.map(e=>itHtml(e,d)).join('');rows+=l.length+1;
  }
  $('o-next').innerHTML=`<div class="dch"><h2>Prossimi giorni</h2><a class="more" href="#calendario">Agenda ›</a></div>`+(h||'<div class="free">Settimana libera</div>');
@@ -1174,11 +1184,16 @@ const RENDER={oggi:()=>renderToday(),spesa:()=>renderSpesa(),calendario:()=>{ren
 function flushView(){if(dirty.has(curView)){dirty.delete(curView);RENDER[curView]()}}
 function route(){
  let v=location.hash.slice(1);if(v==='aggiungi'){history.replaceState(null,'',location.pathname+location.search+'#oggi');openSheet()}if(v==='progetti'||v==='liste')v='scadenze';if(!VIEWS.includes(v))v='oggi';
- curView=v;flushView();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('sp',v==='spesa');document.body.classList.toggle('vo',v==='oggi');
+ if(v!=='calendario'&&$('cs').value){$('cs').value='';$('cs').dispatchEvent(new Event('input'))}
+ curView=v;$('menu').hidden=true;flushView();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('sp',v==='spesa');document.body.classList.toggle('vo',v==='oggi');
  $('ht').textContent={oggi:'Planning',spesa:'Spesa',calendario:'Agenda',scadenze:'Da fare',note:'Note'}[v];if(v==='spesa'&&auth)loadSpesa().catch(()=>{});
  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 addEventListener('hashchange',route);
+// spunta: basta toccare vicino al cerchio, non per forza dentro
+document.addEventListener('click',ev=>{if(ev.target.matches('input'))return;const z=ev.target.closest('.it .tm,.chk');if(!z)return;const box=z.querySelector('input[data-toggle]');if(!box)return;
+ if(z.classList.contains('chk')){const r=box.getBoundingClientRect();if(ev.clientX>r.right+22)return}
+ box.click()});
 loadWx();setInterval(()=>loadWx(),30*60e3);
 
 /* ---------- editor ---------- */
