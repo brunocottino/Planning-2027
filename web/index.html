@@ -391,6 +391,16 @@ body.vo main{padding-bottom:24px}
 .ladd input{background:light-dark(#f2f2f7,#2c2c2e);border:0;border-radius:12px}
 .ladd button,.card .open,.clr{background:light-dark(#f2f2f7,#2c2c2e);border:0;border-radius:12px;font-weight:600;color:var(--band)}
 .card h3{font-size:19px}
+/* più giorni */
+.mc span.mu:not(.s){margin-inline-start:-4px;border-start-start-radius:0;border-end-start-radius:0}
+.mc span.mu:not(.e){margin-inline-end:-4px;border-start-end-radius:0;border-end-end-radius:0}
+.it .trk{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--pc) 18%,transparent);margin-top:6px;overflow:hidden}
+.it .trk i{display:block;height:100%;background:var(--pc);border-radius:2px}
+.it.span .tm{font-size:14px}
+.dur{grid-column:1/-1;margin:-4px 2px 0;font-size:13px;color:var(--mute)}
+.per{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.per h4{margin:4px 2px 6px;font:700 13px var(--fb);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.pr{display:grid;grid-template-columns:10px minmax(0,1fr);gap:2px 10px;align-items:center;width:100%;border:0;background:none;text-align:start;padding:7px 2px;font:inherit;color:inherit}
+.pr i{grid-row:1/3;width:10px;height:10px;border-radius:5px}.pr b{font-weight:600}.pr span{font-size:13px;color:var(--mute)}
 /* reattività: tocchi immediati, niente zoom col doppio tocco, animazioni brevi */
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,a,[data-sp],[data-id]{touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -527,6 +537,7 @@ body.rec .lvl{display:flex}
 <div class="two" data-k="evento">
 <label>Dal<input type="date" id="f-start"></label>
 <label>Al<input type="date" id="f-end"></label>
+<p class="dur" id="f-dur" aria-live="polite"></p>
 </div>
 <div class="two" data-k="evento scadenza">
 <label><span id="l-time">Dalle (facoltativo)</span><input type="time" id="f-time" step="300"></label>
@@ -612,6 +623,12 @@ const offDay=d=>{const w=wday(d);return w===0||w===6||!!holAt(d)};  // weekend e
 // eventi del giorno da disegnare: niente weekend automatici, i periodi di Lea solo nei giorni di scuola, una riga per categoria
 const evShow=d=>{let lea=false;return evOn(d).filter(e=>!isWe(e)&&!(e.cat==='lea'&&(offDay(d)||lea||!(lea=true))))};
 const barsOn=d=>{const seen=new Set();return evOn(d).filter(e=>!isWe(e)&&!(e.cat==='lea'&&offDay(d))&&!seen.has(e.cat)&&seen.add(e.cat))};
+// impegni di più giorni: quanti giorni, a che punto siamo, che parole usare
+const nDays=e=>dnum(e.end)-dnum(e.start)+1;
+const isTrip=e=>['viaggio','ferie','vacanza'].includes(e.cat)||/\b(viaggio|vacanz|gita|weekend|week-end|trasferta|campo|soggiorno)/i.test(e.title);
+const durLbl=n=>n===1?'un giorno':n+' giorni';
+const shortD=d=>+d.slice(8)+' '+MESI[+d.slice(5,7)-1].slice(0,3).toLowerCase();
+const rangeLbl=(a,b)=>a.slice(0,7)===b.slice(0,7)?'dal '+(+a.slice(8))+' al '+shortD(b):'dal '+shortD(a)+' al '+shortD(b);
 const rel=d=>{const n=dnum(d)-dnum(today);return n===0?'oggi':n===1?'domani':n===-1?'ieri':n<0?Math.abs(n)+' gg fa':'tra '+n+' gg'};
 const byName=e=>e.by?' · di '+esc(e.by):'';
 
@@ -642,9 +659,14 @@ function renderMonth(){
  let h=`<div class="mv"><div class="mvh"><button data-step="-1" aria-label="Mese precedente" ${month===0?'disabled':''}>‹</button><h3>${MESI[m]} ${y}</h3><button data-step="1" aria-label="Mese successivo" ${month===MONTHS.length-1?'disabled':''}>›</button></div><div class="mg">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
  for(let d=1;d<=n;d++){
   const k=iso(y,m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
-  h+=`<button class="mc ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''} ${k===selDay?'sel':''}" data-day="${k}" aria-pressed="${k===selDay}"><b>${d}</b>${ho?`<span class="k" style="color:var(--mute)">${esc(ho.title)}</span>`:''}${ev.map(e=>`<span style="background:${catOf(e.cat).c}">${e.time&&e.start===k?e.time+' ':''}${esc(e.title)}</span>`).join('')}${ot.map(e=>`<span class="k">${e.kind==='scadenza'?'! ':''}${esc(e.title)}</span>`).join('')}</button>`;
+  h+=`<button class="mc ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''} ${k===selDay?'sel':''}" data-day="${k}" aria-pressed="${k===selDay}"><b>${d}</b>${[...ev].sort((a,b)=>(b.end>b.start)-(a.end>a.start)||a.start.localeCompare(b.start)||String(a.id).localeCompare(String(b.id))).map((e,i,l)=>{const hol=ho&&(i===l.length-1||l[i+1].start===l[i+1].end)&&e.start!==e.end?`<span class="k" style="color:var(--mute)">${esc(ho.title)}</span>`:'';const mu=e.start!==e.end,st=e.start===k,en=e.end===k,lab=!mu||st||wd===0||d===1;return `<span class="${mu?'mu'+(st?' s':'')+(en?' e':''):''}" style="background:${catOf(e.cat).c}">${lab?(e.time&&st?e.time+' ':'')+esc(e.title):'&nbsp;'}</span>`+hol}).join('')}${ho&&!ev.some(e=>e.start!==e.end)?`<span class="k" style="color:var(--mute)">${esc(ho.title)}</span>`:''}${ot.map(e=>`<span class="k">${e.kind==='scadenza'?'! ':''}${esc(e.title)}</span>`).join('')}</button>`;
  }
- h+='</div></div>';
+ h+='</div>';
+ // i periodi del mese spiegati sotto la griglia
+ const m0=y+'-'+pad(m+1)+'-01',m1=y+'-'+pad(m+1)+'-'+pad(n);
+ const per=ofKind('evento').filter(e=>!isWe(e)&&e.start!==e.end&&e.start<=m1&&e.end>=m0&&shownEv(e)).sort((a,b)=>a.start.localeCompare(b.start));
+ if(per.length)h+=`<div class="per"><h4>Periodi del mese</h4>${per.map(e=>{const c=catOf(e.cat),lea=e.cat==='lea',on=e.start<=today&&e.end>=today;return `<button type="button" class="pr" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><i style="background:${c.c}"></i><b>${esc(lea?'Lea a casa da scuola':e.title)}</b><span>${rangeLbl(e.start,e.end)} · ${durLbl(nDays(e))}${on?' · in corso':''}${e.time&&!lea?' · parte alle '+e.time:''}</span></button>`}).join('')}</div>`;
+ h+='</div>';
  const sd=selDay&&selDay.slice(0,7)===y+'-'+pad(m+1)?selDay:'';
  if(sd)h+=`<div class="seld dc">${dayCard(dnum(sd),sd===today?'Oggi':sd===dstr(dnum(today)+1)?'Domani':sdate(sd).replace(/^./,c=>c.toUpperCase()))}</div>`;
  return h;
@@ -652,7 +674,7 @@ function renderMonth(){
 function rowHtml(e){
  const isEv=e.kind==='evento';
  const c=e.fixed?{c:'var(--hol)',name:'Festività'}:isEv?catOf(e.cat):{c:'var(--red)',name:KINDS.find(k=>k[0]===e.kind)[1]};
- const when=(e.time?timeLbl(e)+' · ':'')+(isEv?fmt(e.start)+(e.end!==e.start?' – '+fmt(e.end):''):(e.date?fmt(e.date):''));
+ const when=(e.time?timeLbl(e)+' · ':'')+(isEv?fmt(e.start)+(e.end!==e.start?' – '+fmt(e.end)+' · '+nDays(e)+' gg':''):(e.date?fmt(e.date):''));
  const late=e.kind==='scadenza'&&!e.done&&e.date<today;
  return `<button class="row" type="button" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><i style="background:${c.c}"></i><div><b>${esc(e.title)}</b><span>${e.fixed?'':esc(e.who||'Famiglia')+' · '}${c.name}${byName(e)}</span></div><em class="${late?'late':''}">${when}</em></button>`;
 }
@@ -660,7 +682,7 @@ function renderUpcoming(){
  const t0=dnum(today);let h='';
  for(let n=t0;n<=t0+45;n++){
   const d=dstr(n);if(!inR(d))break;
-  const l=dayList(d,today).filter(e=>e.kind!=='evento'||shownEv(e)),p=dayPills(d,n===t0);
+  const l=dayList(d,today).filter(e=>e.kind!=='evento'||shownEv(e)),p=dayPills(d,n===t0)+ongoing(d,today);
   if(!l.length&&!p)continue;
   h+=`<div class="dh">${n===t0?'Oggi':n===t0+1?'Domani':sdate(d).replace(/^./,c=>c.toUpperCase())}${p?' '+p:''}</div>`+l.map(e=>itHtml(e,d)).join('');
  }
@@ -739,8 +761,20 @@ function itHtml(e,d){
  }
  const ev=e.kind==='evento',c=ev?catOf(e.cat):null;
  let tm='';
+ const multi=ev&&e.start!==e.end;
+ if(multi){
+  const n=nDays(e),i=Math.min(n,Math.max(1,dnum(d)-dnum(e.start)+1)),tr=isTrip(e);
+  const first=i===1,last=i===n,pct=Math.round(i/n*100);
+  tm=first?(e.time?`<small>${tr?'parte':'inizia'}</small>${e.time}`:`<small>${tr?'si parte':'inizia'}</small>${d===today?'oggi':'qui'}`)
+    :last?(e.tend?`<small>${tr?'rientro':'finisce'}</small>${e.tend}`:`<small>ultimo</small>giorno`)
+    :`<small>giorno</small>${i} di ${n}`;
+  const sub2=first?`${rangeLbl(e.start,e.end).replace(/^d/,'D')} · ${durLbl(n)}${tr&&n>1?' · '+(n-1)+(n===2?' notte':' notti'):''}`
+    :last?(tr?'Si torna a casa':'Ultimo giorno')+` · era iniziato il ${shortD(e.start)}`
+    :`Fino al ${shortD(e.end)} · ancora ${n-i} ${n-i===1?'giorno':'giorni'}`;
+  const who=e.who&&e.who!=='Famiglia'?' · '+e.who:'';
+  return `<button type="button" class="it span" data-id="${esc(e.id)}"><i style="background:${c.c}"></i><span class="tm">${tm}</span><span class="tt"><b>${esc(e.title)}</b><small>${esc(sub2+who)}</small><span class="trk" style="--pc:${c.c}"><i style="width:${pct}%"></i></span></span></button>`;
+ }
  if(ev&&e.time&&e.start===d)tm=e.time+(e.tend?`<small>${e.tend}</small>`:'');
- else if(ev&&e.start!==e.end)tm=`<small>fino al</small>${+e.end.slice(8)} ${MESI[+e.end.slice(5,7)-1].slice(0,3).toLowerCase()}`;
  else if(e.kind==='nota')tm='<span class="pin-i">📌</span>';
  else if(!ev)tm='';
  else tm='<small>tutto il giorno</small>';
@@ -753,6 +787,8 @@ function dayList(d,from){
  const timed=e=>e.time&&(e.kind!=='evento'||e.start===d);
  return [...[...ev,...ot].filter(e=>!timed(e)),...[...ev,...ot].filter(timed).sort((a,b)=>a.time.localeCompare(b.time))];
 }
+// impegni lunghi già iniziati: nei giorni dopo il primo restano visibili come etichetta
+const ongoing=(d,from)=>evOn(d).filter(e=>!isWe(e)&&!['lea','ferie'].includes(e.cat)&&e.start<d&&d>from).map(e=>pill((isTrip(e)?'✈︎ ':'')+e.title+' · '+(e.end===d?'ultimo giorno':(dnum(d)-dnum(e.start)+1)+'/'+nDays(e)),catOf(e.cat).c)).join('');
 const leaBreak=d=>ofKind('evento').find(e=>e.cat==='lea'&&e.start<=d&&e.end>=d);
 function dayPills(d,always){
  const ho=holAt(d),br=!offDay(d)&&leaBreak(d);let t='';
@@ -792,7 +828,7 @@ function renderToday(){
  // prossimi giorni, raggruppati
  let h='',rows=0;
  for(let n=start+2;n<start+9&&rows<10;n++){
-  const d=dstr(n);if(!inR(d))break;const l=dayList(d,dstr(start+2)),p=dayPills(d,false);if(!l.length&&!p)continue;
+  const d=dstr(n);if(!inR(d))break;const l=dayList(d,dstr(start+2)),p=dayPills(d,false)+ongoing(d,dstr(start+2));if(!l.length&&!p)continue;
   h+=`<div class="dh">${sdate(d).replace(/^./,c=>c.toUpperCase())}${p?' '+p:''}</div>`+l.map(e=>itHtml(e,d)).join('');rows+=l.length+1;
  }
  $('o-next').innerHTML=`<div class="dch"><h2>Prossimi giorni</h2><a class="more" href="#calendario">Agenda ›</a></div>`+(h||'<div class="free">Settimana libera</div>');
@@ -801,7 +837,7 @@ function renderToday(){
   ...ofKind('evento').filter(e=>e.cat==='lea'&&e.start>far),...HOL.filter(x=>x.start>far&&wday(x.start)%6!==0)]
   .filter((e,i,a)=>a.indexOf(e)===i).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
  $('o-later').hidden=!big.length;
- $('o-later').innerHTML=`<div class="dch"><h2>Più avanti</h2></div>`+big.map(e=>`<button type="button" class="lt" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><span class="n">${until(e.start)}<small>giorni</small></span><div><b>${esc(e.cat==='lea'?'Vacanze di Lea':e.title)}</b><span>${e.start===e.end?longDate(e.start):'dal '+fmt(e.start)+' al '+fmt(e.end)}${e.time?' · '+timeLbl(e):''}</span></div></button>`).join('');
+ $('o-later').innerHTML=`<div class="dch"><h2>Più avanti</h2></div>`+big.map(e=>`<button type="button" class="lt" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><span class="n">${until(e.start)}<small>giorni</small></span><div><b>${esc(e.cat==='lea'?'Vacanze di Lea':e.title)}</b><span>${e.start===e.end?longDate(e.start)+(e.time?' · '+timeLbl(e):''):'dal '+fmt(e.start)+' al '+fmt(e.end)+' · '+durLbl(nDays(e))+(e.time?' · parte alle '+e.time:'')}</span></div></button>`).join('');
  const pins=ofKind('nota').filter(e=>e.pin);
  $('o-pins-w').hidden=!pins.length;
  $('o-pins').innerHTML=pins.map(e=>itHtml(e,'')).join('');
@@ -1060,7 +1096,7 @@ function openDlg(e,day,draft){
  $('f-done').checked=!!src.done;$('f-rep').value=REP[src.rep]?src.rep:'';$('f-pin').checked=!!src.pin;
  $('f-by').textContent=editing&&editing.by?'Aggiunto da '+editing.by:'';
  $('b-del').hidden=!editing;
- setKind(src.kind||(day?'evento':kind));
+ setKind(src.kind||(day?'evento':kind));durUpd();
  $('dlg').showModal();
 }
 function persist(){try{localStorage.setItem(LS,JSON.stringify(items))}catch{}}
@@ -1104,7 +1140,14 @@ $('kinds').innerHTML=KINDS.map(([k,n])=>`<button type="button" data-kind="${k}">
 $('kinds').addEventListener('click',ev=>{const b=ev.target.closest('[data-kind]');if(b)setKind(b.dataset.kind)});
 $('f-who').innerHTML=WHO.map(w=>`<option>${w}</option>`).join('');
 $('f-cat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
-$('f-start').addEventListener('change',()=>{if($('f-end').value<$('f-start').value)$('f-end').value=$('f-start').value});
+$('f-start').addEventListener('change',()=>{if($('f-end').value<$('f-start').value)$('f-end').value=$('f-start').value;durUpd()});
+$('f-end').addEventListener('change',durUpd);$('f-cat').addEventListener('change',durUpd);$('f-title').addEventListener('input',durUpd);
+// sotto le date: quanto dura, e le ore diventano partenza e rientro
+function durUpd(){const s=$('f-start').value,en=$('f-end').value||s;if(!s||kind!=='evento'){$('f-dur').textContent='';return}
+ const n=en>=s?dnum(en)-dnum(s)+1:1,tr=isTrip({cat:$('f-cat').value,title:$('f-title').value});
+ $('f-dur').textContent=n===1?'Un giorno solo. Per più giorni cambia "Al".':`${sdate(s).replace(/^./,c=>c.toUpperCase())} → ${sdate(en)} · ${n} giorni`+(tr?` · ${n-1} ${n===2?'notte':'notti'}`:'');
+ $('l-time').textContent=n>1?(tr?'Partenza alle (facoltativo)':'Inizia alle (facoltativo)'):'Dalle (facoltativo)';
+ $('f-tend').parentElement.firstChild.textContent=n>1?(tr?'Rientro alle (facoltativo)':'Finisce alle (facoltativo)'):'Alle (facoltativo)'}
 $('b-cancel').addEventListener('click',()=>$('dlg').close());
 $('b-del').addEventListener('click',()=>{if(!editing)return;const e=editing;remove(e.id);$('dlg').close();toast(`Eliminato: <b>${esc(e.title)}</b>`,()=>save(e),null)});
 $('form').addEventListener('submit',ev=>{
@@ -1238,6 +1281,8 @@ function parseLocal(txt){
  const entro=!!take(/\bentro (il |l'|la fine di |fine (?!mese))?/);
  // date
  const wdNext=(w,next)=>{let n=(w-wday(today)+7)%7;if(n===0)n=7;return dstr(dnum(today)+n)};
+ {const WDR='(lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica)';
+  if(!start&&(m=take(new RegExp('\\b(?:da|dal) '+WDR+' (?:a|al|fino a) '+WDR)))){start=wdNext(WDAY[m[1]]);end=dstr(dnum(start)+((WDAY[m[2]]-WDAY[m[1]]+7)%7))}}
  if(start){}
  else if(repWd>=0){start=wdNext(repWd)}
  else if(m=take(new RegExp('\\bdal?l?\'? ?(\\d{1,2}) (?:'+MRE+' )?(?:al?l?\'? ?|fino al?l?\'? ?)(\\d{1,2}) '+MRE))){start=ymd(MN[m[2]||m[4]],+m[1]);end=ymd(MN[m[4]],+m[3])}
@@ -1253,6 +1298,9 @@ function parseLocal(txt){
  else if(take(/\b(?:a |per )?fine mese\b/)){const y=+today.slice(0,4),mm=+today.slice(5,7);start=y+'-'+pad(mm)+'-'+pad(new Date(Date.UTC(y,mm,0)).getUTCDate());vague='Fine mese.'}
  else if(m=take(new RegExp('\\b(?:a|ad|in|di|per|fine|a fine|tutto|tutto il mese di'+(entro?'|':'')+') ?'+MRE))){const mm=MN[m[1]];start=ymd(mm,1,mm===12&&today<'2027-01-01'?2026:0);end=lastDay(mm,+start.slice(0,4));vague='Data indicativa: '+m[1]+'.'}
  else{for(const[re,mm,dd]of FEST)if(re.test(t)){start=ymd(mm,dd);break}}
+ if(!end){const WDR='(lunedì|lunedi|martedì|martedi|mercoledì|mercoledi|giovedì|giovedi|venerdì|venerdi|sabato|domenica)';
+  if(start&&(m=take(/\bper (\d+|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|quindici) (giorni|notti)\b/))){const n=+m[1]||NUM2[m[1]]||1;end=dstr(dnum(start)+(m[2]==='notti'?n:n-1))}
+  else if(!start&&(m=t.match(/\b(?:week ?-?end|fine settimana)( prossimo)?\b/))){start=wdNext(6);if(m[1])start=dstr(dnum(start)+7);end=dstr(dnum(start)+1)}}
  if(start&&!inR(start))start='';
  if(!end)end=start;if(end<start)[start,end]=[end,start];
  // ora suggerita dal contesto
@@ -1289,8 +1337,10 @@ function parseLocal(txt){
   else if(has(/\b(viaggio|vacanza|vacanze|weekend a|gita|crociera|volo|mare|montagna|settimana bianca|hotel|albergo)\b/))cat='viaggio';
  }
  else if(has(RX.todo)||has(RX.salute)||has(RX.commissioni)||has(RX.scadenza))kind='scadenza';
- if(kind==='evento'&&cat==='commissioni'&&!has(/\b(parrucchier|barbiere|estetista|notaio|commercialista|appuntamento)/))kind='scadenza';
  else kind='nota';
+ if(kind==='evento'&&cat==='commissioni'&&!has(/\b(parrucchier|barbiere|estetista|notaio|commercialista|appuntamento)/))kind='scadenza';
+ // un periodo "dal… al…" è sempre un impegno in agenda
+ if(end&&end!==start&&['nota','scadenza','acquisto'].includes(kind)){kind='evento';if(cat==='commissioni')cat='evento';if(has(/\bferie\b/)){cat='ferie';who=who||'Bruno'}else if(has(/\b(viaggio|vacanz|weekend|gita|campo|crociera|settimana bianca|hotel|albergo|mare|montagna)/))cat='viaggio'}
  who=who||'Famiglia';
  // titolo
  let tasks=[],title;
