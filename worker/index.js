@@ -19,7 +19,10 @@ function clean(v, by) {
   if (o.kind === "evento") {
     if (!DATE.test(v.start) || !DATE.test(v.end)) return null;
     Object.assign(o, { start: v.start, end: v.end < v.start ? v.start : v.end, cat: s(v.cat, 20) || "evento" });
-    if (TIME.test(v.time)) { o.time = v.time; if (TIME.test(v.tend) && v.tend > v.time) o.tend = v.tend; }
+    if (TIME.test(v.time)) { o.time = v.time; if (TIME.test(v.tend) && (v.tend > v.time || o.end > o.start)) o.tend = v.tend; }
+    if (s(v.place, 80).trim()) o.place = s(v.place, 80).trim();
+    const g = v.geo;
+    if (g && Number.isFinite(g.lat) && Number.isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180) o.geo = { lat: +g.lat.toFixed(4), lon: +g.lon.toFixed(4), cc: s(g.cc, 2), n: s(g.n, 60), q: s(g.q, 80) };
   } else o.date = DATE.test(v.date) ? v.date : "";
   if (o.kind === "scadenza") {
     o.done = !!v.done;
@@ -206,7 +209,8 @@ categoria (solo evento): salute (medici, dentista, esami), lavoro, scuola (scuol
 giorno: YYYY-MM-DD. Per l'evento è il giorno in cui succede; per la scadenza è il giorno entro cui farla. Se la frase non dice quando, è per oggi: usa la data di oggi. giorno_fine solo per periodi di più giorni.
 ora e ora_fine: HH:MM nel formato 24 ore. Le ore da 1 a 7 senza "di mattina" sono di pomeriggio (alle 5 = 17:00). "pranzo" = 13:00, "cena" = 20:00, "mattina" = 09:00, "pomeriggio" = 15:00, "sera" = 20:00, se non c'è un'ora precisa. Senza indicazioni lascia "".
 ripeti: "settimana" se dice "ogni lunedì" o simili, "mese" per "ogni mese", altrimenti "".
-dettagli: luogo, indirizzo o altro detto nella frase che non sta nel titolo, altrimenti "".`;
+dettagli: indirizzo o altro detto nella frase che non sta nel titolo, altrimenti "".
+luogo: per viaggi, gite, trasferte o eventi fuori città, la città o il paese di destinazione come si scrive sulla mappa ("Monaco di Baviera", "Germania", "Torino"); altrimenti "".`;
 }
 const textOf = r => {
   if (!r) return null;
@@ -276,7 +280,7 @@ async function capisci(env, text, today, me, ctx, model) {
 azione: sempre "nuovo".
 Correzioni dentro la frase: se si corregge da solo ("alle 10, anzi no alle 11", "martedì, no mercoledì", "latte, no yogurt") vale l'ultima cosa detta. Ignora esitazioni ("ehm", "aspetta", "allora").
 
-Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.` : "") + (!modifica ? "" : `
+Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli, luogo.` : "") + (!modifica ? "" : `
 
 COSA C'È GIÀ IN AGENDA (id | tipo | titolo | chi | giorno ora):
 ${c.righe.join("\n") || "(niente)"}
@@ -293,7 +297,7 @@ Usa modifica, elimina o fatto SOLO se nella lista c'è chiaramente la cosa di cu
 Correzioni dentro la frase: se si corregge da solo ("alle 10, anzi no alle 11", "martedì, no mercoledì", "latte, no yogurt") vale l'ultima cosa detta. Ignora esitazioni ("ehm", "aspetta", "allora").
 Se una parola sembra storpiata dalla dettatura e somiglia a un titolo già in agenda o a un prodotto della spesa, usa quello.
 
-Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli.`);
+Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, categoria, giorno, giorno_fine, ora, ora_fine, ripeti, voci, dettagli, luogo.`);
   let o = textOf(await env.AI.run(model || MODEL, { instructions: sys, input: text, reasoning: { effort: "low" } }));
   if (typeof o === "string") { const x = o.match(/\{[\s\S]*\}/); o = x ? JSON.parse(x[0]) : null; }
   if (!o || typeof o !== "object") return null;

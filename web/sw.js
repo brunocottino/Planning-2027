@@ -1,6 +1,6 @@
 // Planning: l'app si apre subito dalla copia salvata, anche senza rete.
 // La versione nuova si scarica in sottofondo e l'app la carica quando è ferma. I dati (/api) non passano mai dalla cache.
-const V = 'planning-v20';
+const V = 'planning-v21';
 const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/apple-touch-icon.png', '/icon.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
