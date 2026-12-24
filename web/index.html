@@ -723,7 +723,10 @@ function placeOf(e){
  const t=e.title.replace(/\s+/g,' ').trim();
  let m=t.match(/\b(?:a|ad|in|al|allo|alla|alle|nel|nella|nelle|negli|sul|sulla|per|verso)\s+((?:[A-ZÀ-Ý][\wÀ-ÿ'’.-]*)(?:\s+(?:di|del|della|de|sul|sur|am|an|im)?\s*[A-ZÀ-Ý][\wÀ-ÿ'’.-]*)*)/);
  if(!m)m=t.match(/^(?:viaggio|vacanza|vacanze|gita|weekend|trasferta|tour|crociera)\s+((?:[A-ZÀ-Ý][\wÀ-ÿ'’.-]*\s*)+)/i);
- return m?m[1].trim():'';
+ if(m)return m[1].trim();
+ // il titolo è già il posto: "Courmayeur", "Londra", "Costa Smeralda"
+ if((e.cat==='viaggio'||e.cat==='ferie')&&/^[A-ZÀ-Ý][\wÀ-ÿ'’.-]*(\s+(di|del|della|de|[A-ZÀ-Ý][\wÀ-ÿ'’.-]*))*$/.test(t)&&!/^(ferie|vacanz|viaggio|gita|weekend|ponte|mare|montagna|relax)/i.test(t))return t;
+ return '';
 }
 const tripOn=e=>e.kind==='evento'&&!isWe(e)&&e.cat!=='lea'&&(e.place||e.geo||((e.cat==='viaggio'||e.cat==='ferie'||TRIPW.test(e.title))&&placeOf(e)));
 const kmTo=g=>{const R=6371,r=x=>x*Math.PI/180,a=Math.sin(r(g.lat-HOME.lat)/2)**2+Math.cos(r(HOME.lat))*Math.cos(r(g.lat))*Math.sin(r(g.lon-HOME.lon)/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(a)))};
