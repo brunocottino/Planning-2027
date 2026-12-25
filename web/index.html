@@ -421,6 +421,21 @@ body.vo main{padding-bottom:24px}
 .leaflet-tooltip.mtip{background:var(--card);color:var(--ink);border:0;border-radius:8px;box-shadow:0 2px 8px #0003;font:600 12px var(--fb);padding:2px 7px}.leaflet-tooltip.mtip::before{display:none}
 .leaflet-popup-content{font:14px/1.4 var(--fb)}.mpop{margin-top:6px;border:0;border-radius:8px;background:#6d4aff;color:#fff;font:600 13px var(--fb);padding:5px 12px}
 .leaflet-container .leaflet-control-attribution{font-size:9px;background:#fff9}
+/* spazio privato */
+.nseg{display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px}
+.pinf{display:grid;gap:10px;justify-items:center;text-align:center;background:var(--card);border-radius:18px;padding:22px 18px}
+.pinf .lock{font-size:34px}.pinf h3{margin:0;font:700 20px var(--fh)}.pinf p{margin:0;color:var(--mute);font-size:14px;max-width:34ch}
+.pinf input{width:180px;text-align:center;font:700 26px var(--fh);letter-spacing:.3em;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.go{border:0;border-radius:12px;background:var(--grad);color:#fff;font:600 16px var(--fb);padding:12px 20px;min-width:180px}
+.perr{color:var(--red)!important;font-weight:600}
+.mioh{display:flex;align-items:center;gap:12px;margin-bottom:12px}.mioh div{flex:1}.mioh b{display:block;font:700 18px var(--fh)}.mioh span{font-size:13px;color:var(--mute)}
+.pl{margin-bottom:12px}.plh{display:flex;align-items:center}.plh h3{flex:1;margin:0}.pmore{border:0;background:none;font-size:22px;color:var(--mute);width:40px;height:36px}
+.pt{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}.pt span{flex:1}.pt span.done{text-decoration:line-through;color:var(--mute)}
+.pt input{width:24px;height:24px}.px{border:0;background:none;color:var(--mute);font-size:20px;width:36px;height:36px}
+.pnew{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.pnew .chip{padding:9px 13px;font-size:14px}
+.pens textarea{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit;font:16px var(--fb);padding:10px;resize:vertical}
+.pens form{display:grid;gap:8px;justify-items:end}.pn{border-top:1px solid var(--line);padding:10px 0}.pn small{color:var(--mute);text-transform:capitalize}.pn p{margin:4px 0;white-space:pre-wrap}
+.pna{display:flex;gap:14px}.pna button{border:0;background:none;color:var(--band);font:600 14px var(--fb);padding:6px 0}
 /* smartphone */
 .it.span .tt small,.it .tt small{white-space:normal;overflow:visible;text-overflow:clip}
 @media(max-width:380px){.mvh h3{font-size:20px}.it{grid-template-columns:4px 46px minmax(0,1fr)}}
@@ -524,8 +539,12 @@ body.rec .lvl{display:flex}
 </section>
 
 <section id="v-note" hidden>
-<div class="head"><h2>Note</h2><input id="ns" type="search" placeholder="Cerca nelle note" aria-label="Cerca nelle note"><button class="add" data-new="nota">+ Nota</button></div>
+<div class="seg nseg" role="group" aria-label="Note di famiglia o solo tue"><button type="button" data-nseg="fam" aria-pressed="true">Di famiglia</button><button type="button" data-nseg="mio" aria-pressed="false">🔒 Solo mio</button></div>
+<div id="n-fam">
+<div class="head"><h2>Note</h2><input id="ns" type="search" placeholder="Cerca" aria-label="Cerca nelle note"><button class="add" data-new="nota">+ Nota</button></div>
 <div class="cards" id="notes"></div>
+</div>
+<div id="n-mio" hidden></div>
 </section>
 
 <section id="v-spesa" hidden>
@@ -812,6 +831,70 @@ function setLvl(k,instant){mapLvl=k;document.querySelectorAll('[data-lvl]').forE
 document.addEventListener('click',ev=>{
  const l=ev.target.closest('[data-lvl]');if(l){mapUser=true;setLvl(l.dataset.lvl);return}
  const g=ev.target.closest('[data-geo]');if(g&&MAP){const m=mapMk[g.dataset.geo];if(m){const ll=m.getLatLng();MAP.flyTo(ll,Math.max(MAP.getZoom(),kmTo({lat:ll.lat,lon:ll.lng})>2500?4:6),{duration:.8});setTimeout(()=>m.openPopup(),850);$('mapw').scrollIntoView({behavior:'smooth',block:'center'})}}
+});
+
+/* ---------- spazio privato: solo per chi lo apre col suo codice ---------- */
+const PRIVW=['Bruno','Daniela'],LSP='planning2027-priv';
+let priv={};try{priv=JSON.parse(localStorage.getItem(LSP)||'{}')||{}}catch{}
+let pv={st:'',items:{},err:'',busy:false,step:'',first:''},nseg='fam';
+const savePriv=()=>{try{localStorage.setItem(LSP,JSON.stringify(priv))}catch{}};
+const myPin=()=>priv[me]||'';
+async function papi(path,opt={}){
+ const r=await fetch('/api/privato'+path,{...opt,headers:{'content-type':'application/json','x-chi':encodeURIComponent(me),'x-pin':opt.pin??myPin(),...(opt.headers||{})}});
+ const j=await r.json().catch(()=>({}));return {r,j};
+}
+async function privOpen(pin){
+ if(!PRIVW.includes(me)){pv.st='nobody';return renderMio()}
+ pv.busy=true;renderMio();
+ try{const {r,j}=await papi('',{pin:pin??myPin()});
+  if(r.ok&&j.set===false){pv.st='setup';pv.step='';pv.err=''}
+  else if(r.ok){if(pin){priv[me]=pin;savePriv()}pv.items=Object.fromEntries(Object.entries(j.items||{}).map(([k,v])=>[k,{...v,id:k}]));pv.st='open';pv.err=''}
+  else{pv.st='locked';pv.err=j.error||'';if(r.status===401&&priv[me]&&!pin){delete priv[me];savePriv()}}
+ }catch{pv.st='offline'}
+ pv.busy=false;renderMio();
+}
+function setNseg(k){nseg=k;document.querySelectorAll('[data-nseg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.nseg===k));$('n-fam').hidden=k!=='fam';$('n-mio').hidden=k!=='mio';if(k==='mio')privOpen()}
+const pid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function pSave(e){pv.items[e.id]=e;renderMio();const{id,...data}=e;try{const{r,j}=await papi('/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(data)});if(!r.ok)throw 0;if(pv.items[id])pv.items[id]={...j.item,id}}catch{status('Non salvato: serve la rete')}}
+async function pDel(id){const old=pv.items[id];delete pv.items[id];renderMio();try{await papi('/'+encodeURIComponent(id),{method:'DELETE'})}catch{}
+ toast('Tolto: '+esc(old.title),()=>pSave(old))}
+function pinForm(title,sub,btn,act){return `<form class="pinf" data-pin="${act}"><div class="lock">🔒</div><h3>${title}</h3><p>${sub}</p><input id="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="• • • •" aria-label="Codice"><button type="submit" class="go">${btn}</button>${pv.err?`<p class="perr">${esc(pv.err)}</p>`:''}</form>`}
+function renderMio(){
+ const el=$('n-mio');if(!el)return;
+ if(pv.busy&&pv.st!=='open'){el.innerHTML='<p class="empty">Apro il tuo spazio…</p>';return}
+ if(pv.st==='nobody'){el.innerHTML='<p class="empty">Lo spazio privato è per Bruno e Daniela. Dal menu in alto scegli chi sei.</p>';return}
+ if(pv.st==='offline'){el.innerHTML='<p class="empty">Il tuo spazio privato si apre quando c\'è rete.</p>';return}
+ if(pv.st==='setup'){el.innerHTML=pv.step==='again'?pinForm('Ripeti il codice','Per essere sicuri.','Crea il mio spazio','again'):pinForm(`Il tuo spazio, ${esc(me)}`,`Desideri, obiettivi, pensieri: li vedi solo tu. Scegli un codice di 4 cifre: lo chiedo una volta sola su questo telefono. Se lo dimentichi non si può recuperare, quindi scegline uno che ricordi.`,'Avanti','new');setTimeout(()=>$('pin-in')?.focus(),50);return}
+ if(pv.st!=='open'){el.innerHTML=pinForm(`Spazio di ${esc(me)}`,'Scrivi il tuo codice. Questo telefono poi lo ricorda.','Apri','open');return}
+ const all=Object.values(pv.items),lists=all.filter(e=>e.kind==='lista').sort((a,b)=>(a.at||0)-(b.at||0)),notes=all.filter(e=>e.kind==='nota').sort((a,b)=>(b.at||0)-(a.at||0));
+ const has=t=>lists.some(e=>e.title.toLowerCase()===t.toLowerCase());
+ const starters=[['Desideri','🎁'],['Obiettivi 2027','🎯'],['Libri da leggere','📚'],['Posti da vedere','🧭']].filter(([t])=>!has(t));
+ el.innerHTML=`<div class="mioh"><div><b>Solo di ${esc(me)}</b><span>Nessun altro lo vede, nemmeno dal suo telefono.</span></div><button type="button" class="tog" data-plock>Blocca</button></div>`
+ +lists.map(e=>{const n=e.tasks.length,d=e.tasks.filter(x=>x.d).length,goal=/obiettiv/i.test(e.title);return `<div class="card pl"><div class="plh"><h3>${esc(e.title)}</h3><button type="button" class="pmore" data-pmenu="${esc(e.id)}" aria-label="Opzioni lista">⋯</button></div>${n?`<div class="meta"><span>${goal?`${d} su ${n} raggiunti`:`${n-d} ${n-d===1?'voce':'voci'}`}</span></div>${goal?`<div class="prog"><i style="width:${Math.round(d/n*100)}%"></i></div>`:''}`:''}<div class="tasks">${e.tasks.map((x,i)=>`<label class="pt"><input type="checkbox" data-ptask="${esc(e.id)}" data-i="${i}" ${x.d?'checked':''}><span class="${x.d?'done':''}">${esc(x.t)}</span><button type="button" class="px" data-pdel="${esc(e.id)}" data-i="${i}" aria-label="Togli">×</button></label>`).join('')}</div><form class="ladd" data-padd="${esc(e.id)}"><input placeholder="${goal?'Un obiettivo…':'Aggiungi…'}" maxlength="200" aria-label="Aggiungi a ${esc(e.title)}"><button type="submit">Aggiungi</button></form></div>`}).join('')
+ +`<div class="pnew">${starters.map(([t,i])=>`<button type="button" class="chip" data-pstart="${esc(t)}">${i} ${esc(t)}</button>`).join('')}<button type="button" class="chip" data-pstart="">＋ Altra lista</button></div>`
+ +`<div class="card pens"><h3>Pensieri</h3><form data-pnote><textarea id="pn-t" rows="3" maxlength="4000" placeholder="Scrivi quello che ti passa per la testa…"></textarea><button type="submit" class="go">Salva il pensiero</button></form>${notes.map(e=>`<div class="pn"><small>${new Date(e.at).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',year:new Date(e.at).getFullYear()!==new Date().getFullYear()?'numeric':undefined})}</small><p>${esc(e.text||e.title)}</p><div class="pna"><button type="button" data-pedit="${esc(e.id)}">Modifica</button><button type="button" data-pnd="${esc(e.id)}">Togli</button></div></div>`).join('')}</div>`;
+}
+document.addEventListener('click',ev=>{
+ const t=ev.target;
+ const sg=t.closest('[data-nseg]');if(sg)return setNseg(sg.dataset.nseg);
+ if(t.closest('[data-plock]')){delete priv[me];savePriv();pv={st:'locked',items:{},err:''};return renderMio()}
+ const st=t.closest('[data-pstart]');if(st){let n=st.dataset.pstart;if(!n){n=(prompt('Nome della lista')||'').trim();if(!n)return}pSave({id:pid(),kind:'lista',title:n.slice(0,100),who:me,text:'',tasks:[],at:Date.now()});setTimeout(()=>document.querySelector(`[data-padd] input`)&&[...document.querySelectorAll('[data-padd]')].pop().querySelector('input').focus(),80);return}
+ const pd=t.closest('[data-pdel]');if(pd){ev.preventDefault();const e=pv.items[pd.dataset.pdel];if(!e)return;const tasks=e.tasks.filter((_,i)=>i!==+pd.dataset.i);pSave({...e,tasks});return}
+ const pm=t.closest('[data-pmenu]');if(pm){const e=pv.items[pm.dataset.pmenu];if(!e)return;const a=prompt('Nuovo nome della lista (lascia vuoto per eliminarla)',e.title);if(a===null)return;if(!a.trim()){if(confirm('Eliminare "'+e.title+'"?'))pDel(e.id)}else pSave({...e,title:a.trim().slice(0,100)});return}
+ const pe=t.closest('[data-pedit]');if(pe){const e=pv.items[pe.dataset.pedit];if(!e)return;const a=prompt('Modifica il pensiero',e.text||e.title);if(a===null||!a.trim())return;pSave({...e,text:a.trim().slice(0,4000),title:a.trim().slice(0,60)});return}
+ const pn=t.closest('[data-pnd]');if(pn)return pDel(pn.dataset.pnd);
+});
+document.addEventListener('change',ev=>{const c=ev.target.closest('[data-ptask]');if(!c)return;const e=pv.items[c.dataset.ptask];if(!e)return;const tasks=e.tasks.map((x,i)=>i===+c.dataset.i?{...x,d:c.checked}:x);if(navigator.vibrate)navigator.vibrate(8);pSave({...e,tasks})});
+document.addEventListener('submit',ev=>{
+ const f=ev.target;
+ if(f.matches('[data-pin]')){ev.preventDefault();const v=$('pin-in').value.trim();if(!/^\d{4,8}$/.test(v)){pv.err='Il codice va da 4 a 8 cifre.';return renderMio()}
+  const a=f.dataset.pin;
+  if(a==='new'){pv.first=v;pv.step='again';pv.err='';return renderMio()}
+  if(a==='again'){if(v!==pv.first){pv.step='';pv.err='I due codici non coincidono: riprova.';return renderMio()}
+   papi('/pin',{method:'POST',pin:'',body:JSON.stringify({pin:v})}).then(({r,j})=>{if(!r.ok){pv.err=j.error||'Non riuscito';pv.step='';return renderMio()}priv[me]=v;savePriv();privOpen(v)}).catch(()=>{pv.st='offline';renderMio()});return}
+  return privOpen(v)}
+ if(f.matches('[data-padd]')){ev.preventDefault();const i=f.querySelector('input'),v=i.value.trim();if(!v)return;const e=pv.items[f.dataset.padd];if(!e)return;pSave({...e,tasks:[...e.tasks,{t:v.slice(0,200),d:false}]});setTimeout(()=>{const n=document.querySelector(`[data-padd="${CSS.escape(e.id)}"] input`);if(n)n.focus()},60);return}
+ if(f.matches('[data-pnote]')){ev.preventDefault();const v=$('pn-t').value.trim();if(!v)return;pSave({id:pid(),kind:'nota',title:v.slice(0,60),text:v.slice(0,4000),who:me,at:Date.now()});return}
 });
 
 /* ---------- other views ---------- */
@@ -1700,7 +1783,8 @@ $('q').addEventListener('keydown',quiet);
 
 /* ---------- login + sync ---------- */
 // msg: link mancante o sbagliato (si dimentica la chiave); senza msg: solo cambio persona
-function logout(msg){auth={pw:msg?'':(auth?.pw||''),who:''};try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}showLogin(msg)}
+function logout(msg){pv={st:'',items:{},err:''};if(nseg==='mio')setTimeout(()=>setNseg('fam'),0);
+auth={pw:msg?'':(auth?.pw||''),who:''};try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}showLogin(msg)}
 let needPw=false;
 function showLogin(msg){$('login').hidden=false;$('l-pww').hidden=!needPw||!!auth?.pw;$('l-pw').required=false;$('l-err').textContent=msg||'';(needPw?$('l-pw'):$('l-who')).focus()}
 $('l-form').addEventListener('submit',async ev=>{

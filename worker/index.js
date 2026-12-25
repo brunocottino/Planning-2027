@@ -121,6 +121,41 @@ export class Famiglia extends DurableObject {
     }
     return t;
   }
+  // spazio privato: chiavi "p:<persona>:<id>", fuori da all(), quindi mai nel calendario, nel widget o all'assistente
+  async pinCheck(who, pin) {
+    const rec = await this.ctx.storage.get("pin:" + who);
+    if (!rec) return { set: false };
+    const f = (await this.ctx.storage.get("pinfail:" + who)) || { n: 0, until: 0 };
+    if (f.until > Date.now()) return { set: true, ok: false, wait: Math.ceil((f.until - Date.now()) / 60000) };
+    if (!pin) return { set: true, ok: false, empty: true }; // nessun codice inviato: non conta come tentativo
+    const ok = typeof pin === "string" && /^\d{4,8}$/.test(pin) && (await same(await pinHash(who, pin, rec.salt), rec.h));
+    if (ok) { if (f.n) await this.ctx.storage.delete("pinfail:" + who); }
+    else { f.n++; if (f.n >= 5) { f.until = Date.now() + 15 * 60000; f.n = 0; } await this.ctx.storage.put("pinfail:" + who, f); }
+    return { set: true, ok };
+  }
+  async pinSet(who, pin, old) {
+    if (!/^\d{4,8}$/.test(pin || "")) return { error: "Il codice va da 4 a 8 cifre." };
+    const c = await this.pinCheck(who, old || "");
+    if (c.set && !c.ok) return { error: c.wait ? `Troppi tentativi: riprova tra ${c.wait} min.` : "Codice attuale sbagliato." };
+    const salt = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
+    await this.ctx.storage.put("pin:" + who, { salt, h: await pinHash(who, pin, salt) });
+    return { ok: true };
+  }
+  async privAll(who) {
+    const m = await this.ctx.storage.list({ prefix: "p:" + who + ":" });
+    const items = {};
+    for (const [k, v] of m) items[k.slice(who.length + 3)] = v;
+    return items;
+  }
+  async privPut(who, id, v) {
+    const o = clean(v, who);
+    if (!o || !["lista", "nota"].includes(o.kind)) return null;
+    const n = (await this.ctx.storage.list({ prefix: "p:" + who + ":" })).size;
+    if (n >= 500 && !(await this.ctx.storage.get("p:" + who + ":" + id))) return null;
+    await this.ctx.storage.put("p:" + who + ":" + id, o);
+    return o;
+  }
+  async privDel(who, id) { await this.ctx.storage.delete("p:" + who + ":" + id); }
   async del(id) {
     await this.ctx.storage.delete("i:" + id);
     await this.ctx.storage.put("rev", Date.now());
@@ -133,6 +168,11 @@ async function feedKey(env, store) {
   if (!env.CHIAVE) return store.feedKey();
   const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ics:" + env.CHIAVE));
   return [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+const PRIV = ["Bruno", "Daniela"];
+async function pinHash(who, pin, salt) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("privato:" + who + ":" + salt + ":" + pin));
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 const icsText = s => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 const icsDate = d => d.replace(/-/g, "");
@@ -395,6 +435,27 @@ export default {
     }
     if (u.pathname === "/api/riepilogo") return json(riepilogo((await store.all()).items || {}, (await store.spesa([], by)).items || []));
     if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env, store)}` });
+    if (u.pathname.startsWith("/api/privato")) {
+      if (!PRIV.includes(by)) return json({ error: "Lo spazio privato è per Bruno e Daniela." }, 403);
+      const pin = request.headers.get("x-pin") || "";
+      if (u.pathname === "/api/privato/pin" && request.method === "POST") {
+        const b = await request.json().catch(() => ({}));
+        const r = await store.pinSet(by, String(b.pin || ""), String(b.old || ""));
+        return r.ok ? json(r) : json(r, 403);
+      }
+      const c = await store.pinCheck(by, pin);
+      if (!c.set) return json({ set: false });
+      if (!c.ok) return json({ set: true, error: c.wait ? `Troppi tentativi: riprova tra ${c.wait} min.` : c.empty ? "" : "Codice sbagliato." }, 401);
+      if (u.pathname === "/api/privato" && request.method === "GET") return json({ set: true, items: await store.privAll(by) });
+      const pm = u.pathname.match(/^\/api\/privato\/([^/]+)$/);
+      if (pm) {
+        const id = decodeURIComponent(pm[1]);
+        if (!ID.test(id)) return json({ error: "id non valido" }, 400);
+        if (request.method === "PUT") { const o = await store.privPut(by, id, await request.json().catch(() => null)); return o ? json({ ok: true, item: o }) : json({ error: "dati non validi" }, 400); }
+        if (request.method === "DELETE") { await store.privDel(by, id); return json({ ok: true }); }
+      }
+      return json({ error: "non trovato" }, 404);
+    }
     const m = u.pathname.match(/^\/api\/items\/([^/]+)$/);
     if (m) {
       const id = decodeURIComponent(m[1]);
