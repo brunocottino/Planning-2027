@@ -694,8 +694,9 @@ const hrs=t=>{const[h,m]=t.split(':').map(Number);return h+m/60};
 const timeLbl=e=>e.time?e.time+(e.tend?'–'+e.tend:''):'';
 const offDay=d=>{const w=wday(d);return w===0||w===6||!!holAt(d)};  // weekend e festivi: Lea è a casa comunque
 // eventi del giorno da disegnare: niente weekend automatici, i periodi di Lea solo nei giorni di scuola, una riga per categoria
-const evShow=d=>{let lea=false;return evOn(d).filter(e=>!isWe(e)&&!(e.cat==='lea'&&(offDay(d)||lea||!(lea=true))))};
-const barsOn=d=>{const seen=new Set();return evOn(d).filter(e=>!isWe(e)&&!(e.cat==='lea'&&offDay(d))&&!seen.has(e.cat)&&seen.add(e.cat))};
+// il periodo di Lea a casa si vede intero, anche sopra domeniche e festivi: altrimenti sembra spezzato
+const evShow=d=>{let lea=false;return evOn(d).filter(e=>!isWe(e)&&!(e.cat==='lea'&&(lea||!(lea=true))))};
+const barsOn=d=>{const seen=new Set();return evOn(d).filter(e=>!isWe(e)&&!seen.has(e.cat)&&seen.add(e.cat))};
 // impegni di più giorni: quanti giorni, a che punto siamo, che parole usare
 const nDays=e=>dnum(e.end)-dnum(e.start)+1;
 const isTrip=e=>['viaggio','ferie','vacanza'].includes(e.cat)||/\b(viaggio|vacanz|gita|weekend|week-end|trasferta|campo|soggiorno)/i.test(e.title);
@@ -1040,7 +1041,7 @@ function dayList(d,from){
 const ongoing=(d,from,busy)=>evOn(d).filter(e=>!isWe(e)&&!['lea','ferie'].includes(e.cat)&&e.start<d&&d>from&&(busy||e.end===d)).map(e=>pill((isTrip(e)?'✈︎ ':'')+e.title+' · '+(e.end===d?'ultimo giorno':(dnum(d)-dnum(e.start)+1)+'/'+nDays(e)),catOf(e.cat).c)).join('');
 const leaBreak=d=>ofKind('evento').find(e=>e.cat==='lea'&&e.start<=d&&e.end>=d);
 function dayPills(d,always){
- const ho=holAt(d),br=!offDay(d)&&leaBreak(d);let t='';
+ const ho=holAt(d),br=leaBreak(d);let t='';
  if(ho)t+=pill(ho.title,'var(--mute)');
  if(br&&(always||d===br.start||dstr(dnum(d)-1)<today||offDay(dstr(dnum(d)-1))&&!leaBreak(dstr(dnum(d)-1))))t+=pill('Lea a casa'+(br.end>d?' fino al '+fmt(br.end):''),'var(--c-lea)');
  if(ferieOn(d))t+=pill('Bruno in ferie','var(--c-ferie)');
