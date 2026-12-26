@@ -3,7 +3,8 @@
 const SITO = "https://planning-2027.cottinob.workers.dev";
 const fam = config.widgetFamily || "medium";
 let d;
-try { d = await new Request(SITO + "/api/riepilogo").loadJSON(); } catch (e) { d = null; }
+const CHI = (args.widgetParameter || "").trim(); // scrivi Bruno o Daniela nel Parametro del widget
+try { d = await new Request(SITO + "/api/riepilogo" + (CHI ? "?chi=" + encodeURIComponent(CHI) : "")).loadJSON(); } catch (e) { d = null; }
 
 const w = new ListWidget();
 const g = new LinearGradient();

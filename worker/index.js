@@ -41,6 +41,14 @@ function clean(v, by) {
   return o;
 }
 
+// le cose di Bruno le vede solo Bruno, quelle di Daniela solo Daniela; Famiglia e Lea tutti
+const ADULTI = ["Bruno", "Daniela"];
+function perChi(items, chi) {
+  if (!chi) return items || {};
+  return Object.fromEntries(Object.entries(items || {}).filter(([, v]) => !ADULTI.includes(v.who) || v.who === chi));
+}
+const vedi = (all, chi) => ({ ...all, items: perChi(all.items, chi) });
+
 export class Famiglia extends DurableObject {
   async all() {
     if (!(await this.ctx.storage.get("seeded"))) {
@@ -378,17 +386,18 @@ export default {
     if (u.pathname === "/api/calendario.ics") {
       const k = u.searchParams.get("k") || "";
       if (!(await same(k, await feedKey(env, store)))) return new Response("Non autorizzato", { status: 401 });
+      const chi = (u.searchParams.get("chi") || "").slice(0, 20);
       const { items } = await store.all();
-      return new Response(ics(items), { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "private, max-age=900", "x-robots-tag": "noindex" } });
+      return new Response(ics(perChi(items, chi)), { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "private, max-age=900", "x-robots-tag": "noindex" } });
     }
     // con il lucchetto attivo la pagina manda la CHIAVE ricevuta una volta dal link di famiglia ?k=...
     if (lock) {
       const k = request.headers.get("x-chiave") || "";
       if (!k || !(await same(k, env.CHIAVE))) return json({ error: "Link di famiglia mancante o sbagliato." }, 401);
     }
-    const by = decodeURIComponent(request.headers.get("x-chi") || "").slice(0, 20);
+    const by = decodeURIComponent(request.headers.get("x-chi") || u.searchParams.get("chi") || "").slice(0, 20);
 
-    if (u.pathname === "/api/items" && request.method === "GET") return json(await store.all());
+    if (u.pathname === "/api/items" && request.method === "GET") { const a = await store.all(); return json({ ...vedi(a, by), rev: (a.rev || 0) + ":" + by }); }
     if (u.pathname === "/api/turni") {
       const body = request.method === "POST" ? await request.json().catch(() => null) : null;
       return json(await store.turni(body, by));
@@ -404,7 +413,7 @@ export default {
       if (buf.byteLength > 3e6) return json({ error: "audio troppo lungo" }, 413);
       const today = DATE.test(u.searchParams.get("today")) ? u.searchParams.get("today") : new Date().toISOString().slice(0, 10);
       try {
-        const ctx = contesto((await store.all()).items || {}, await store.spesa([], by), today);
+        const ctx = contesto(perChi((await store.all()).items, by), await store.spesa([], by), today);
         const testo = await Promise.race([trascrivi(env, buf, hintVoce(ctx)), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 15000))]);
         if (!testo) return json({ testo: "" });
         if (u.searchParams.get("modo") === "spesa") {
@@ -426,7 +435,7 @@ export default {
       const today = DATE.test(b.today) ? b.today : new Date().toISOString().slice(0, 10);
       if (!text) return json({ error: "frase vuota" }, 400);
       try {
-        const ctx = contesto((await store.all()).items || {}, await store.spesa([], by), today);
+        const ctx = contesto(perChi((await store.all()).items, by), await store.spesa([], by), today);
         const prova = ["@cf/openai/gpt-oss-20b", "@cf/openai/gpt-oss-120b"].includes(b.modello) ? b.modello : null; // solo per confronti
         const r = await Promise.race([capisci(env, text, today, by, ctx, prova), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 12000))]);
         return r ? json(r) : json({ error: "non capita" }, 422);
@@ -434,8 +443,8 @@ export default {
         return json({ error: "non disponibile" }, 503);
       }
     }
-    if (u.pathname === "/api/riepilogo") return json(riepilogo((await store.all()).items || {}, (await store.spesa([], by)).items || []));
-    if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env, store)}` });
+    if (u.pathname === "/api/riepilogo") return json(riepilogo(perChi((await store.all()).items, by), (await store.spesa([], by)).items || []));
+    if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env, store)}${by ? "&chi=" + encodeURIComponent(by) : ""}` });
     if (u.pathname.startsWith("/api/privato")) {
       if (!PRIV.includes(by)) return json({ error: "Lo spazio privato è per Bruno e Daniela." }, 403);
       const pin = request.headers.get("x-pin") || "";

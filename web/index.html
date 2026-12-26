@@ -422,6 +422,7 @@ body.vo main{padding-bottom:24px}
 .leaflet-popup-content{font:14px/1.4 var(--fb)}.mpop{margin-top:6px;border:0;border-radius:8px;background:#6d4aff;color:#fff;font:600 13px var(--fb);padding:5px 12px}
 .leaflet-container .leaflet-control-attribution{font-size:9px;background:#fff9}
 /* agenda: mese */
+.whoh{display:block;font-size:12px;color:var(--mute);margin-top:4px;font-weight:400}
 .mc.hol:not(.today) b,.d.hol:not(.today){color:var(--red)}
 .d .dot.fut{background:var(--mute)!important;opacity:.7}
 .mc .dots{display:none}
@@ -601,7 +602,7 @@ body.rec .lvl{display:flex}
 <div class="two">
 <label data-k="evento">Categoria<select id="f-cat"></select></label>
 <label data-k="progetto">Stato<select id="f-status"><option value="attivo">Attivo</option><option value="pausa">In pausa</option><option value="fatto">Concluso</option></select></label>
-<label>Chi<select id="f-who"></select></label>
+<label>Chi<select id="f-who"></select><small id="f-whoh" class="whoh" hidden></small></label>
 </div>
 <div class="two" data-k="evento">
 <label>Dal<input type="date" id="f-start"></label>
@@ -649,6 +650,8 @@ const CATS=[
  {id:'tbd',name:'Da definire',c:'var(--c-tbd)'}
 ];
 const WHO=['Bruno','Daniela','Lea','Famiglia'];
+// le cose di Bruno le vede solo Bruno, quelle di Daniela solo Daniela
+const ADULTI=['Bruno','Daniela'],visTo=e=>!e||!ADULTI.includes(e.who)||e.who===me;
 const HOL0=[['01-01','Capodanno'],['01-06','Epifania'],['03-28','Pasqua'],['03-29','Lunedì dell\'Angelo'],['04-25','Festa della Liberazione'],['05-01','Festa dei Lavoratori'],['06-02','Festa della Repubblica'],['08-15','Ferragosto'],['11-01','Ognissanti'],['12-08','Immacolata Concezione'],['12-25','Natale'],['12-26','Santo Stefano']];
 const HOL=[...HOL0.filter(([d])=>d>='12-08').map(([d,n])=>[2026,d,n]),...HOL0.map(([d,n])=>[Y,d,n])].map(([y,d,n])=>({id:'h'+y+d,title:n,kind:'evento',cat:'hol',start:y+'-'+d,end:y+'-'+d,fixed:true}));
 const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
@@ -1368,7 +1371,7 @@ function openDlg(e,day,draft){
  $('dayl').innerHTML=dl;
  $('f-title').value=src.title||'';
  $('f-cat').value=src.cat||'evento';
- $('f-who').value=src.who||'Famiglia';
+ $('f-who').value=src.who||'Famiglia';whoHint();
  $('f-status').value=src.status||'attivo';
  $('f-start').value=src.start||d;$('f-end').value=src.end||src.start||d;$('f-place').value=src.place||'';
  $('f-date').value=src.date||(day||'');
@@ -1402,7 +1405,7 @@ function flush(){
   for(const[id,op]of Object.entries(coda)){
    try{
     if(op.del)await api('items/'+encodeURIComponent(id),{method:'DELETE'});
-    else{const j=await api('items/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(op.data)});const e=norm(id,j.item);if(e&&!coda[id]?.del){items[id]=e;persist()}}
+    else{const j=await api('items/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(op.data)});const e=norm(id,j.item);if(e&&!coda[id]?.del&&visTo(e)){items[id]=e;persist()}}
     if(coda[id]===op){delete coda[id];saveCoda()}
    }catch(err){if(err.message==='401'||!err.status)break;delete coda[id];saveCoda();status('Non salvato: '+err.message)}
   }
@@ -1411,7 +1414,8 @@ function flush(){
  return flushing;
 }
 function save(e){
- items[e.id]=e;persist();render();
+ if(visTo(e))items[e.id]=e;else{delete items[e.id];setTimeout(()=>toast(`<b>${esc(e.title)}</b><br>Salvato per ${esc(e.who)}: lo vede solo ${e.who==='Daniela'?'lei':'lui'}.`,null,null),60)}
+ persist();render();
  const{id,...data}=e;coda[id]={data};saveCoda();return flush();
 }
 function remove(id){
@@ -1421,6 +1425,8 @@ function remove(id){
 $('kinds').innerHTML=KINDS.map(([k,n])=>`<button type="button" data-kind="${k}">${n}</button>`).join('');
 $('kinds').addEventListener('click',ev=>{const b=ev.target.closest('[data-kind]');if(b)setKind(b.dataset.kind)});
 $('f-who').innerHTML=WHO.map(w=>`<option>${w}</option>`).join('');
+const whoHint=()=>{const w=$('f-who').value,h=$('f-whoh');h.hidden=false;h.textContent=ADULTI.includes(w)?(w===me?'Lo vedi solo tu.':'Lo vedrà solo '+w+'.'):'Lo vedono tutti.'};
+$('f-who').addEventListener('change',whoHint);
 $('f-cat').innerHTML=CATS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
 $('f-start').addEventListener('change',()=>{if($('f-end').value<$('f-start').value)$('f-end').value=$('f-start').value;durUpd()});
 $('f-end').addEventListener('change',durUpd);$('f-cat').addEventListener('change',durUpd);$('f-title').addEventListener('input',durUpd);
@@ -1862,7 +1868,7 @@ $('l-form').addEventListener('submit',async ev=>{
  const who=$('l-who').value,raw=$('l-pw').value.trim();
  let pw=auth?.pw||'';if(raw){try{pw=new URL(raw).searchParams.get('k')||raw}catch{pw=raw}}
  if(needPw&&!pw){$('l-err').textContent='Apri il link di famiglia o incollalo qui sopra.';return}
- auth={pw,who};me=who;
+ auth={pw,who};if(me!==who){rev=0;items={};$('feed').value=''}me=who;
  try{await load();try{localStorage.setItem(LSA,JSON.stringify(auth))}catch{}$('login').hidden=true;$('l-pw').value=''}
  catch(err){if(err.message!=='401')$('l-err').textContent=err.message}
 });
@@ -1872,8 +1878,8 @@ async function load(){
  const j=await api('items');
  if(j.rev===rev&&rev&&!Object.keys(coda).length)return;
  rev=j.rev;const next={};
- for(const[k,v]of Object.entries(j.items||{})){const e=norm(k,v);if(e)next[k]=e}
- for(const[k,op]of Object.entries(coda)){if(op.del)delete next[k];else{const e=norm(k,op.data);if(e)next[k]=e}}
+ for(const[k,v]of Object.entries(j.items||{})){const e=norm(k,v);if(e&&visTo(e))next[k]=e}
+ for(const[k,op]of Object.entries(coda)){if(op.del)delete next[k];else{const e=norm(k,op.data);if(e&&visTo(e))next[k]=e;else delete next[k]}}
  items=next;persist();render();
  if(!Object.keys(coda).length)status('Sincronizzato');$('menu-b').textContent=initials(me)||'?';
  if(!$('feed').value)api('feed').then(j=>{$('feed').value=j.url||''}).catch(()=>{});

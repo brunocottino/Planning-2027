@@ -23,12 +23,12 @@ a.alt{background:var(--card);color:#7c3aed;box-shadow:none}
 <div class="w" style="flex:1;max-width:320px;height:150px;box-sizing:border-box"><small>MERCOLEDÌ 23</small><b>Oggi</b><div><i style="background:#e5484d"></i>Dentista <span style="float:right;opacity:.7">10:00</span></div><div><i style="background:#00b39f"></i>Cena con i Rossi <span style="float:right;opacity:.7">20:00</span></div><b>Domani</b><div><i style="background:#ff453a"></i>Prenotare visita</div></div></div>
 <div class="st"><span class="n">1</span><div><b>Scarica Scriptable</b><span>È gratis, nell'App Store.</span><a class="btn alt" href="https://apps.apple.com/app/scriptable/id1405459188">Apri l'App Store</a></div></div>
 <div class="st"><span class="n">2</span><div><b>Copia lo script</b><span>Poi in Scriptable tocca +, incolla e chiamalo "Planning".</span><button id="cp">Copia lo script</button><div class="ok" id="ok"></div></div></div>
-<div class="st"><span class="n">3</span><div><b>Mettilo sulla Home</b><span>Tieni premuto sulla Home, tocca Modifica e poi Aggiungi widget, scegli Scriptable (piccolo, medio o grande). Tieni premuto il widget, Modifica widget, e in Script scegli "Planning".</span></div></div>
+<div class="st"><span class="n">3</span><div><b>Mettilo sulla Home</b><span>Tieni premuto sulla Home, tocca Modifica e poi Aggiungi widget, scegli Scriptable (piccolo, medio o grande). Tieni premuto il widget, Modifica widget, e in Script scegli "Planning". In Parametro scrivi il tuo nome (Bruno o Daniela) per vedere anche le cose solo tue.</span></div></div>
 <a class="btn alt" href="/#oggi">Torna al Planning</a>
 </main>
 <script>
-let code='';fetch('/widget.js?v=1').then(r=>r.text()).then(t=>code=t);
+let code='';fetch('/widget.js?v=2').then(r=>r.text()).then(t=>code=t);
 document.getElementById('cp').onclick=async()=>{const ok=document.getElementById('ok');
- try{if(!code)code=await (await fetch('/widget.js?v=1')).text();await navigator.clipboard.writeText(code);ok.textContent='Copiato. Ora incollalo in Scriptable.'}
+ try{if(!code)code=await (await fetch('/widget.js?v=2')).text();await navigator.clipboard.writeText(code);ok.textContent='Copiato. Ora incollalo in Scriptable.'}
  catch{const ta=document.createElement('textarea');ta.value=code;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();ok.textContent='Copiato.'}};
 </script></body></html>
