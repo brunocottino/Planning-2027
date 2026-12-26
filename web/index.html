@@ -886,8 +886,7 @@ async function privOpen(pin){
  if(!PRIVW.includes(me)){pv.st='nobody';return renderMio()}
  pv.busy=true;renderMio();
  try{const {r,j}=await papi('',{pin:pin??myPin()});
-  if(r.ok&&j.set===false){pv.st='setup';pv.step='';pv.err=''}
-  else if(r.ok){if(pin){priv[me]=pin;savePriv()}pv.items=Object.fromEntries(Object.entries(j.items||{}).map(([k,v])=>[k,{...v,id:k}]));pv.st='open';pv.err=''}
+  if(r.ok){if(pin){priv[me]=pin;savePriv()}pv.items=Object.fromEntries(Object.entries(j.items||{}).map(([k,v])=>[k,{...v,id:k}]));pv.st='open';pv.err=''}
   else{pv.st='locked';pv.err=j.error||'';if(r.status===401&&priv[me]&&!pin){delete priv[me];savePriv()}}
  }catch{pv.st='offline'}
  pv.busy=false;renderMio();
@@ -908,7 +907,7 @@ function renderMio(){
  const all=Object.values(pv.items),lists=all.filter(e=>e.kind==='lista').sort((a,b)=>(a.at||0)-(b.at||0)),notes=all.filter(e=>e.kind==='nota').sort((a,b)=>(b.at||0)-(a.at||0));
  const has=t=>lists.some(e=>e.title.toLowerCase()===t.toLowerCase());
  const starters=[['Desideri','🎁'],['Obiettivi 2027','🎯'],['Libri da leggere','📚'],['Posti da vedere','🧭']].filter(([t])=>!has(t));
- el.innerHTML=`<div class="mioh"><div><b>Solo di ${esc(me)}</b><span>Nessun altro lo vede, nemmeno dal suo telefono.</span></div><button type="button" class="tog" data-plock>Blocca</button></div>`
+ el.innerHTML=`<div class="mioh"><div><b>Solo di ${esc(me)}</b><span>Lo vedi solo tu, dal tuo profilo. Non va nel calendario, nel widget né all'assistente.</span></div></div>`
  +lists.map(e=>{const n=e.tasks.length,d=e.tasks.filter(x=>x.d).length,goal=/obiettiv/i.test(e.title);return `<div class="card pl"><div class="plh"><h3>${esc(e.title)}</h3><button type="button" class="pmore" data-pmenu="${esc(e.id)}" aria-label="Opzioni lista">⋯</button></div>${n?`<div class="meta"><span>${goal?`${d} su ${n} raggiunti`:`${n-d} ${n-d===1?'voce':'voci'}`}</span></div>${goal?`<div class="prog"><i style="width:${Math.round(d/n*100)}%"></i></div>`:''}`:''}<div class="tasks">${e.tasks.map((x,i)=>`<label class="pt"><input type="checkbox" data-ptask="${esc(e.id)}" data-i="${i}" ${x.d?'checked':''}><span class="${x.d?'done':''}">${esc(x.t)}</span><button type="button" class="px" data-pdel="${esc(e.id)}" data-i="${i}" aria-label="Togli">×</button></label>`).join('')}</div><form class="ladd" data-padd="${esc(e.id)}"><input placeholder="${goal?'Un obiettivo…':'Aggiungi…'}" maxlength="200" aria-label="Aggiungi a ${esc(e.title)}"><button type="submit">Aggiungi</button></form></div>`}).join('')
  +`<div class="pnew">${starters.map(([t,i])=>`<button type="button" class="chip" data-pstart="${esc(t)}">${i} ${esc(t)}</button>`).join('')}<button type="button" class="chip" data-pstart="">＋ Altra lista</button></div>`
  +`<div class="card pens"><h3>Pensieri</h3><form data-pnote><textarea id="pn-t" rows="3" maxlength="4000" placeholder="Scrivi quello che ti passa per la testa…"></textarea><button type="submit" class="go">Salva il pensiero</button></form>${notes.map(e=>`<div class="pn"><small>${new Date(e.at).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',year:new Date(e.at).getFullYear()!==new Date().getFullYear()?'numeric':undefined})}</small><p>${esc(e.text||e.title)}</p><div class="pna"><button type="button" data-pedit="${esc(e.id)}">Modifica</button><button type="button" data-pnd="${esc(e.id)}">Togli</button></div></div>`).join('')}</div>`;

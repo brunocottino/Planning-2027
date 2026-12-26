@@ -453,9 +453,7 @@ export default {
         const r = await store.pinSet(by, String(b.pin || ""), String(b.old || ""));
         return r.ok ? json(r) : json(r, 403);
       }
-      const c = await store.pinCheck(by, pin);
-      if (!c.set) return json({ set: false });
-      if (!c.ok) return json({ set: true, error: c.wait ? `Troppi tentativi: riprova tra ${c.wait} min.` : c.empty ? "" : "Codice sbagliato." }, 401);
+      // senza codice (scelta di Bruno, dicembre 2026): basta il profilo
       if (u.pathname === "/api/privato" && request.method === "GET") return json({ set: true, items: await store.privAll(by) });
       const pm = u.pathname.match(/^\/api\/privato\/([^/]+)$/);
       if (pm) {
