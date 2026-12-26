@@ -91,7 +91,7 @@ main{padding:18px 0 40px}
 .mc b{font-size:13px}.mc.we b{color:var(--mute)}
 .mc span{font-size:11px;line-height:1.25;border-radius:4px;padding:1px 4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc span.k{background:none;color:var(--red);padding:0;font-weight:600}
-@media(max-width:600px){.mc{min-height:64px}.mc span{font-size:0;height:5px;padding:0}.mc span.k{font-size:0;height:5px;background:var(--red)}}
+@media(max-width:600px){.mc span{font-size:0;padding:0}}
 .sec h2{font-size:26px;margin:28px 0 4px}
 .sec>p{color:var(--mute);margin:0 0 12px}
 .list{display:grid;gap:8px}
@@ -421,6 +421,31 @@ body.vo main{padding-bottom:24px}
 .leaflet-tooltip.mtip{background:var(--card);color:var(--ink);border:0;border-radius:8px;box-shadow:0 2px 8px #0003;font:600 12px var(--fb);padding:2px 7px}.leaflet-tooltip.mtip::before{display:none}
 .leaflet-popup-content{font:14px/1.4 var(--fb)}.mpop{margin-top:6px;border:0;border-radius:8px;background:#6d4aff;color:#fff;font:600 13px var(--fb);padding:5px 12px}
 .leaflet-container .leaflet-control-attribution{font-size:9px;background:#fff9}
+/* agenda: mese */
+.mc.hol:not(.today) b,.d.hol:not(.today){color:var(--red)}
+.d .dot.fut{background:var(--mute)!important;opacity:.7}
+.mc .dots{display:none}
+.mc span.k.hl{color:var(--mute)}
+.seld{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+.seld .dch h2{font-size:20px}.seld.nd .dch .dd{display:none}
+.seld{position:relative}.seldx{position:absolute;top:8px;inset-inline-end:0;width:32px;height:32px;border:0;border-radius:16px;background:light-dark(#f2f2f7,#2c2c2e);color:var(--mute);font-size:14px;z-index:1}
+.seld .dch{padding-inline-end:40px}
+.it .tt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(max-width:600px){
+ .mg{gap:2px}
+ .mc{min-height:58px;padding:5px 3px 4px;gap:3px;align-items:stretch}
+ .mc b{font-size:15px;font-weight:600;text-align:center;align-self:center;min-width:26px;height:26px;line-height:26px;border-radius:13px}
+ .mc.today b{padding:0}
+ .mc span.sg,.mc span.k,.mc span.x{display:none}
+ .mc span.mu{height:4px;margin-top:0}
+ .mc .dots{display:flex;justify-content:center;gap:3px;margin-top:auto;min-height:6px;align-items:center}
+ .mc .dots i{width:6px;height:6px;border-radius:3px;flex:none}
+ .mc .dots i.td{background:none;box-shadow:inset 0 0 0 1.5px var(--mute)}
+ .mc .dots i.td.late{box-shadow:inset 0 0 0 1.5px var(--red)}
+ .mc .dots i.nt{background:var(--mute)}
+ .mc .dots u{text-decoration:none;font:700 9px/6px var(--fb);color:var(--mute)}
+ .mc.sel{box-shadow:inset 0 0 0 2px var(--band)}
+}
 /* spazio privato */
 .nseg{display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px}
 .pinf{display:grid;gap:10px;justify-items:center;text-align:center;background:var(--card);border-radius:18px;padding:22px 18px}
@@ -692,9 +717,9 @@ function renderYear(){
   const ym=y+'-'+pad(m+1),cnt=all().filter(e=>!isWe(e)&&(e.kind==='evento'?e.start.slice(0,7)<=ym&&e.end.slice(0,7)>=ym:e.date&&e.date.slice(0,7)===ym)).length;
   h+=`<div class="m"><h3><button data-month="${mi}">${MESI[m]}${y!==Y?' '+y:''}</button><small>${cnt?cnt+(cnt===1?' voce':' voci'):''}</small></h3><div class="g">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
   for(let d=1;d<=n;d++){
-   const k=iso(y,m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
+   const k=iso(y,m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k).filter(e=>!(e.kind==='scadenza'&&e.done));
    const tip=[ho?.title,...ev.map(e=>e.title),...ot.map(e=>e.title)].filter(Boolean).join(', ');
-   h+=`<button class="d ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''}" data-day="${k}" title="${esc(tip)}" aria-label="${d} ${MESI[m]}${tip?': '+esc(tip):''}">${d}${ot.length?'<span class="dot"></span>':''}<span class="s">${barsOn(k).slice(0,4).map(e=>`<i style="background:${catOf(e.cat).c}"></i>`).join('')}</span></button>`;
+   h+=`<button class="d ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''}" data-day="${k}" title="${esc(tip)}" aria-label="${d} ${MESI[m]}${tip?': '+esc(tip):''}">${d}${ot.length?`<span class="dot${k<today&&ot.some(e=>e.kind==='scadenza')?'':' fut'}"></span>`:''}<span class="s">${barsOn(k).slice(0,4).map(e=>`<i style="background:${catOf(e.cat).c}"></i>`).join('')}</span></button>`;
   }
   h+='</div></div>';
  }
@@ -703,18 +728,29 @@ function renderYear(){
 function renderMonth(){
  const[y,m]=MONTHS[month],first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
  let h=`<div class="mv"><div class="mvh"><button data-step="-1" aria-label="Mese precedente" ${month===0?'disabled':''}>‹</button><h3>${MESI[m]} ${y}</h3><button data-step="1" aria-label="Mese successivo" ${month===MONTHS.length-1?'disabled':''}>›</button></div><div class="mg">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
+ const curM=y+'-'+pad(m+1);
  for(let d=1;d<=n;d++){
-  const k=iso(y,m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k);
-  h+=`<button class="mc ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''} ${k===selDay?'sel':''}" data-day="${k}" aria-pressed="${k===selDay}"><b>${d}</b>${[...ev].sort((a,b)=>(b.end>b.start)-(a.end>a.start)||a.start.localeCompare(b.start)||String(a.id).localeCompare(String(b.id))).map((e,i,l)=>{const hol=ho&&(i===l.length-1||l[i+1].start===l[i+1].end)&&e.start!==e.end?`<span class="k" style="color:var(--mute)">${esc(ho.title)}</span>`:'';const mu=e.start!==e.end,st=e.start===k,en=e.end===k,lab=!mu||st||wd===0||d===1;return `<span class="${mu?'mu'+(st?' s':'')+(en?' e':''):''}" style="background:${catOf(e.cat).c}">${lab?(e.time&&st?e.time+' ':'')+esc(e.title):'&nbsp;'}</span>`+hol}).join('')}${ho&&!ev.some(e=>e.start!==e.end)?`<span class="k" style="color:var(--mute)">${esc(ho.title)}</span>`:''}${ot.map(e=>`<span class="k">${e.kind==='scadenza'?'! ':''}${esc(e.title)}</span>`).join('')}</button>`;
+  const k=iso(y,m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k).filter(e=>!(e.kind==='scadenza'&&e.done));
+  const lst=[...ev].sort((a,b)=>(b.end>b.start)-(a.end>a.start)||a.start.localeCompare(b.start)||String(a.id).localeCompare(String(b.id)));
+  const bars=lst.filter(e=>e.start!==e.end),one=lst.filter(e=>e.start===e.end);
+  // su schermo largo: etichette; sul telefono: al massimo 2 barre per i periodi e dei puntini per il resto
+  const lab=e=>{const mu=e.start!==e.end,st=e.start===k,en=e.end===k,show=!mu||st||wd===0||d===1;return `<span class="${mu?'mu'+(st?' s':'')+(en?' e':''):'sg'}" style="background:${catOf(e.cat).c}">${show?(e.time&&st?e.time+' ':'')+esc(e.title):'&nbsp;'}</span>`};
+  const dots=[...one.map(e=>`<i style="background:${catOf(e.cat).c}"></i>`),...ot.map(e=>`<i class="${e.kind==='scadenza'?(e.date<today?'td late':'td'):'nt'}"></i>`)];
+  const more=bars.length>2?bars.length-2:0;
+  const tip=[ho?.title,...lst.map(e=>e.title),...ot.map(e=>e.title)].filter(Boolean);
+  h+=`<button class="mc ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''} ${k===selDay?'sel':''}" data-day="${k}" aria-pressed="${k===selDay}" aria-label="${d} ${MESI[m]}${tip.length?': '+esc(tip.join(', ')):''}"><b>${d}</b>`
+   +bars.map((e,i)=>lab(e).replace('<span class="','<span class="'+(i>1?'x ':''))).join('')+one.map(lab).join('')
+   +(ho?`<span class="k hl">${esc(ho.title)}</span>`:'')+ot.map(e=>`<span class="k">${e.kind==='scadenza'?'☐ ':''}${esc(e.title)}</span>`).join('')
+   +(dots.length||more?`<em class="dots">${dots.slice(0,4).join('')}${dots.length>4||more?'<u>+</u>':''}</em>`:'')+'</button>';
  }
  h+='</div>';
+ const sd0=selDay&&selDay.slice(0,7)===curM?selDay:'';
+ if(sd0)h+=`<div class="seld ${sd0===today||sd0===dstr(dnum(today)+1)?'':'nd'}"><button type="button" class="seldx" data-unsel aria-label="Chiudi">✕</button>${dayCard(dnum(sd0),sd0===today?'Oggi':sd0===dstr(dnum(today)+1)?'Domani':longDate(sd0).replace(/^./,c=>c.toUpperCase()))}</div>`;
  // i periodi del mese spiegati sotto la griglia
  const m0=y+'-'+pad(m+1)+'-01',m1=y+'-'+pad(m+1)+'-'+pad(n);
  const per=ofKind('evento').filter(e=>!isWe(e)&&e.start!==e.end&&e.start<=m1&&e.end>=m0&&shownEv(e)).sort((a,b)=>a.start.localeCompare(b.start));
  if(per.length)h+=`<div class="per"><h4>Periodi del mese</h4>${per.map(e=>{const c=catOf(e.cat),lea=e.cat==='lea',on=e.start<=today&&e.end>=today;return `<button type="button" class="pr" ${e.fixed?'disabled':`data-id="${esc(e.id)}"`}><i style="background:${c.c}"></i><b>${esc(lea?'Lea a casa da scuola':e.title)}</b><span>${rangeLbl(e.start,e.end)} · ${durLbl(nDays(e))}${on?' · in corso':''}${e.time&&!lea?' · parte alle '+e.time:''}</span></button>`}).join('')}</div>`;
  h+='</div>';
- const sd=selDay&&selDay.slice(0,7)===y+'-'+pad(m+1)?selDay:'';
- if(sd)h+=`<div class="seld dc">${dayCard(dnum(sd),sd===today?'Oggi':sd===dstr(dnum(today)+1)?'Domani':sdate(sd).replace(/^./,c=>c.toUpperCase()))}</div>`;
  return h;
 }
 function rowHtml(e){
@@ -968,7 +1004,7 @@ function upcomingEvents(from){
 function itHtml(e,d){
  if(e.kind==='scadenza'){
   const late=e.date&&e.date<today;
-  return `<div class="it ${late?'late':''}"><i style="background:var(--red)"></i><span class="tm"><input type="checkbox" data-toggle="${esc(e.id)}" aria-label="Fatta"></span><button type="button" class="tt" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><small>${late?'In ritardo dal '+fmt(e.date):'Da fare'}${e.time?' entro le '+e.time:''} · ${esc(e.who||'Famiglia')}</small></button></div>`;
+  return `<div class="it td ${late?'late':''}"><i style="background:${late?'var(--red)':'var(--line)'}"></i><span class="tm"><input type="checkbox" data-toggle="${esc(e.id)}" aria-label="Fatta"></span><button type="button" class="tt" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><small>${late?'In ritardo dal '+fmt(e.date):'Da fare'}${e.time?' · '+e.time:''}${e.who&&e.who!=='Famiglia'?' · '+esc(e.who):''}</small></button></div>`;
  }
  const ev=e.kind==='evento',c=ev?catOf(e.cat):null;
  let tm='';
@@ -1057,7 +1093,7 @@ function renderToday(){
 function renderStats(){
  const days=k=>{const s=new Set();ofKind('evento').filter(e=>e.cat===k&&!isWe(e)).forEach(e=>{for(let t=dnum(e.start);t<=dnum(e.end);t++)if(k!=='lea'||!offDay(dstr(t)))s.add(t)});return s.size};
  const st=[[days('ferie'),'giorni di ferie Bruno'],[days('lea'),'giorni di scuola con Lea a casa'],[ofKind('scadenza').filter(e=>!e.done).length,'scadenze aperte'],[ofKind('progetto').filter(e=>(e.status||'attivo')==='attivo').length,'progetti attivi'],[ofKind('lista').reduce((n,e)=>n+e.tasks.filter(x=>!x.d).length,0),'voci nelle liste']];
- $('stats').innerHTML=st.map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+ $('stats').innerHTML=st.filter(([v])=>v).map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
 }
 // ridisegna subito solo la pagina aperta; le altre appena il telefono è libero
 function render(){VIEWS.forEach(v=>dirty.add(v));flushView();{const o=ofKind('scadenza').filter(e=>!e.done),l=o.filter(e=>e.date&&e.date<today).length;$('df-count').textContent=o.length?o.length+(o.length===1?' aperta':' aperte')+(l?' · '+l+' in ritardo':''):'Tutto fatto'};clearTimeout(idleT);idleT=setTimeout(()=>{for(const v of [...dirty]){dirty.delete(v);RENDER[v]()}},350)}
@@ -1435,9 +1471,10 @@ $('bar').addEventListener('click',ev=>{
 $('cal').addEventListener('click',ev=>{
  const s=ev.target.closest('[data-step]');if(s){month=Math.max(0,Math.min(MONTHS.length-1,month+ +s.dataset.step));renderCal();return}
  const mb=ev.target.closest('[data-month]');if(mb){month=+mb.dataset.month;view='mese';renderBar();renderCal();return}
+ if(ev.target.closest('[data-unsel]')){selDay='';renderCal();return}
  const b=ev.target.closest('[data-day]');if(!b)return;const k=b.dataset.day;
  if(view==='anno'){selDay=k;month=Math.max(0,MONTHS.findIndex(([y,m])=>k.startsWith(y+'-'+pad(m+1))));view='mese';renderBar();renderCal()}
- else{selDay=selDay===k?'':k;renderCal()}
+ else{selDay=k;renderCal()}
  if(selDay)setTimeout(()=>document.querySelector('.seld')?.scrollIntoView({behavior:'smooth',block:'nearest'}),30);
 });
 document.addEventListener('click',ev=>{
