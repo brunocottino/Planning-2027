@@ -422,6 +422,14 @@ body.vo main{padding-bottom:24px}
 .leaflet-popup-content{font:14px/1.4 var(--fb)}.mpop{margin-top:6px;border:0;border-radius:8px;background:#6d4aff;color:#fff;font:600 13px var(--fb);padding:5px 12px}
 .leaflet-container .leaflet-control-attribution{font-size:9px;background:#fff9}
 /* agenda: mese */
+.mvh h3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:clamp(19px,5.8vw,24px)}
+.seld{scroll-margin-bottom:120px}
+.tday{min-width:0!important;min-height:26px!important;padding:0 12px;border-radius:13px!important;font:600 13px var(--fb)!important;color:var(--band);background:color-mix(in srgb,var(--band) 12%,transparent)!important;border:0!important}
+.mc{transition:transform .12s ease,background-color .12s}.mc:active{transform:scale(.93)}
+.mg{touch-action:pan-y}
+.addday{display:block;width:100%;margin-top:8px;padding:12px;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--band);font:600 15px var(--fb)}
+.addday:active{background:color-mix(in srgb,var(--band) 8%,transparent)}
+.it:active,.pr:active{opacity:.6}
 .whoh{display:block;font-size:12px;color:var(--mute);margin-top:4px;font-weight:400}
 .mc.hol:not(.today) b,.d.hol:not(.today){color:var(--red)}
 .d .dot.fut{background:var(--mute)!important;opacity:.7}
@@ -731,7 +739,7 @@ function renderYear(){
 }
 function renderMonth(){
  const[y,m]=MONTHS[month],first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
- let h=`<div class="mv"><div class="mvh"><button data-step="-1" aria-label="Mese precedente" ${month===0?'disabled':''}>‹</button><h3>${MESI[m]} ${y}</h3><button data-step="1" aria-label="Mese successivo" ${month===MONTHS.length-1?'disabled':''}>›</button></div><div class="mg">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
+ let h=`<div class="mv"><div class="mvh"><button data-step="-1" aria-label="Mese precedente" ${month===0?'disabled':''}>‹</button><h3>${MESI[m]} ${y}${today.slice(0,7)!==y+'-'+pad(m+1)?'<button type="button" class="tday" data-today>Oggi</button>':''}</h3><button data-step="1" aria-label="Mese successivo" ${month===MONTHS.length-1?'disabled':''}>›</button></div><div class="mg">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
  const curM=y+'-'+pad(m+1);
  for(let d=1;d<=n;d++){
   const k=iso(y,m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k).filter(e=>!(e.kind==='scadenza'&&e.done));
@@ -749,7 +757,7 @@ function renderMonth(){
  }
  h+='</div>';
  const sd0=selDay&&selDay.slice(0,7)===curM?selDay:'';
- if(sd0)h+=`<div class="seld ${sd0===today||sd0===dstr(dnum(today)+1)?'':'nd'}"><button type="button" class="seldx" data-unsel aria-label="Chiudi">✕</button>${dayCard(dnum(sd0),sd0===today?'Oggi':sd0===dstr(dnum(today)+1)?'Domani':longDate(sd0).replace(/^./,c=>c.toUpperCase()))}</div>`;
+ if(sd0)h+=`<div class="seld ${sd0===today||sd0===dstr(dnum(today)+1)?'':'nd'}"><button type="button" class="seldx" data-unsel aria-label="Chiudi">✕</button>${dayCard(dnum(sd0),sd0===today?'Oggi':sd0===dstr(dnum(today)+1)?'Domani':longDate(sd0).replace(/^./,c=>c.toUpperCase()))}${dayList(sd0).length||sd0===today?`<button type="button" class="addday" data-slot="${sd0}|">+ Aggiungi in questo giorno</button>`:''}</div>`;
  // i periodi del mese spiegati sotto la griglia
  const m0=y+'-'+pad(m+1)+'-01',m1=y+'-'+pad(m+1)+'-'+pad(n);
  const per=ofKind('evento').filter(e=>!isWe(e)&&e.start!==e.end&&e.start<=m1&&e.end>=m0&&shownEv(e)).sort((a,b)=>a.start.localeCompare(b.start));
@@ -774,7 +782,8 @@ function renderUpcoming(){
  }
  $('upcoming').innerHTML=h||'<p class="empty">Niente nelle prossime settimane.</p>';
 }
-function renderCal(){if(view==='mappa'){renderMap()}else{mapOff();$('cal').innerHTML=view==='anno'?renderYear():renderMonth()}$('stats').hidden=view!=='anno';renderUpcoming()}
+let swipeDir=0,swallow=0;
+function renderCal(){if(view==='mappa'){renderMap()}else{mapOff();$('cal').innerHTML=view==='anno'?renderYear():renderMonth();if(swipeDir){const g=$('cal').querySelector('.mg');if(g)g.animate([{transform:`translateX(${swipeDir*40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});swipeDir=0}}$('stats').hidden=view!=='anno';renderUpcoming()}
 
 /* ---------- mappa dei viaggi ---------- */
 const HOME={lat:45.317,lon:8.857,n:'Vigevano'};
@@ -1474,13 +1483,20 @@ $('bar').addEventListener('click',ev=>{
  else if(b.dataset.cat){const c=b.dataset.cat;hidden.has(c)?hidden.delete(c):hidden.add(c)}
  renderBar();renderCal();
 });
+// scorri col dito sul mese per cambiare mese
+{let sx=0,sy=0,st=0;
+ $('cal').addEventListener('touchstart',ev=>{if(view!=='mese'||!ev.target.closest('.mg'))return;const t=ev.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+ $('cal').addEventListener('touchend',ev=>{if(!st)return;const t=ev.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;const ok=Date.now()-st<600&&Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6;st=0;if(!ok)return;
+  const nm=Math.max(0,Math.min(MONTHS.length-1,month+(dx<0?1:-1)));if(nm===month)return;month=nm;selDay='';swipeDir=dx<0?1:-1;renderCal();swallow=Date.now()},{passive:true});}
+$('cal').addEventListener('click',ev=>{if(Date.now()-swallow<400){ev.stopPropagation();return}},true);
 $('cal').addEventListener('click',ev=>{
  const s=ev.target.closest('[data-step]');if(s){month=Math.max(0,Math.min(MONTHS.length-1,month+ +s.dataset.step));renderCal();return}
  const mb=ev.target.closest('[data-month]');if(mb){month=+mb.dataset.month;view='mese';renderBar();renderCal();return}
  if(ev.target.closest('[data-unsel]')){selDay='';renderCal();return}
+ if(ev.target.closest('[data-today]')){month=Math.max(0,MONTHS.findIndex(([y,m])=>today.startsWith(y+'-'+pad(m+1))));selDay='';renderCal();return}
  const b=ev.target.closest('[data-day]');if(!b)return;const k=b.dataset.day;
  if(view==='anno'){selDay=k;month=Math.max(0,MONTHS.findIndex(([y,m])=>k.startsWith(y+'-'+pad(m+1))));view='mese';renderBar();renderCal()}
- else{selDay=k;renderCal()}
+ else{selDay=k;renderCal();if(navigator.vibrate)navigator.vibrate(6)}
  if(selDay)setTimeout(()=>document.querySelector('.seld')?.scrollIntoView({behavior:'smooth',block:'nearest'}),30);
 });
 document.addEventListener('click',ev=>{
