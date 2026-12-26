@@ -550,7 +550,7 @@ body.rec .lvl{display:flex}
 <section id="v-spesa" hidden>
 <div class="sph"><div><h2>Spesa</h2><div class="hint" id="sp-count"></div></div><button type="button" class="tog" id="sp-share">Invia su WhatsApp</button></div>
 <div class="splive" id="sp-live" hidden><div class="lvl" id="sp-lvl"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="sp-live-t"></span><button type="button" id="sp-stop">Fine</button></div>
-<form class="spadd" id="sp-form" autocomplete="off"><input id="sp-q" placeholder="Cosa serve?" aria-label="Aggiungi alla spesa" enterkeyhint="done" autocapitalize="sentences"><button type="button" class="spmic" id="sp-mic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="spgo" aria-label="Aggiungi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
+<form class="spadd" id="sp-form" autocomplete="off"><input id="sp-q" placeholder="Cosa serve?" aria-label="Aggiungi alla spesa" enterkeyhint="enter" autocapitalize="sentences"><button type="button" class="spmic" id="sp-mic" aria-label="Detta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" class="spgo" aria-label="Aggiungi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></form>
 <div class="spsug" id="sp-sug"></div>
 <div id="sp-freq"></div>
 <div id="sp-list"></div>
@@ -1066,7 +1066,7 @@ function render(){VIEWS.forEach(v=>dirty.add(v));flushView();{const o=ofKind('sc
 const LSS='planning2027-spesa';
 let spesa={items:[],hist:{}};try{spesa=JSON.parse(localStorage.getItem(LSS)||'null')||spesa}catch{}
 const REPARTI=[
- ['Frutta e verdura',/\b(mel[ae]|pere?|banan[ae]|arance?|mandarin|clementin|limon|uva|fragol|kiwi|ananas|frutta|verdur|insalat|lattuga|rucola|pomodor|patat|cipoll|aglio|carot|zucchin|melanzan|peperon|spinac|broccol|cavol|finocch|sedano|funghi|zucca|basilico|prezzemolo|avocado|mirtill|lampon|frutti di bosco|pesche?|albicocc|ciliegi|anguria|melone|legumi)/],
+ ['Frutta e verdura',/\b(mel[ae]\b|per[ae]\b|banan[ae]|arance?|mandarin|clementin|limon|uva|fragol|kiwi|ananas|frutta|verdur|insalat|lattuga|rucola|pomodor|patat|cipoll|aglio|carot|zucchin|melanzan|peperon|spinac|broccol|cavol|finocch|sedano|funghi|zucca|basilico|prezzemolo|avocado|mirtill|lampon|frutti di bosco|pesche?|albicocc|ciliegi|anguria|melone|legumi)/],
  ['Pane e forno',/\b(pane|panin|focacc|piadin|grissin|crackers?|fette biscottate|pancarr|tramezzin|pizza|bresciane|taralli)/],
  ['Latte, uova e formaggi',/\b(latte|yogurt|yogourt|uov[ao]|burro|panna|formagg|mozzarell|parmigian|grana|ricotta|mascarpone|stracchino|scamorz|gorgonzola|fontina|emmental|philadelphia|kefir|skyr)/],
  ['Carne, pesce e salumi',/\b(carne|pollo|tacchino|manzo|maiale|vitello|macinat|hamburger|salsicc|bistecc|cotolett|wurstel|prosciutt|salame|mortadell|bresaola|speck|pancetta|affettat|pesce|salmone|tonno fresco|merluzzo|orata|branzino|gamber|cozze|vongole)/],
@@ -1079,19 +1079,29 @@ const REPARTI=[
  ['Bimbi',/\b(pannolin|omogeneizzat|biberon|pappa|salviette per bimbi|crema per il cambio)/],
  ['Animali',/\b(croccantin|scatolett[ae] (per il |per )?(gatto|cane)|lettiera|cibo per)/]
 ];
-const repOf=t=>{const x=' '+t.toLowerCase();const r=REPARTI.find(([,re])=>re.test(x));return r?r[0]:'Altro'};
+// prima casa e igiene: "detersivo per piatti" non è frutta
+const repOf=t=>{const x=' '+t.toLowerCase();const pri=['Casa e pulizia','Igiene e cura','Bimbi','Animali','Surgelati'];const r=REPARTI.filter(([n])=>pri.includes(n)).find(([,re])=>re.test(x))||REPARTI.find(([,re])=>re.test(x));return r?r[0]:'Altro'};
+// "Uova" e "uovo", "caffe" e "caffè" sono la stessa cosa
+const spSame=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim().split(' ').map(w=>w.length>3?w.replace(/[aeiou]$/,''):w).join(' ');
 const QN={un:1,uno:1,una:1,"un'":1,mezzo:.5,mezza:.5,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,dodici:12};
+const UNIT='kg|chil[oi]|g|gr|grammi|ett[oi]|litr[oi]|l|lt|ml|pacc[oh]i?|pacco|confezion[ei]|bottigli[ae]|scatol[ae]|scatolett[ae]|vasett[oi]|barattol[oi]|rotol[oi]|pezz[oi]|lattin[ae]|vaschett[ae]|buste?|sacchett[oi]|cass[ae]|cespi?|mazz[oi]|dozzin[ae]|fett[ae]';
+const CANON={caffe:'Caffè',the:'Tè',te:'Tè',tisane:'Tisane'};
 function parseQty(raw){
- let t=raw.trim().replace(/\s+/g,' ').replace(/^(e|poi|anche|ancora)\s+/i,'').replace(/^(il|lo|la|i|gli|le|l'|del|dello|della|dei|degli|delle)\s+/i,'');
- const m=t.match(/^(\d+(?:[.,]\d+)?|un'?|uno|una|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici)\s*(kg|chil[oi]|g|gr|grammi|ett[oi]|litr[oi]|l|lt|ml|pacc[oh]i?|pacco|confezion[ei]|bottigli[ae]|scatol[ae]|scatolett[ae]|vasett[oi]|barattol[oi]|rotol[oi]|pezz[oi]|lattin[ae]|vaschett[ae]|buste?|sacchett[oi]|cass[ae]|cespi?|mazz[oi]|dozzin[ae]|fett[ae])?\b\s*(?:di |d')?(.*)$/i);
- if(m&&m[3]){t=m[3];const n=m[1].toLowerCase();const q=(QN[n]??n)+(m[2]?' '+m[2].toLowerCase():'');return{t:t.replace(/^./,c=>c.toUpperCase()),q:q==='1'?'':q}}
+ let t=raw.trim().replace(/[.!?…]+$/,'').replace(/^[-•*·]\s*/,'').replace(/\s+/g,' ').replace(/^(e|poi|anche|ancora)\s+/i,'').replace(/^(e|poi)\s+/i,'').replace(/^(il|lo|la|i|gli|le|l'|del|dello|della|dei|degli|delle)\s+/i,'');
+ if(t.length>2&&t===t.toUpperCase()&&/[A-Z]/.test(t))t=t.toLowerCase();
+ if(CANON[t.toLowerCase()])t=CANON[t.toLowerCase()];
+ // quantità in fondo: "yogurt 4", "uova x6", "mozzarella x 3", "prosciutto cotto 2 etti"
+ const tail=t.match(new RegExp('^(.+?)\\s+(?:x\\s?)?(\\d+(?:[.,]\\d+)?)\\s*('+UNIT+')?$','i'));
+ if(tail&&!/^\d/.test(tail[1])){const q=tail[2]+(tail[3]?' '+tail[3].toLowerCase():'');return{t:tail[1].replace(/^./,c=>c.toUpperCase()),q:q==='1'?'':q}}
+ const m=t.match(new RegExp("^(\\d+(?:[.,]\\d+)?|un'?|uno|una|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici)\\s*("+UNIT+")?\\b\\s*(?:di |d')?(.*)$",'i'));
+ if(m&&m[3]){t=m[3];const n=m[1].toLowerCase();const q=(/^mezz/.test(n)?n:(QN[n]??n))+(m[2]?' '+m[2].toLowerCase():'');return{t:t.replace(/^./,c=>c.toUpperCase()),q:q==='1'?'':q}}
  return{t:t.replace(/^./,c=>c.toUpperCase()),q:''};
 }
 const splitItems=v=>v.split(/\s*(?:,|;|\n|\be\b|\bpiù\b)\s*/i).map(x=>x.trim()).filter(x=>x.length>1);
 const spKey=()=>Math.random().toString(36).slice(2,10);
 function spLocal(ops){
  for(const o of ops){const it=spesa.items.find(x=>x.k===o.k);
-  if(o.op==='add'){const same=spesa.items.find(x=>!x.d&&x.t.toLowerCase()===o.t.toLowerCase());if(same){if(o.q)same.q=o.q}else spesa.items.push({k:o.k,t:o.t,q:o.q,c:o.c,by:me,at:Date.now(),d:false})}
+  if(o.op==='add'){const same=spesa.items.find(x=>!x.d&&spSame(x.t)===spSame(o.t));if(same){if(o.q)same.q=o.q}else spesa.items.push({k:o.k,t:o.t,q:o.q,c:o.c,by:me,at:Date.now(),d:false})}
   else if(o.op==='check'&&it){it.d=o.d;it.dAt=Date.now()}
   else if(o.op==='edit'&&it){it.t=o.t;it.q=o.q;if(o.c)it.c=o.c}
   else if(o.op==='del'&&it)spesa.items=spesa.items.filter(x=>x!==it);
@@ -1100,27 +1110,43 @@ function spLocal(ops){
  }
 }
 let spPending=0;
+// modifiche alla spesa senza rete: restano in coda sul telefono e partono appena torna la rete
+const LSSQ='planning2027-spesa-coda';let spQ=[];try{spQ=JSON.parse(localStorage.getItem(LSSQ)||'[]')||[]}catch{}
+const saveSpQ=()=>{try{localStorage.setItem(LSSQ,JSON.stringify(spQ))}catch{}};
 async function spOp(ops){
  spLocal(ops);try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday();
- spPending++;
- try{const j=await api('spesa',{method:'POST',body:JSON.stringify({ops})});spPending--;if(!spPending){spesa=j;try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday()}status('Salvato')}
- catch(err){spPending--;if(err.message!=='401')status('Spesa non salvata: '+err.message)}
+ spQ.push(...ops);saveSpQ();return spFlush();
 }
+let spFlushing=null;
+function spFlush(){
+ if(spFlushing)return spFlushing;
+ spFlushing=(async()=>{
+  while(spQ.length){
+   const ops=spQ.slice(0,50);spPending++;
+   try{const j=await api('spesa',{method:'POST',body:JSON.stringify({ops})});spQ=spQ.slice(ops.length);saveSpQ();spPending--;
+    if(!spQ.length&&!spPending){spesa=j;try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday()}}
+   catch(err){spPending--;if(err.message!=='401')status(navigator.onLine?'Spesa: riprovo tra poco':'Senza rete: la spesa parte appena torna la connessione');break}
+  }
+ })().finally(()=>{spFlushing=null});
+ return spFlushing;
+}
+addEventListener('online',()=>{if(spQ.length)spFlush()});
 function spAdd(text){
  const ops=splitItems(text).map(parseQty).filter(x=>x.t).map(x=>({op:'add',k:spKey(),t:x.t.slice(0,80),q:x.q,c:repOf(x.t)}));
  if(ops.length)spOp(ops);return ops;
 }
 let spSeen=null;
 async function loadSpesa(){
+ if(spQ.length)await spFlush();
  const j=await api('spesa');
- if(spPending)return;
+ if(spPending||spQ.length)return;
  // avviso quando l'altro aggiunge qualcosa
  if(spSeen){const nuovi=j.items.filter(x=>!spSeen.has(x.k)&&x.by&&x.by!==me);if(nuovi.length)toast(`<b>${esc(nuovi[0].by)}</b> ha aggiunto alla spesa: ${esc(nuovi.map(x=>x.t).join(', '))}`,null,null)}
  spSeen=new Set(j.items.map(x=>x.k));
  spesa=j;try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday();
 }
 const initials=n=>n?n[0].toUpperCase():'';
-function spRow(x){return `<div class="sprow ${x.d?'d':''}" data-sp="${esc(x.k)}" role="checkbox" aria-checked="${x.d}" tabindex="0"><span class="ck"></span><div><b>${esc(x.t)}</b>${x.q?`<span class="q">${esc(x.q)}</span>`:''}</div>${x.by?`<span class="who" title="Aggiunto da ${esc(x.by)}">${esc(initials(x.by))}</span>`:'<span></span>'}<button type="button" class="mo" data-spmo="${esc(x.k)}" aria-label="Modifica ${esc(x.t)}">⋯</button></div>`}
+function spRow(x){return `<div class="sprow ${x.d?'d':''}" data-sp="${esc(x.k)}" role="checkbox" aria-checked="${x.d}" tabindex="0"><span class="ck"></span><div><b>${esc(x.t)}</b>${x.q?`<span class="q">${esc(x.q)}</span>`:''}</div>${x.by&&x.by!==me?`<span class="who" title="Aggiunto da ${esc(x.by)}">${esc(initials(x.by))}</span>`:'<span></span>'}<button type="button" class="mo" data-spmo="${esc(x.k)}" aria-label="Modifica ${esc(x.t)}">⋯</button></div>`}
 function renderSpesa(){
  if(!$('sp-list'))return;
  const open=spesa.items.filter(x=>!x.d),done=spesa.items.filter(x=>x.d).sort((a,b)=>(b.dAt||0)-(a.dAt||0));
@@ -1143,7 +1169,11 @@ function spSuggest(){
  $('sp-sug').innerHTML=out.map(t=>`<button type="button" data-spsug="${esc(t)}">${esc(t)}</button>`).join('');
 }
 $('sp-q').addEventListener('input',spSuggest);
-$('sp-form').addEventListener('submit',ev=>{ev.preventDefault();const v=$('sp-q').value.trim();if(!v)return;const ops=spAdd(v);$('sp-q').value='';$('sp-sug').innerHTML='';if(ops.length)status('Aggiunto: '+ops.map(o=>o.t).join(', '))});
+$('sp-form').addEventListener('submit',ev=>{ev.preventDefault();const v=$('sp-q').value.trim();if(!v)return;
+ const before=new Set(spesa.items.map(x=>x.k));const ops=spAdd(v);$('sp-q').value='';$('sp-sug').innerHTML='';$('sp-q').focus();
+ if(!ops.length)return;const fresh=ops.filter(o=>!before.has(o.k)&&spesa.items.some(x=>x.k===o.k));
+ if(navigator.vibrate)navigator.vibrate(8);
+ toast((fresh.length?'Aggiunto: ':'Già in lista: ')+esc(ops.map(o=>o.t+(o.q?' ('+o.q+')':'')).join(', ')),fresh.length?()=>spOp(fresh.map(o=>({op:'del',k:o.k}))):null,null)});
 $('v-spesa').addEventListener('click',ev=>{
  const sg=ev.target.closest('[data-spsug]');if(sg){const parts=$('sp-q').value.split(',');parts.pop();const pre=parts.join(',').trim();$('sp-q').value='';$('sp-sug').innerHTML='';spAdd((pre?pre+', ':'')+sg.dataset.spsug);$('sp-q').focus();return}
  const re=ev.target.closest('[data-spre]');if(re){const h=spesa.hist[re.dataset.spre.toLowerCase()];spOp([{op:'add',k:spKey(),t:re.dataset.spre,q:'',c:h?.c||repOf(re.dataset.spre)}]);if(navigator.vibrate)navigator.vibrate(8);return}
@@ -1577,6 +1607,8 @@ function parseLocal(txt){
    .replace(/^\s*(io |noi )?(devo|dobbiamo|ho|abbiamo|c'è|bisogna)( di| il| la| lo| un| una)?\b/i,' ')
    .replace(/\b(lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|lunedi|martedi|mercoledi|giovedi|venerdi|prossim[oa])(?=[\s,.;!?]|$)/gi,' ')
    .replace(/\b(il|lo|la|l'|di|da|del|della|per|entro|fine|a|ad|alle|e)\s*$/i,'').replace(/^\s*(il|lo|la|l'|di|a|e)\s+/i,'').replace(/\s+/g,' ').trim();
+  // "parrucchiere Daniela": il nome va in Chi, non nel titolo ("dentista di Lea" resta com'è)
+  if(who&&who!=='Famiglia'&&!new RegExp('\\b(di|da|del|della|dal|dalla|alla|a)\\s+'+who+'$','i').test(o)){const o2=o.replace(new RegExp('(^|\\s)(per |con )?'+who+'$','i'),'').replace(new RegExp('^'+who+'\\s+(?!(?:a|al|in|e)\\b)','i'),'').trim();if(o2.length>2)o=o2}
   title=(o||txt).replace(/^./,c=>c.toUpperCase()).slice(0,100);
  }
  const d={kind,title,who,text:vague};
@@ -1644,7 +1676,8 @@ async function capisci(txt){
  const loc=parseLocal(txt);
  if(!navigator.onLine)return loc;
  try{
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
+  const mod=/\b(spost|anticip|posticip|rimand|cancell|elimin|togli|leva|annull|fatt|pagat|finit|cambi|invece|ritirat|comprat)/i.test(txt);
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),mod?12000:6000);
   const a=await api('capisci',{method:'POST',body:JSON.stringify({text:txt,today}),signal:ctl.signal}).finally(()=>clearTimeout(tm));
   lastAI=a;return fromAI(a,loc)||loc;
  }catch{return loc}
@@ -1815,6 +1848,8 @@ setInterval(()=>{if(auth&&!document.hidden&&location.hash==='#spesa')loadSpesa()
 document.addEventListener('visibilitychange',sync);addEventListener('focus',sync);addEventListener('online',sync);
 $('logout').addEventListener('click',()=>{$('menu').hidden=true;logout('')});
 
+// per le prove automatiche
+window.__t={splitItems:v=>splitItems(v),parseQty:v=>parseQty(v),repOf:v=>repOf(v)};
 /* ---------- start ---------- */
 try{const v=localStorage.getItem(LSV);if(v==='mese'||v==='anno'||v==='mappa')view=v}catch{}
 {const i=MONTHS.findIndex(([y,m])=>today.startsWith(y+'-'+pad(m+1)));month=i<0?1:i}

@@ -82,13 +82,14 @@ export class Famiglia extends DurableObject {
     const st = (await this.ctx.storage.get("spesa")) || { items: [], hist: {} };
     const s = (x, n) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, n) : "");
     const key = t => t.toLowerCase();
+    const same = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim().split(" ").map(w => (w.length > 3 ? w.replace(/[aeiou]$/, "") : w)).join(" ");
     for (const o of Array.isArray(ops) ? ops.slice(0, 50) : []) {
       if (!o || typeof o !== "object") continue;
       const it = st.items.find(x => x.k === o.k);
       if (o.op === "add") {
         const t = s(o.t, 80); if (!t) continue;
-        const same = st.items.find(x => !x.d && key(x.t) === key(t));
-        if (same) { if (o.q) same.q = s(o.q, 30); continue; }
+        const dup = st.items.find(x => !x.d && same(x.t) === same(t));
+        if (dup) { if (o.q) dup.q = s(o.q, 30); continue; }
         if (st.items.length >= 300) continue;
         st.items.push({ k: s(o.k, 20) || Math.random().toString(36).slice(2, 10), t, q: s(o.q, 30), c: s(o.c, 40), by: by || "", at: Date.now(), d: false });
       } else if (o.op === "check" && it) { it.d = !!o.d; it.dAt = Date.now(); it.dBy = by || ""; }
