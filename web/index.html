@@ -421,6 +421,29 @@ body.vo main{padding-bottom:24px}
 .leaflet-tooltip.mtip{background:var(--card);color:var(--ink);border:0;border-radius:8px;box-shadow:0 2px 8px #0003;font:600 12px var(--fb);padding:2px 7px}.leaflet-tooltip.mtip::before{display:none}
 .leaflet-popup-content{font:14px/1.4 var(--fb)}.mpop{margin-top:6px;border:0;border-radius:8px;background:#6d4aff;color:#fff;font:600 13px var(--fb);padding:5px 12px}
 .leaflet-container .leaflet-control-attribution{font-size:9px;background:#fff9}
+/* iPhone: barra compatta in alto quando scorri, come nelle app di sistema */
+.mini{position:fixed;top:0;left:0;right:0;z-index:25;padding:env(safe-area-inset-top) 16px 0;height:calc(env(safe-area-inset-top) + 44px);display:flex;align-items:center;justify-content:center;
+ background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--line);
+ opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
+.mini b{font:600 17px var(--fh);color:var(--ink)}
+.mini.on{opacity:1;transform:none}
+@media(min-width:900px){.mini{display:none}}
+.spadd{top:calc(env(safe-area-inset-top) + 44px)}
+/* da fare: titolo su tutta la riga, quando sotto */
+.chk{grid-template-columns:auto minmax(0,1fr);padding:10px 14px;gap:14px}
+.chk button{display:grid;gap:2px;padding:2px 0}
+.chk button em{white-space:normal;font-size:14px}
+.chk .nt1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk.done em{color:var(--mute);font-weight:400}
+.nhead{flex-wrap:nowrap}.nhead #ns{flex:1;min-width:0}
+/* tocchi più comodi */
+.av{width:44px!important;height:44px!important}
+.seg button{min-height:36px}
+/* scorri una riga: a destra fatto, a sinistra togli */
+.swp{position:relative;touch-action:pan-y;transition:transform .2s ease}
+.swp.drag{transition:none}
+.swbg{position:absolute;inset:0;border-radius:inherit;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font:600 15px var(--fb);color:#fff;pointer-events:none;z-index:0}
+.swwrap{position:relative;border-radius:16px;overflow:hidden}
 /* agenda: mese */
 .mvh h3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:clamp(19px,5.8vw,24px)}
 .seld{scroll-margin-bottom:120px}
@@ -503,6 +526,7 @@ body.rec .lvl{display:flex}
 </style>
 </head>
 <body>
+<div id="mini" class="mini" aria-hidden="true"><b id="mini-t">Planning</b></div>
 <header><div class="wrap">
 <div class="top"><h1 id="ht">Planning</h1><div class="status" id="status">Caricamento…</div><button type="button" class="av" id="menu-b" aria-label="Impostazioni">?</button></div>
 <div class="quick">
@@ -575,7 +599,7 @@ body.rec .lvl{display:flex}
 <section id="v-note" hidden>
 <div class="seg nseg" role="group" aria-label="Note di famiglia o solo tue"><button type="button" data-nseg="fam" aria-pressed="true">Di famiglia</button><button type="button" data-nseg="mio" aria-pressed="false">🔒 Solo mio</button></div>
 <div id="n-fam">
-<div class="head"><h2>Note</h2><input id="ns" type="search" placeholder="Cerca" aria-label="Cerca nelle note"><button class="add" data-new="nota">+ Nota</button></div>
+<div class="head nhead"><input id="ns" type="search" placeholder="Cerca" aria-label="Cerca nelle note"><button class="add" data-new="nota">+ Nota</button></div>
 <div class="cards" id="notes"></div>
 </div>
 <div id="n-mio" hidden></div>
@@ -948,7 +972,7 @@ document.addEventListener('submit',ev=>{
 /* ---------- other views ---------- */
 function dueHtml(e){
  const n=e.date?dnum(e.date)-dnum(today):null,cls=e.done?'':n!==null&&n<0?'late':n!==null&&n<=7?'soon':'';
- return `<div class="chk ${e.done?'done':''}"><input type="checkbox" data-toggle="${esc(e.id)}" ${e.done?'checked':''} aria-label="Fatta"><button type="button" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><span>${esc(e.who||'Famiglia')}${e.rep&&REP[e.rep]?' · '+REP[e.rep]:''}${e.text?' · '+esc(e.text.slice(0,80)):''}${byName(e)}</span></button><em class="${cls}">${e.time?e.time+' · ':''}${e.date?fmt(e.date)+' · '+rel(e.date):'senza data'}</em></div>`;
+ return `<div class="chk ${e.done?'done':''}"><input type="checkbox" data-toggle="${esc(e.id)}" ${e.done?'checked':''} aria-label="Fatta"><button type="button" data-id="${esc(e.id)}"><b>${esc(e.title)}</b><em class="${cls}">${e.date?rel(e.date).replace(/^./,c=>c.toUpperCase())+' · '+fmt(e.date):'Senza data'}${e.time?' · '+e.time:''}${e.rep&&REP[e.rep]?' · '+REP[e.rep]:''}${e.who&&e.who!==me?' · '+esc(e.who):''}</em>${e.text?`<span class="nt1">${esc(e.text.slice(0,140))}</span>`:''}${byName(e)?`<span>${byName(e).replace(/^ · /,'')}</span>`:''}</button></div>`;
 }
 let showAllDone=false;
 document.addEventListener('click',ev=>{if(ev.target.closest('[data-alldone]')){showAllDone=true;renderDues()}});
@@ -1347,7 +1371,7 @@ function route(){
  let v=location.hash.slice(1);if(v==='aggiungi'){history.replaceState(null,'',location.pathname+location.search+'#oggi');openSheet()}if(v==='progetti'||v==='liste')v='scadenze';if(!VIEWS.includes(v))v='oggi';
  if(v!=='calendario'&&$('cs').value){$('cs').value='';$('cs').dispatchEvent(new Event('input'))}
  curView=v;$('menu').hidden=true;flushView();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('sp',v==='spesa');document.body.classList.toggle('vo',v==='oggi');
- $('ht').textContent={oggi:'Planning',spesa:'Spesa',calendario:'Agenda',scadenze:'Da fare',note:'Note'}[v];if(v==='spesa'&&auth)loadSpesa().catch(()=>{});
+ $('ht').textContent=$('mini-t').textContent={oggi:'Planning',spesa:'Spesa',calendario:'Agenda',scadenze:'Da fare',note:'Note'}[v];if(v==='spesa'&&auth)loadSpesa().catch(()=>{});
  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 addEventListener('hashchange',route);
@@ -1872,6 +1896,37 @@ async function stopRec(send){
 }
 function talk(){if(rx)return stopRec(true);if(canRec&&navigator.onLine){openSheet(null,true);record();return}openSheet(null,!!SR);if(SR)listen()}
 $('q').addEventListener('keydown',quiet);
+
+/* ---------- iPhone: barra compatta e gesti ---------- */
+{const hd=document.querySelector('header');if(hd&&'IntersectionObserver' in window)new IntersectionObserver(([en])=>$('mini').classList.toggle('on',!en.isIntersecting),{rootMargin:'-60px 0px 0px 0px'}).observe(hd)}
+// scorri una riga: verso destra = fatto/preso, verso sinistra = togli (con Annulla)
+{let row=null,bg=null,x0=0,y0=0,dx=0,mode='',blockClick=0;
+ const kindOf=r=>r.matches('.sprow')?'sp':r.matches('.chk')?'df':'';
+ const end=()=>{if(bg)bg.remove();if(row){row.classList.remove('drag');row.style.transform=''}row=bg=null;mode=''};
+ document.addEventListener('touchstart',ev=>{const r=ev.target.closest('.sprow,.chk');if(!r||ev.touches.length>1)return;row=r;x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;dx=0;mode=''},{passive:true});
+ document.addEventListener('touchmove',ev=>{if(!row)return;const t=ev.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+  if(!mode){if(Math.abs(mx)<10&&Math.abs(my)<10)return;mode=Math.abs(mx)>Math.abs(my)*1.4?'h':'v';if(mode==='v'){row=null;return}
+   const par=row.parentElement;if(getComputedStyle(par).position==='static')par.style.position='relative';
+   bg=document.createElement('div');bg.className='swbg';Object.assign(bg.style,{top:row.offsetTop+'px',left:row.offsetLeft+'px',width:row.offsetWidth+'px',height:row.offsetHeight+'px',inset:'auto',borderRadius:getComputedStyle(row).borderRadius});
+   const k=kindOf(row),done=row.classList.contains('d')||row.classList.contains('done');
+   bg.innerHTML=`<span>${k==='sp'?(done?'Rimetti':'Preso'):(done?'Riapri':'Fatto')}</span><span>Togli</span>`;par.insertBefore(bg,row);row.style.position='relative';row.style.zIndex='1';row.classList.add('drag')}
+  dx=Math.max(-160,Math.min(160,mx));row.style.transform=`translateX(${dx}px)`;
+  bg.style.background=dx>0?'var(--c-evento,#34c759)':'var(--red)';bg.style.justifyContent=dx>0?'flex-start':'flex-end';
+  bg.firstChild.style.display=dx>0?'':'none';bg.lastChild.style.display=dx>0?'none':''},{passive:true});
+ document.addEventListener('touchend',()=>{if(!row||mode!=='h'){end();return}const r=row,k=kindOf(r),go=Math.abs(dx)>80;blockClick=Date.now();
+  if(!go){end();return}
+  if(navigator.vibrate)navigator.vibrate(12);
+  r.style.transform=`translateX(${dx>0?'110%':'-110%'})`;const right=dx>0;setTimeout(()=>{end();
+   if(k==='sp'){const x=spesa.items.find(i=>i.k===r.dataset.sp);if(!x)return;
+    if(right)spOp([{op:'check',k:x.k,d:!x.d}]);else{spOp([{op:'del',k:x.k}]);toast('Tolto dalla spesa: <b>'+esc(x.t)+'</b>',()=>spOp([{op:'add',k:spKey(),t:x.t,q:x.q,c:x.c}]),null)}}
+   else{const id=r.querySelector('[data-id]')?.dataset.id,e=items[id];if(!e)return;
+    if(right){save({...e,done:!e.done});if(!e.done)toast('Fatto: <b>'+esc(e.title)+'</b>',()=>save(e),null)}
+    else{remove(e.id);toast('Tolto: <b>'+esc(e.title)+'</b>',()=>save(e),null)}}},180)});
+ document.addEventListener('touchcancel',end);
+ // la prima volta su Spesa o Da fare spiego il gesto
+ addEventListener('hashchange',()=>{const v=location.hash.slice(1);if((v==='spesa'||v==='scadenze')&&!localStorage.getItem('planning2027-swipehint')){setTimeout(()=>{if(document.querySelector('.sprow,.chk')){toast('Suggerimento: scorri una riga verso destra per spuntarla, verso sinistra per toglierla.',null,null);try{localStorage.setItem('planning2027-swipehint','1')}catch{}}},700)}});
+ document.addEventListener('click',ev=>{if(Date.now()-blockClick<350&&ev.target.closest('.sprow,.chk')){ev.stopPropagation();ev.preventDefault()}},true);
+}
 
 /* ---------- login + sync ---------- */
 // msg: link mancante o sbagliato (si dimentica la chiave); senza msg: solo cambio persona
