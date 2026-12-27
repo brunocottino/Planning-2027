@@ -8,7 +8,7 @@ try { d = await new Request(SITO + "/api/riepilogo" + (CHI ? "?chi=" + encodeURI
 
 const w = new ListWidget();
 const g = new LinearGradient();
-g.colors = [new Color("#4f46e5"), new Color("#7c3aed"), new Color("#c0379b")];
+g.colors = [new Color("#0b1f5c"), new Color("#1450a8"), new Color("#0f7fa8")];
 g.locations = [0, 0.55, 1];
 g.startPoint = new Point(0, 0); g.endPoint = new Point(1, 1);
 w.backgroundGradient = g;

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Widget Planning</title><meta name="theme-color" content="#6d4aff"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<title>Widget Planning</title><meta name="theme-color" content="#1450a8"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mute:light-dark(#6e6e73,#98989f);--grad:linear-gradient(135deg,#6366f1,#7c3aed 60%,#a21caf)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--mute:light-dark(#6e6e73,#98989f);--grad:linear-gradient(135deg,#123f8f,#1660b4 55%,#0f7fa8)}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 header{background:var(--grad);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 20px 26px;border-radius:0 0 28px 28px}
 h1{font:700 30px/1.1 ui-rounded,-apple-system,system-ui;margin:0 0 6px}header p{margin:0;opacity:.85}
@@ -10,11 +10,11 @@ main{padding:16px;max-width:560px;margin:0 auto;display:grid;gap:12px}
 .st{background:var(--card);border-radius:20px;padding:14px 16px;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start}
 .n{width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font:700 16px ui-rounded,system-ui}
 .st b{display:block}.st div>span{color:var(--mute);font-size:15px}.st .n{color:#fff}
-a.btn,button{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--grad);color:#fff;font:600 17px -apple-system,system-ui;text-decoration:none;margin-top:10px;box-shadow:0 4px 14px #7c3aed40}
-a.alt{background:var(--card);color:#7c3aed;box-shadow:none}
+a.btn,button{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--grad);color:#fff;font:600 17px -apple-system,system-ui;text-decoration:none;margin-top:10px;box-shadow:0 4px 14px #1450a840}
+a.alt{background:var(--card);color:light-dark(#1450a8,#7cc0f5);box-shadow:none}
 .ok{color:#00b39f;font-weight:600;text-align:center;min-height:22px}
 .prev{display:flex;gap:12px;justify-content:center}
-.w{background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#c0379b);color:#fff;border-radius:22px;padding:12px 14px;font-size:12px;box-shadow:0 8px 24px #3b1d8a33}
+.w{background:linear-gradient(135deg,#0b1f5c,#1450a8 55%,#0f7fa8);color:#fff;border-radius:22px;padding:12px 14px;font-size:12px;box-shadow:0 8px 24px #3b1d8a33}
 .w small{opacity:.72;font-weight:700;letter-spacing:.02em}.w b{display:block;font-size:13px;margin-top:4px}.w i{display:inline-block;width:3px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 </style></head><body>
 <header><h1>Widget per la Home</h1><p>Oggi, domani, cose da fare e spesa, sempre sotto gli occhi.</p></header>
@@ -27,8 +27,8 @@ a.alt{background:var(--card);color:#7c3aed;box-shadow:none}
 <a class="btn alt" href="/#oggi">Torna al Planning</a>
 </main>
 <script>
-let code='';fetch('/widget.js?v=2').then(r=>r.text()).then(t=>code=t);
+let code='';fetch('/widget.js?v=3').then(r=>r.text()).then(t=>code=t);
 document.getElementById('cp').onclick=async()=>{const ok=document.getElementById('ok');
- try{if(!code)code=await (await fetch('/widget.js?v=2')).text();await navigator.clipboard.writeText(code);ok.textContent='Copiato. Ora incollalo in Scriptable.'}
+ try{if(!code)code=await (await fetch('/widget.js?v=3')).text();await navigator.clipboard.writeText(code);ok.textContent='Copiato. Ora incollalo in Scriptable.'}
  catch{const ta=document.createElement('textarea');ta.value=code;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();ok.textContent='Copiato.'}};
 </script></body></html>
