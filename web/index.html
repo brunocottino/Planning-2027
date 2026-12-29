@@ -72,8 +72,8 @@ main{padding:18px 0 40px}
 .m h3 small{font:500 12px var(--fb);color:var(--mute);align-self:end}
 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .dn{font-size:11px;color:var(--mute);text-align:center;padding-bottom:4px}
-.d{position:relative;aspect-ratio:1/1.05;border:0;border-radius:6px;background:transparent;padding:3px 0 0;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.d:hover{background:var(--line)}
+.d:where(:not(.sprow)){position:relative;aspect-ratio:1/1.05;border:0;border-radius:6px;background:transparent;padding:3px 0 0;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.d:where(:not(.sprow)):hover{background:var(--line)}
 .d.we{color:var(--mute)}
 .d.hol{background:var(--hol);font-weight:700;color:var(--ink)}
 .d.today{box-shadow:inset 0 0 0 2px var(--ink)}
