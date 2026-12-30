@@ -543,6 +543,19 @@ input[type=checkbox]:checked{background-color:#0b8f86}.sprow.d .ck{background:#0
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.seg,.kinds) button[aria-pressed=true]{background:#2d4270}}
 nav a[aria-current=page],:root[data-theme=dark] nav a[aria-current=page]{color:var(--band)}
 input[type=checkbox]:not(:checked){border-color:light-dark(#b6c4d3,#4d6088)}
+/* chicche */
+.azz{display:flex;flex-wrap:wrap;gap:8px}.azz a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--card);color:var(--band);font-weight:600;font-size:15px;text-decoration:none}
+.festa{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none}
+.festa>div{display:grid;justify-items:center;gap:2px;padding:26px 34px 24px;border-radius:30px;background:linear-gradient(170deg,#0b1f5c,#1450a8 60%,#0f7fa8);color:#fff;box-shadow:0 24px 70px #0b1f5c80;overflow:hidden;text-align:center}
+.festa svg{width:150px}.festa b{font:700 24px var(--fh);margin-top:8px}.festa span{font-size:15px;color:#ffffffd9}
+.fz{opacity:.95}.fu{transform-box:fill-box;transform-origin:center}.pl{transform-box:fill-box}
+@media(prefers-reduced-motion:no-preference){
+ .festa.on>div{animation:fIn .45s cubic-bezier(.2,1.4,.4,1),fOut .35s 1.9s both}
+ .festa.on svg>path{animation:sorge .8s .1s cubic-bezier(.2,.9,.3,1) both}
+ .fu{animation:fu 2.8s ease-out infinite both}.pl{animation:pl 5s ease-in-out infinite alternate}}
+@keyframes fIn{from{transform:scale(.7);opacity:0}}@keyframes fOut{to{transform:translateY(-14px);opacity:0}}
+@keyframes fu{0%{transform:scale(0);opacity:1}45%{transform:scale(1);opacity:1}75%,100%{transform:scale(1.12);opacity:0}}
+@keyframes pl{from{transform:translateY(7px) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
 /* agenda: mese */
 .mvh h3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:clamp(19px,5.8vw,24px)}
 .seld{scroll-margin-bottom:120px}
@@ -639,6 +652,7 @@ body.rec .lvl{display:flex}
 <div class="qmsg" id="qmsg">Parla come a una persona: "dentista di Lea giovedì alle 5", "comprare latte e pane", "pagare il bollo entro fine mese". Capisco cosa è, quando e per chi, e lo salvo.</div>
 </div></header>
 
+<div class="festa" id="festa" role="status" hidden></div>
 <div class="toast" id="toast" hidden role="status"><div id="toast-t"></div><div class="tb"><button type="button" id="toast-edit">Modifica</button><button type="button" id="toast-undo">Annulla</button></div></div>
 <button type="button" class="fab" id="fab" aria-label="Parla per aggiungere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <div class="sheet" id="sheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="grab"></div><h3 id="sheet-t">Cosa aggiungo?</h3><div id="sheet-body"></div>
@@ -731,6 +745,7 @@ body.rec .lvl{display:flex}
 <dialog id="dlg"><form class="dlg" id="form">
 <h3 id="dt">Nuovo</h3>
 <div class="dayl" id="dayl"></div>
+<div class="azz" id="azz" hidden></div>
 <div class="kinds" id="kinds"></div>
 <label>Titolo<input id="f-title" required maxlength="100"></label>
 <div class="two">
@@ -1211,6 +1226,17 @@ function dayCard(n,label,big){
 /* il cielo in prima pagina: segue l'ora (alba e tramonto veri), il posto in cui siete e il tempo che fa */
 const SKY={notte:['#050c26','#10255c','#31508f','#1d3570','#14264f'],alba:['#1a2f70','#5c65a6','#ffb98c','#7f78ad','#46548f'],giorno:['#0f4596','#1d6fb5','#8fd2e8','#5da3cd','#2f74ab'],tramonto:['#14225e','#6e4383','#ff9263','#80507f','#41356c']};
 let skyLast='',skyN=false;
+// la luna com'è davvero stasera
+function luna(n,x,y){const p=(((n-Date.UTC(2000,0,6,18,14))/864e5/29.530588853)%1+1)%1,w=p<=.5,q=w?p:1-p;return `<path transform="translate(${x} ${y}) rotate(-18) scale(${w?1:-1} 1)" d="M0 -17A17 17 0 0 1 0 17A${(17*Math.abs(Math.cos(2*Math.PI*q))).toFixed(1)} 17 0 0 ${q<.25?0:1} 0 -17z" fill="#f7f2df"/>`}
+// giorni speciali: fuochi a Capodanno, cometa a Natale, palloncini ai compleanni
+function giornoSpeciale(n=new Date()){const g=n.getDate(),m=n.getMonth(),h=n.getHours();
+ if(m===0&&g===1||m===11&&g===31&&h>=17)return 'capodanno';if(m===11&&(g===24&&h>=16||g===25))return 'natale';
+ return evOn(today).some(e=>e.cat==='comp')?'comple':''}
+function cieloFesta(t){
+ if(t==='capodanno')return '<g class="fz">'+[[250,46,'#ffd873',26],[338,84,'#7fe8ff',20],[196,30,'#ff8f8a',18],[300,24,'#c9a7ff',20],[366,40,'#ffd873',15]].map(([x,y,c,r],i)=>`<g transform="translate(${x} ${y})"><g class="fu" style="animation-delay:${(i*.55).toFixed(2)}s" stroke="${c}" stroke-width="2" stroke-linecap="round">${Array.from({length:12},(_,k)=>{const A=k*Math.PI/6,q=k%2?.72:1;return `<path d="M${(Math.cos(A)*r*.35).toFixed(1)} ${(Math.sin(A)*r*.35).toFixed(1)}L${(Math.cos(A)*r*q).toFixed(1)} ${(Math.sin(A)*r*q).toFixed(1)}"/>`}).join('')}</g></g>`).join('')+'</g>';
+ if(t==='natale')return '<g class="com"><path d="M226 34L140 12l84 26z" fill="#ffe9a8" opacity=".45"/><path d="M230 24l3.4 8.6 9.2.5-7.200 5.800 2.400 8.900-7.800-5-7.800 5 2.400-8.900-7.200-5.800 9.200-.5z" fill="#ffe07a"/></g>';
+ if(t==='comple')return [[236,96,'#ff7a62'],[268,70,'#ffd873'],[300,104,'#7fd0f5'],[336,78,'#c9a7ff'],[204,64,'#7be0b8']].map(([x,y,c],i)=>`<g transform="translate(${x} ${y})"><g class="pl" style="animation-delay:-${i*.9}s"><path d="M0 15q5 12-1 26" stroke="#fff" stroke-width="1" fill="none" opacity=".6"/><ellipse rx="11" ry="14" fill="${c}"/><ellipse cx="-4" cy="-5" rx="2.500" ry="4" fill="#fff" opacity=".5"/><path d="M-3 17h6l-3-4z" fill="${c}"/></g></g>`).join('');
+ return ''}
 function drawSky(w){
  const n=new Date(),h=n.getHours()+n.getMinutes()/60,doy=Math.floor((n-new Date(n.getFullYear(),0,0))/864e5);
  const noon=11.4-n.getTimezoneOffset()/60,half=6.1+1.65*Math.cos(2*Math.PI*(doy-172)/365),su=noon-half,gi=noon+half;
@@ -1230,17 +1256,19 @@ function drawSky(w){
    <path d="M0 208l46-26 40 20 58-32 44 30 48-24 52 32 44-26 58 26v60H0z" fill="${f2}"/>`
   :place==='mare'?`<rect y="172" width="390" height="90" fill="${f2}"/><g stroke="${low?'#ffd2a0':'#fff'}" stroke-linecap="round" stroke-width="4"><path d="M${x-52} 182h104" opacity=".75"/><path d="M${x-36} 192h72" opacity=".5"/><path d="M${x-22} 202h44" opacity=".28"/></g>`
   :`<path d="M0 178c50-26 96-28 150-8s96 8 140-12 74-14 100-4v100H0z" fill="${f1}"/><path d="M0 204c44-14 80-26 132-14s92 18 142 2 82-20 116-10v80H0z" fill="${f2}"/><g fill="${f2}"><path d="M300 190c-4-14 0-30 4-36 4 6 8 22 4 36zM314 190c-3-11 0-23 3-28 3 5 6 17 3 28zM288 192c-3-9 0-19 3-23 3 4 6 14 3 23z"/></g>`;
- const orb=night?`<circle cx="${x}" cy="${y}" r="34" fill="#fff" opacity=".05"/><path transform="translate(${x} ${y}) rotate(-28)" d="M5 -16A17 17 0 1 0 5 16A13.5 13.5 0 1 1 5 -16z" fill="#f7f2df"/>`:`<circle cx="${x}" cy="${y}" r="58" fill="#ffb35c" opacity=".16"/><circle cx="${x}" cy="${y}" r="42" fill="#ffb35c" opacity=".22"/><circle cx="${x}" cy="${y}" r="27" fill="url(#kS)"/>`;
- const html=`<svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="kG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".52" stop-color="${b}"/><stop offset=".84" stop-color="${c}"/></linearGradient><linearGradient id="kS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset=".5" stop-color="#ffa552"/><stop offset="1" stop-color="#ff6d5c"/></linearGradient></defs><rect width="390" height="230" fill="url(#kG)"/>${st}${gris&&!night?`<rect width="390" height="230" fill="#33475f" opacity=".32"/>`:`<g class="orb">${orb}</g>`}${cl}${land}${fall}<path class="gd" d="M0 214c70-14 130-12 196-4s130 8 194-4v30H0z"/></svg>`;
+ const orb=night?`<circle cx="${x}" cy="${y}" r="34" fill="#fff" opacity=".05"/><circle cx="${x}" cy="${y}" r="17" fill="#fff" opacity=".07"/>${luna(n,x,y)}`:`<circle cx="${x}" cy="${y}" r="58" fill="#ffb35c" opacity=".16"/><circle cx="${x}" cy="${y}" r="42" fill="#ffb35c" opacity=".22"/><circle cx="${x}" cy="${y}" r="27" fill="url(#kS)"/>`;
+ const html=`<svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="kG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".52" stop-color="${b}"/><stop offset=".84" stop-color="${c}"/></linearGradient><linearGradient id="kS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset=".5" stop-color="#ffa552"/><stop offset="1" stop-color="#ff6d5c"/></linearGradient></defs><rect width="390" height="230" fill="url(#kG)"/>${st}${gris&&!night?`<rect width="390" height="230" fill="#33475f" opacity=".32"/>`:`<g class="orb">${orb}</g>`}${cl}${cieloFesta(giornoSpeciale(n))}${land}${fall}<path class="gd" d="M0 214c70-14 130-12 196-4s130 8 194-4v30H0z"/></svg>`;
  if(html===skyLast)return;const el=$('sky');el.classList.toggle('in',!skyLast);skyLast=html;el.innerHTML=html;
 }
 function renderHero(){
- const h=new Date().getHours(),hi=h<5?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
+ const sp=giornoSpeciale(),oraN=new Date(),h=oraN.getHours(),hi=sp==='capodanno'&&oraN.getMonth()===0?'Buon anno':sp==='natale'?'Buon Natale':h<5?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera';
  const w=wx?.data,w0=w?.days?.[0],w1=w?.days?.[1];
  const al=[];
  if(w0&&w0.p>=60&&h<16)al.push('Oggi probabile pioggia: ombrello.');else if(w1&&w1.p>=60)al.push('Domani probabile pioggia.');
  if(w1&&w1.mn<=0)al.push('Domattina sotto zero.');
  drawSky(w);
+ if(sp==='capodanno'&&oraN.getMonth()===11){const mn=Math.ceil((new Date(oraN.getFullYear()+1,0,1)-oraN)/6e4),o=mn>=60?Math.round(mn/60):0;al.unshift(`${o?(o===1?'Manca 1 ora':'Mancano '+o+' ore'):mn===1?'Manca 1 minuto':'Mancano '+mn+' minuti'} al ${oraN.getFullYear()+1}`)}
+ if(sp==='comple')al.unshift(evOn(today).filter(e=>e.cat==='comp').map(e=>'🎂 '+esc(e.title)).join(', '));
  const tr=evOn(today).find(e=>isTrip(e)&&e.start!==e.end);if(tr)al.unshift(`${esc(tr.title)}, giorno ${dnum(today)-dnum(tr.start)+1} di ${nDays(tr)}`);
  const wc=w?`<span class="alert wxc">${skyN&&w.code===0?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="#ffe9a8"/></svg>':wxSvg(WX(w.code)[1])}<b>${w.now}°</b>${w0?` ${w0.mn}°/${w0.mx}°`:''}</span>`:'';
  $('o-hero').innerHTML=`<div><h2>${hi}${me?', '+esc(me):''}</h2><div class="sub">${longDate(today).replace(/^./,c=>c.toUpperCase())}</div><div class="hch">${wc}${al.map(a=>`<span class="alert">${a}</span>`).join('')}</div></div>`;
@@ -1335,7 +1363,9 @@ let spPending=0;
 const LSSQ='planning2027-spesa-coda';let spQ=[];try{spQ=JSON.parse(localStorage.getItem(LSSQ)||'[]')||[]}catch{}
 const saveSpQ=()=>{try{localStorage.setItem(LSSQ,JSON.stringify(spQ))}catch{}};
 async function spOp(ops){
- spLocal(ops);try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday();
+ const pr=spesa.items.filter(x=>!x.d).length;spLocal(ops);
+ if(pr&&ops.some(o=>o.op==='check'&&o.d)&&!spesa.items.some(x=>!x.d))festa('Preso tutto','Si torna a casa');
+ try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday();
  spQ.push(...ops);saveSpQ();return spFlush();
 }
 let spFlushing=null;
@@ -1545,6 +1575,15 @@ function setKind(k){
  $('f-date').required=k==='scadenza';
  $('f-start').required=$('f-end').required=k==='evento';
 }
+// numeri di telefono e indirizzi scritti nelle note diventano pulsanti
+function azioni(e){
+ const t=(e.title||'')+'\n'+(e.text||''),out=[],seen=new Set();
+ for(const m of t.matchAll(/(^|[^\d+])((?:\+39[ .]?)?(?:0\d{1,3}[ ./-]?\d{5,8}|3\d{2}[ ./-]?\d{3}[ .]?\d{3,4})|116 ?117)(?!\d)/g)){const n=m[2].replace(/[^\d+]/g,'');if(seen.has(n))continue;seen.add(n);out.push(`<a href="tel:${n}"><span aria-hidden="true">📞</span>${esc(m[2])}</a>`)}
+ for(const m of t.matchAll(/\b((?:via|viale|v\.le|piazza|p\.zza|corso|largo|vicolo|strada)\s+[^\n,.;:()\d]{2,40}[, ]+\d{1,4})(?!\d)(?:,\s*([A-Z][a-zà-ù]+(?:\s[A-Z][a-zà-ù]+)?))?/gi)){const k=m[1].toLowerCase();if(seen.has(k))continue;seen.add(k);out.push(`<a href="https://maps.apple.com/?q=${encodeURIComponent(m[1]+(m[2]?', '+m[2]:''))}" target="_blank" rel="noopener"><span aria-hidden="true">🧭</span>${esc(m[1])}</a>`)}
+ return out.slice(0,6).join('')}
+// un piccolo premio quando finisci
+let festaT=0;
+function festa(t,sub){const el=$('festa');el.innerHTML=`<div>${ART}<b>${t}</b><span>${sub}</span></div>`;el.hidden=false;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');if(navigator.vibrate)navigator.vibrate([12,60,18]);clearTimeout(festaT);festaT=setTimeout(()=>{el.hidden=true;el.innerHTML=''},2300)}
 function openDlg(e,day,draft){
  if(!$('sheet').hidden)closeSheet();
  editing=e&&!e.fixed&&!draft?e:null;
@@ -1566,6 +1605,7 @@ function openDlg(e,day,draft){
  $('f-done').checked=!!src.done;$('f-rep').value=REP[src.rep]?src.rep:'';$('f-pin').checked=!!src.pin;
  $('f-by').textContent=editing&&editing.by?'Aggiunto da '+editing.by:'';
  $('b-del').hidden=!editing;
+ {const z=editing?azioni(editing):'';$('azz').innerHTML=z;$('azz').hidden=!z}
  setKind(src.kind||(day?'evento':kind));durUpd();
  $('dlg').showModal();
 }
@@ -1599,6 +1639,7 @@ function flush(){
  return flushing;
 }
 function save(e){
+ const era=items[e.id];if(e.kind==='scadenza'&&e.done&&era&&!era.done&&e.date&&e.date<=today&&!ofKind('scadenza').some(x=>x.id!==e.id&&!x.done&&x.date&&x.date<=today))festa('Per oggi hai finito','Il resto può aspettare');
  if(visTo(e))items[e.id]=e;else{delete items[e.id];setTimeout(()=>toast(`<b>${esc(e.title)}</b><br>Salvato per ${esc(e.who)}: lo vede solo ${e.who==='Daniela'?'lei':'lui'}.`,null,null),60)}
  persist();render();
  const{id,...data}=e;coda[id]={data};saveCoda();return flush();
