@@ -584,6 +584,9 @@ input[type=checkbox]:not(:checked){border-color:light-dark(#b6c4d3,#4d6088)}
 .piu{display:none;justify-self:start;min-height:44px;border:0;background:none;color:var(--band);font-weight:600;padding:0 2px}
 .min:is([data-kind=evento],[data-kind=scadenza]) .piu,.ed .piu{display:block}
 .min:is([data-kind=evento],[data-kind=scadenza]) .opt{display:none!important}.ed .kinds{display:none}
+.spf{padding:0}.spf-l{font-size:14px;color:var(--mute);margin-bottom:-6px}.spf-r{display:flex;flex-wrap:wrap;gap:8px}
+.spf-r button{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font-size:15px}.spf-r button[aria-pressed=true]{background:var(--band);color:var(--bg);font-weight:600}
+.spf-x{min-height:44px;border:0;background:none;color:var(--red);font-weight:600}
 /* agenda: mese */
 .mvh h3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:clamp(19px,5.8vw,24px)}
 .seld{scroll-margin-bottom:120px}
@@ -1313,7 +1316,7 @@ function renderToday(){
  $('o-tom').innerHTML=dayCard(start+1,start===t0?'Domani':sdate(dstr(start+1)),true);
  $('o-week').innerHTML=weekStrip(start,t0);
  // spesa e da fare in due riquadri
- const spo=spesa.items.filter(x=>!x.d),open=ofKind('scadenza').filter(e=>!e.done),late=open.filter(e=>e.date&&e.date<today);
+ const spo=spGiro(spesa.items.filter(x=>!x.d)),open=ofKind('scadenza').filter(e=>!e.done),late=open.filter(e=>e.date&&e.date<today);
  const nextDue=open.filter(e=>e.date&&e.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0];
  $('o-tiles').innerHTML=`<a class="tile t-sp" href="#spesa"><i class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg></i><b>Spesa</b><div class="n">${spo.length||'0'}</div><span>${spo.length?esc(spo.slice(0,4).map(x=>x.t).join(', ')):'Niente da comprare'}</span></a>`
   +`<a class="tile t-df" href="#scadenze"><i class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><b>Da fare</b><div class="n ${late.length?'red':''}">${open.length||'–'}</div><span>${late.length?late.length+' in ritardo':nextDue?esc(nextDue.title)+' · '+rel(nextDue.date):open.length?'Senza data':'Tutto fatto'}</span></a>`;
@@ -1346,22 +1349,58 @@ function render(){VIEWS.forEach(v=>dirty.add(v));flushView();{const o=ofKind('sc
 /* ---------- spesa ---------- */
 const LSS='planning2027-spesa';
 let spesa={items:[],hist:{}};try{spesa=JSON.parse(localStorage.getItem(LSS)||'null')||spesa}catch{}
+// i reparti nell'ordine in cui si incontrano all'Esselunga; dentro ogni reparto, una riga per scaffale
 const REPARTI=[
- ['Frutta e verdura',/\b(mel[ae]\b|per[ae]\b|banan[ae]|arance?|mandarin|clementin|limon|uva|fragol|kiwi|ananas|frutta|verdur|insalat|lattuga|rucola|pomodor|patat|cipoll|aglio|carot|zucchin|melanzan|peperon|spinac|broccol|cavol|finocch|sedano|funghi|zucca|basilico|prezzemolo|avocado|mirtill|lampon|frutti di bosco|pesche?|albicocc|ciliegi|anguria|melone|legumi)/],
- ['Pane e forno',/\b(pane|panin|focacc|piadin|grissin|crackers?|fette biscottate|pancarr|tramezzin|pizza|bresciane|taralli)/],
- ['Latte, uova e formaggi',/\b(latte|yogurt|yogourt|uov[ao]|burro|panna|formagg|mozzarell|parmigian|grana|ricotta|mascarpone|stracchino|scamorz|gorgonzola|fontina|emmental|philadelphia|kefir|skyr)/],
- ['Carne, pesce e salumi',/\b(carne|pollo|tacchino|manzo|maiale|vitello|macinat|hamburger|salsicc|bistecc|cotolett|wurstel|prosciutt|salame|mortadell|bresaola|speck|pancetta|affettat|pesce|salmone|tonno fresco|merluzzo|orata|branzino|gamber|cozze|vongole)/],
- ['Pasta, riso e dispensa',/\b(pasta|spaghett|penne|fusill|rigaton|lasagn|riso|farin|zucchero|sale|olio|aceto|passata|pelati|sugo|pesto|tonno|legumi|ceci|fagioli|lenticch|piselli|mais|brodo|dado|spezie|pepe|maionese|ketchup|senape|cracker|cous ?cous|orzo|farro|polenta|lievito)/],
- ['Colazione e dolci',/\b(caff[eè]|tè|the|tisan|camomill|biscott|cereali|muesli|marmellat|nutella|miele|merendin|cioccolat|caramell|torta|crostat|brioche|cornett|dolci|gelato|budin)/],
- ['Surgelati',/\b(surgelat|bastoncin|minestrone surgelato|piselli surgelati|ghiaccio)/],
- ['Bevande',/\b(acqua|vino|birra|succ[oh]|aranciata|coca|bibit|spumante|prosecco|tonica|latte di (mandorla|soia|avena))/],
- ['Casa e pulizia',/\b(detersiv|ammorbident|candeggin|sgrassat|spugn|sacchett|sacchi|carta (igienica|cucina|forno)|scottex|tovagliol|stagnola|alluminio|pellicola|pile|lampadin|anticalcare|pastiglie lavastoviglie|brillantante|piatti di carta|bicchieri)/],
- ['Igiene e cura',/\b(sapone|shampoo|balsamo|bagnoschiuma|dentifricio|spazzolin|deodorante|rasoi|assorbent|cotton|crema|cerott|fazzolett|salviett|collutorio|filo interdentale)/],
- ['Bimbi',/\b(pannolin|omogeneizzat|biberon|pappa|salviette per bimbi|crema per il cambio)/],
- ['Animali',/\b(croccantin|scatolett[ae] (per il |per )?(gatto|cane)|lettiera|cibo per)/]
-];
-// prima casa e igiene: "detersivo per piatti" non è frutta
-const repOf=t=>{const x=' '+t.toLowerCase();const pri=['Casa e pulizia','Igiene e cura','Bimbi','Animali','Surgelati'];const r=REPARTI.filter(([n])=>pri.includes(n)).find(([,re])=>re.test(x))||REPARTI.find(([,re])=>re.test(x));return r?r[0]:'Altro'};
+ ['Frutta e verdura','🥦',[
+  "frutta|mel[ae]\\b|per[ae]\\b|banan[ae]|aranc[ei]a?\\b|mandarin|clementin|limon|lime\\b|uva\\b|fragol|kiwi|ananas|mango|papaya|avocado|mirtill|lampon|more\\b|frutti di bosco|pesc(a|he)\\b|albicocc|ciliegi|prugn|susin|fichi|anguria|melone|meloni|melograno|cachi|pompelm|castagn|cocco",
+  "verdur|insalat|lattuga|rucola|valerian|songino|radicchi|pomodor|patat[ae]\\b|cipoll|aglio|scalogn|porr[oi]\\b|carot|zucchin|cetriol|melanzan|peperon[ei]\\b|spinac|bietol|coste\\b|broccol|cavol|verza|finocch|sedano|funghi|champignon|zucca|carciof|asparag|fagiolin|ravanell|barbabietol|basilico|prezzemolo|rosmarino|salvia|menta\\b|erba cipollina|zenzero|germogli|minestrone fresco",
+  "noci\\b|noce\\b|nocc?i?ol[ae]|nocc?e\\b|mandorl|pistacch|anacard|frutta secca|datteri|uvetta|arachid|fior[ie]\\b|piant[ae]\\b"]],
+ ['Freschi e formaggi','🧀',[
+  "formagg|mozzarell|burrat|parmigian|grana\\b|pecorin|ricotta|mascarpone|stracchin|crescenza|scamorz|gorgonzola|fontina|emmental|philadelphia|robiola|brie\\b|feta\\b|taleggio|asiago|provol|caprin|sottilette|fiocchi di latte|primo sale|tomino|halloumi",
+  "prosciutt|salam[ei]\\b|mortadell|bresaola|speck|pancetta|guanciale|affettat|wurstel|coppa\\b|cotechin|cubetti",
+  "pancake|pasta fresca|ravioli|tortellin|tortelloni|gnocchi|agnolott|pasta (sfoglia|brise|brisee|frolla|per la pizza)|pasta sfoglia|sfoglia|impasto|hummus|tofu|seitan|piatti pronti|piatto pronto|lasagne? pront|insalata di (riso|mare|pollo)|sushi|tramezzin|polpett|pesto fresco|sugo fresco|zuppa fresca|zupp[ae] pront",
+  "latte\\b|yogurt|yogourt|kefir|skyr|burro\\b|margarina|panna\\b|besciamella fresca|budin|dessert|actimel|fruttolo",
+  "uov[ao]\\b"]],
+ ['Carne','🥩',["carn[ei]\\b|poll[oi]\\b|petto di|petti di|tacchin|manzo|maiale|vitell|agnello|conigli|macinat|hamburger|salsicc|bistecc|fettin|cotolett|arrosto|spezzatin|lonza|costin|braciol|arrosticin|cordon bleu|ossobuc|fesa\\b"]],
+ ['Pesce','🐟',["pesce|salmon|tonno fresco|merluzz|orat[ae]\\b|branzin|spigol|gamber|cozz[ae]|vongol|calamar|polp[oi]\\b|seppi[ae]|tot[ao]n|trota|platessa|sogliol|pesce spada|alic[ie] fresc|uova di (lompo|salmone)|caviale|baccal|surimi|frutti di mare"]],
+ ['Vino e alcolici','🍷',["vin[oi]\\b|prosecc|spumant|champagne|franciacorta|lambrusc|barbera|chianti|birr[ae]|aperol|campari|gin\\b|vodka|rum\\b|whisk|grapp|amar[oi]\\b|liquor|limoncell|vermut"]],
+ ['Pasta, sughi e dispensa','🥫',[
+  "passata|pelati|polpa di pomodoro|polpa\\b|concentrato|pomodori (secchi|pelati)|sug(o|hi)\\b|pesto|ragu\\b|besciamella",
+  "past[ae]\\b|spaghett|linguin|penne\\b|fusill|rigaton|farfalle|maccheron|tagliatell|orecchiett|pastina|lasagn|ris[oi]\\b|cous ?cous|orzo|farro|quinoa|polenta|bulgur",
+  "tonno|legumi|ceci\\b|fagioli|lenticch|piselli|mais\\b|sgombro|alici\\b|acciugh|scatolam|carne in scatola|simmenthal",
+  "oli[oi]\\b|aceto|sale\\b|pepe\\b|spezi|origano|curry|paprika|zafferano|cannella|brod[oi]|dad[oi]\\b|maionese|ketchup|senape|salsa|salse|soia|tabasco|sottol|sott.?ol|sottacet|oliv[ei]|capper|giardiniera|cetriolini",
+  "farin|zucchero|lievit|amido|fecola|vanillina|pane? ?grattugiat|pangrattato|preparato per|cacao"]],
+ ['Colazione, dolci e snack','🍪',[
+  "caff[e]|the\\b|te\\b|tisan|camomill|orzo solubile|nesquik|cialde|capsule (caffe|nespresso|di caffe)|capsule",
+  "biscott|cereali|muesli|granola|fiocchi d.avena|avena|fette biscottate|gallett[ae]|marmellat|confettur|nutella|miele|crema di (nocciol|pistacch|arachid)|burro d.arachidi|sciroppo|merendin|plumcake|brioche|cornett|croissant|kinder",
+  "cioccolat|caramell|gomm[ae] da masticare|chewing|dolc[ie]|tort[ae]\\b|crostat|panetton|pandor|colomba|torron|barrett",
+  "patatin|snack|popcorn|pop corn|salatin|nachos|noccioline|vu?ol.{1,3}vent|arachidi salate"]],
+ ['Acqua e bibite','💧',["acqua|succ[oh]|aranciata|limonata|coca|cola\\b|fanta\\b|sprite|bibit|tonica|ginger|chinott|te freddo|estathe|gatorade|energy|latte di (mandorl|soia|avena|riso|cocco)|bevanda"]],
+ ['Casa e pulizia','🧼',[
+  "detersiv|ammorbident|candeggin|sgrassat|anticalcare|capsule (per )?(la )?(lavastoviglie|lavatrice)|pastiglie|brillantante|sale (per )?(la )?lavastoviglie|disinfett|alcol|lysoform|deodorante (per )?(ambiente|wc)|wc\\b|svelto|dash\\b|cif\\b|prodott[oi] per",
+  "spugn|sacch(ett)?[io]|guant|stracc|panno|panni|scopa|mocio|swiffer",
+  "carta\\b|scottex|rotolon|tovagliol|stagnola|alluminio|pellicola|piatti|bicchieri|posate|cannucce|candel|accendin|fiammifer|pile\\b|batteri|lampadin|stuzzicadent"]],
+ ['Igiene e cura','🧴',["sapon|shampoo|balsamo|bagnoschiuma|docciaschiuma|doccia|dentifrici|spazzolin|deodorant|rasoi|lamette|schiuma da barba|assorbent|salvaslip|cotton|cotone|dischetti|crema|cerott|fazzolett|salviett|collutorio|filo interdentale|struccant|solare|lacca\\b|gel\\b|profum"]],
+ ['Bimbi e animali','🧸',["pannolin|omogeneizzat|biberon|pappa|latte in polvere|ciucc|crema (per il )?cambio|croccantin|lettiera|cibo per|scatolett[ae] (per )?(il )?(gatto|cane)|gatto|cane\\b"]],
+ ['Altro','🛒',["quadern|matit|penna\\b|colla\\b|astucci|gomma\\b|evidenziator|pennarell|scotch|fogli|regal|calz|giocattol"]],
+ ['Surgelati','🧊',["surgelat|bastoncin|gelat[oi]|ghiaccio|ghiacciol|sofficini|findus|minestrone"]],
+ ['Pane e panificati','🍞',["pan[ei]\\b|panin|focacc|piadin|tortill|grissin|cracker|pancarr|pan bauletto|pan carre|pizz[ae]|brescian|tarall|frisell|baguett|ciabatt|michett|rosett|schiacciat|crostin|bruschett|wrap|burger bun"]],
+ ['Farmacia','💊',["farmacia|tachipirin|aspirin|ibuprofen|nurofen|oki\\b|medicin|vitamin|integrator|sciroppo per la tosse|termometr|fermenti|antibiotic|collirio"]]
+].map(([n,e,r])=>({n,e,r:r.map(x=>new RegExp('\\b(?:'+x+')','g'))}));
+const REPN=REPARTI.map(r=>r.n);
+const spNorm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’`]/g,"'");
+// conta la prima parola riconosciuta: "succo di mela" è una bibita, "passata di pomodoro" dispensa; a pari posto vince la voce più precisa
+function repPos(t){
+ const x=spNorm(t);if(/surgelat|congelat/.test(x))return[REPN.indexOf('Surgelati'),0];
+ if(/\b(per|del) (il |i )?(gatt|can[ei]\b)/.test(x))return[REPN.indexOf('Bimbi e animali'),0];
+ let b=null;
+ REPARTI.forEach((r,i)=>r.r.forEach((re,j)=>{re.lastIndex=0;const m=re.exec(x);if(m&&(!b||m.index<b.at||m.index===b.at&&m[0].length>b.l))b={i,j,at:m.index,l:m[0].length}}));
+ return b?[b.i,b.j]:[REPN.indexOf('Altro'),9]}
+const repOf=t=>REPN[repPos(t)[0]];
+// "*Reparto" = scelto a mano: vale anche le prossime volte
+const spMano=x=>{const ok=c=>c&&c[0]==='*'&&REPN.includes(c.slice(1))?c.slice(1):'';return ok(x.c)||ok(spesa.hist?.[x.t.toLowerCase()]?.c)};
+const spDove=x=>{const m=spMano(x),[i,j]=repPos(x.t);return m?[REPN.indexOf(m),REPN[i]===m?j:9]:[i,j]};
+const spGiro=l=>l.map(x=>[x,spDove(x)]).sort(([a,p],[b,q])=>p[0]-q[0]||p[1]-q[1]||a.t.localeCompare(b.t)).map(([x])=>x);
 // "Uova" e "uovo", "caffe" e "caffè" sono la stessa cosa
 const spSame=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim().split(' ').map(w=>w.length>3?w.replace(/[aeiou]$/,''):w).join(' ');
 const QN={un:1,uno:1,una:1,"un'":1,mezzo:.5,mezza:.5,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,dodici:12};
@@ -1374,7 +1413,7 @@ function parseQty(raw){
  // quantità in fondo: "yogurt 4", "uova x6", "mozzarella x 3", "prosciutto cotto 2 etti"
  const tail=t.match(new RegExp('^(.+?)\\s+(?:x\\s?)?(\\d+(?:[.,]\\d+)?)\\s*('+UNIT+')?$','i'));
  if(tail&&!/^\d/.test(tail[1])){const q=tail[2]+(tail[3]?' '+tail[3].toLowerCase():'');return{t:tail[1].replace(/^./,c=>c.toUpperCase()),q:q==='1'?'':q}}
- const m=t.match(new RegExp("^(\\d+(?:[.,]\\d+)?|un'?|uno|una|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici)\\s*("+UNIT+")?\\b\\s*(?:di |d')?(.*)$",'i'));
+ const m=t.match(new RegExp("^(\\d+(?:[.,]\\d+)?|un'?|uno|una|mezz[oa]|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|dodici)\\s*("+UNIT+")?\\b\\s*(?:di |d['’])?(.*)$",'i'));
  if(m&&m[3]){t=m[3];const n=m[1].toLowerCase();const q=(/^mezz/.test(n)?n:(QN[n]??n))+(m[2]?' '+m[2].toLowerCase():'');return{t:t.replace(/^./,c=>c.toUpperCase()),q:q==='1'?'':q}}
  return{t:t.replace(/^./,c=>c.toUpperCase()),q:''};
 }
@@ -1429,22 +1468,31 @@ async function loadSpesa(){
  spesa=j;try{localStorage.setItem(LSS,JSON.stringify(spesa))}catch{}renderSpesa();renderToday();
 }
 const initials=n=>n?n[0].toUpperCase():'';
-const SPE=[[/latte/,'🥛'],[/uov/,'🥚'],[/yogurt|kefir|skyr/,'🥣'],[/burro/,'🧈'],[/formagg|mozzar|parmig|grana|ricott|stracch|scamorz|gorgonz|fontina/,'🧀'],[/piadin|tortill/,'🫓'],[/pizza/,'🍕'],[/croissant|brioch|cornett/,'🥐'],[/pane|panin|focacc/,'🍞'],[/mel[ae]\b/,'🍎'],[/banan/,'🍌'],[/aranc|mandar|clement/,'🍊'],[/limon/,'🍋'],[/uva\b/,'🍇'],[/fragol/,'🍓'],[/per[ae]\b/,'🍐'],[/kiwi/,'🥝'],[/pomodor|passata|pelati|sugo/,'🍅'],[/patat/,'🥔'],[/carot/,'🥕'],[/cipoll/,'🧅'],[/aglio/,'🧄'],[/zucchin|cetriol/,'🥒'],[/melanz/,'🍆'],[/peperon/,'🫑'],[/insalat|lattug|rucola|spinac/,'🥬'],[/fungh/,'🍄'],[/pollo|tacchin/,'🍗'],[/prosciut|salam|speck|bresaol|mortad|pancett/,'🥓'],[/carne|manzo|macinat|bistecc|hamburg|vitell/,'🥩'],[/salmon|pesce|tonno|merluzz|orat/,'🐟'],[/gamber/,'🦐'],[/spaghett|pasta|penne|fusill|lasagn/,'🍝'],[/riso/,'🍚'],[/olio/,'🫒'],[/sale\b/,'🧂'],[/miele/,'🍯'],[/caff/,'☕️'],[/\bt[èe]\b|tisan|camomil/,'🍵'],[/biscott|merend/,'🍪'],[/ciocc|nutell/,'🍫'],[/torta|dolc/,'🍰'],[/gelat/,'🍨'],[/caramell/,'🍬'],[/acqua/,'💧'],[/vino/,'🍷'],[/birra/,'🍺'],[/prosecc|spumant/,'🥂'],[/succ|aranciat|coca|bibit/,'🧃'],[/carta igien|scottex|carta cuc|fazzol/,'🧻'],[/spugn/,'🧽'],[/detersiv|ammorbid|sgrass|candegg|capsul|pastigl/,'🧼'],[/shampoo|balsamo|bagnosch|crema/,'🧴'],[/dentifr|spazzol/,'🪥'],[/pile|batteri/,'🔋'],[/lampad/,'💡'],[/quadern|matit|penn[ae]\b|astucc|scuol|colla/,'📓'],[/fior|piant/,'💐'],[/regal/,'🎁'],[/pannolin|omogen|biberon/,'🍼']];
-const SPC={'Frutta e verdura':'🥦','Pane e forno':'🍞','Latte, uova e formaggi':'🧀','Carne, pesce e salumi':'🥩','Pasta, riso e dispensa':'🥫','Colazione e dolci':'🍪','Surgelati':'🧊','Bevande':'🥤','Casa e pulizia':'🧼','Igiene e cura':'🧴','Bimbi':'🧸','Animali':'🐾'};
-const spEmo=x=>{const t=x.t.toLowerCase(),c=SPC[x.c]?x.c:repOf(x.t),casa=['Casa e pulizia','Igiene e cura','Bimbi','Animali'].includes(c),m=SPE.find(r=>r[0].test(t));return m&&!(casa&&SPE.indexOf(m)<49)?m[1]:SPC[c]||'🛒'};
+const SPE=[[/pancake/,'🥞'],[/lompo|caviale/,'🐟'],[/patatin|nachos/,'🍟'],[/latte/,'🥛'],[/uov/,'🥚'],[/yogurt|kefir|skyr/,'🥣'],[/burro/,'🧈'],[/formagg|mozzar|parmig|grana|ricott|stracch|scamorz|gorgonz|fontina/,'🧀'],[/piadin|tortill/,'🫓'],[/pizza/,'🍕'],[/croissant|brioch|cornett/,'🥐'],[/pane|panin|focacc/,'🍞'],[/mel[ae]\b/,'🍎'],[/banan/,'🍌'],[/aranc|mandar|clement/,'🍊'],[/limon/,'🍋'],[/uva\b/,'🍇'],[/fragol/,'🍓'],[/per[ae]\b/,'🍐'],[/kiwi/,'🥝'],[/pomodor|passata|pelati|sugo/,'🍅'],[/patat/,'🥔'],[/carot/,'🥕'],[/cipoll/,'🧅'],[/aglio/,'🧄'],[/zucchin|cetriol/,'🥒'],[/melanz/,'🍆'],[/peperon/,'🫑'],[/insalat|lattug|rucola|spinac/,'🥬'],[/fungh/,'🍄'],[/pollo|tacchin/,'🍗'],[/prosciut|salam|speck|bresaol|mortad|pancett/,'🥓'],[/carne|manzo|macinat|bistecc|hamburg|vitell/,'🥩'],[/salmon|pesce|tonno|merluzz|orat/,'🐟'],[/gamber/,'🦐'],[/spaghett|pasta|penne|fusill|lasagn/,'🍝'],[/riso/,'🍚'],[/olio/,'🫒'],[/sale\b/,'🧂'],[/miele/,'🍯'],[/caff/,'☕️'],[/\bt[èe]\b|tisan|camomil/,'🍵'],[/biscott|merend/,'🍪'],[/ciocc|nutell/,'🍫'],[/torta|dolc/,'🍰'],[/gelat/,'🍨'],[/caramell/,'🍬'],[/acqua/,'💧'],[/vino/,'🍷'],[/birra/,'🍺'],[/prosecc|spumant/,'🥂'],[/succ|aranciat|coca|bibit/,'🧃'],[/carta igien|scottex|carta cuc|fazzol/,'🧻'],[/spugn/,'🧽'],[/detersiv|ammorbid|sgrass|candegg|capsul|pastigl/,'🧼'],[/shampoo|balsamo|bagnosch|crema/,'🧴'],[/dentifr|spazzol/,'🪥'],[/pile|batteri/,'🔋'],[/lampad/,'💡'],[/quadern|matit|penn[ae]\b|astucc|scuol|colla/,'📓'],[/fior|piant/,'💐'],[/regal/,'🎁'],[/pannolin|omogen|biberon/,'🍼']];
+const spEmo=x=>{const t=spNorm(x.t),r=REPARTI[spDove(x)[0]],casa=['Casa e pulizia','Igiene e cura','Bimbi e animali','Farmacia'].includes(r.n),m=SPE.find(r=>r[0].test(t));return m&&!(casa&&SPE.indexOf(m)<52)?m[1]:r.e};
 function spRow(x){return `<div class="sprow ${x.d?'d':''}" data-sp="${esc(x.k)}" role="checkbox" aria-checked="${x.d}" tabindex="0"><span class="ck"></span><span class="emo" aria-hidden="true">${spEmo(x)}</span><div><b>${esc(x.t)}</b>${x.q?`<span class="q">${esc(x.q)}</span>`:''}</div>${x.by&&x.by!==me?`<span class="who" title="Aggiunto da ${esc(x.by)}">${esc(initials(x.by))}</span>`:'<span></span>'}<button type="button" class="mo" data-spmo="${esc(x.k)}" aria-label="Modifica ${esc(x.t)}">⋯</button></div>`}
 function renderSpesa(){
  if(!$('sp-list'))return;
  const open=spesa.items.filter(x=>!x.d),done=spesa.items.filter(x=>x.d).sort((a,b)=>(b.dAt||0)-(a.dAt||0));
  $('sp-count').textContent=open.length?`${open.length} da prendere${done.length?' · '+done.length+' nel carrello':''}`:done.length?'Tutto nel carrello':'Lista vuota';
- const groups={};const known=new Set(REPARTI.map(r=>r[0]));open.forEach(x=>{const c=known.has(x.c)?x.c:repOf(x.t);(groups[c]=groups[c]||[]).push(x)});
- const order=[...REPARTI.map(r=>r[0]),'Altro'];
- $('sp-list').innerHTML=open.length?order.filter(c=>groups[c]).map(c=>`<div class="sph3">${c}</div>`+groups[c].sort((a,b)=>a.t.localeCompare(b.t)).map(spRow).join('')).join(''):(done.length?'':`<div class="vuoto">${ART}<b>Frigo pieno</b><span>Quando serve qualcosa, scrivilo o tocca il microfono e dettalo.</span></div>`);
+ const groups={};spGiro(open).forEach(x=>{const c=REPN[spDove(x)[0]];(groups[c]=groups[c]||[]).push(x)});
+ $('sp-list').innerHTML=open.length?REPARTI.filter(r=>groups[r.n]).map(r=>`<div class="sph3">${r.n}</div>`+groups[r.n].map(spRow).join('')).join(''):(done.length?'':`<div class="vuoto">${ART}<b>Frigo pieno</b><span>Quando serve qualcosa, scrivilo o tocca il microfono e dettalo.</span></div>`);
  $('sp-cart').innerHTML=done.length?`<div class="sph3">Nel carrello (${done.length})</div>`+done.map(spRow).join(''):'';
  const inList=new Set(open.map(x=>x.t.toLowerCase()));
  const fr=Object.values(spesa.hist||{}).filter(h=>!inList.has(h.t.toLowerCase())).sort((a,b)=>(b.n-a.n)||((b.last||0)-(a.last||0))).slice(0,14);
  $('sp-freq').innerHTML=fr.length?`<div class="sph3">Di solito comprate</div><div class="freq">${fr.map(h=>`<button type="button" data-spre="${esc(h.t)}"><b>+</b>${esc(h.t)}</button>`).join('')}</div>`:'';
  $('sp-foot').innerHTML=(done.length?`<button type="button" class="big" id="sp-done">Spesa fatta: togli le ${done.length} prese</button>`:'')+(spesa.items.length?`<button type="button" class="lite" id="sp-clear">Cancella tutta la lista</button>`:'');
+}
+// modifica di una voce: nome, quantità e reparto
+let spEd=null;
+function openSpesa(x){
+ spEd=x.k;const c=REPN[spDove(x)[0]];
+ $('sch').innerHTML=`<form id="spf" class="dlg spf"><h3 id="sch-t">Modifica</h3><label>Cosa<input id="spf-t" maxlength="80" required value="${esc(x.t)}"></label><label>Quantità (facoltativa)<input id="spf-q" maxlength="30" value="${esc(x.q||'')}"></label><div class="spf-l">Reparto</div><div class="spf-r" role="group" aria-label="Reparto">${REPARTI.map(r=>`<button type="button" data-spr="${r.n}" aria-pressed="${r.n===c}">${r.e} ${r.n}</button>`).join('')}</div><button class="sh-ok">Salva</button><button type="button" class="spf-x" id="spf-x">Togli dalla lista</button></form>`;
+ schE=null;$('toast').hidden=true;$('scheda').hidden=false;
+ $('spf').onclick=ev=>{const b=ev.target.closest('[data-spr]');if(b){$('spf').dataset.c=b.dataset.spr;$('spf').querySelectorAll('[data-spr]').forEach(o=>o.setAttribute('aria-pressed',o===b))}
+  if(ev.target.id==='spf-x'){const y=spesa.items.find(i=>i.k===spEd);closeScheda();if(y){spOp([{op:'del',k:y.k}]);toast('Tolto: <b>'+esc(y.t)+'</b>',()=>spOp([{op:'add',k:spKey(),t:y.t,q:y.q,c:y.c}]),null)}}};
+ $('spf').onsubmit=ev=>{ev.preventDefault();const t=$('spf-t').value.trim(),y=spesa.items.find(i=>i.k===spEd),man=$('spf').dataset.c;if(!t)return;closeScheda();
+  if(y)spOp([{op:'edit',k:y.k,t,q:$('spf-q').value.trim(),c:man?'*'+man:spSame(t)===spSame(y.t)&&y.c?y.c:repOf(t)}])};
 }
 function spSuggest(){
  const v=$('sp-q').value.split(',').pop().trim().toLowerCase();
@@ -1462,10 +1510,9 @@ $('sp-form').addEventListener('submit',ev=>{ev.preventDefault();const v=$('sp-q'
  toast((fresh.length?'Aggiunto: ':'Già in lista: ')+esc(ops.map(o=>o.t+(o.q?' ('+o.q+')':'')).join(', ')),fresh.length?()=>spOp(fresh.map(o=>({op:'del',k:o.k}))):null,null)});
 $('v-spesa').addEventListener('click',ev=>{
  const sg=ev.target.closest('[data-spsug]');if(sg){const parts=$('sp-q').value.split(',');parts.pop();const pre=parts.join(',').trim();$('sp-q').value='';$('sp-sug').innerHTML='';spAdd((pre?pre+', ':'')+sg.dataset.spsug);$('sp-q').focus();return}
- const re=ev.target.closest('[data-spre]');if(re){const h=spesa.hist[re.dataset.spre.toLowerCase()];spOp([{op:'add',k:spKey(),t:re.dataset.spre,q:'',c:h?.c||repOf(re.dataset.spre)}]);if(navigator.vibrate)navigator.vibrate(8);return}
+ const re=ev.target.closest('[data-spre]');if(re){const h=spesa.hist[re.dataset.spre.toLowerCase()];spOp([{op:'add',k:spKey(),t:re.dataset.spre,q:'',c:h?.c?.[0]==='*'?h.c:repOf(re.dataset.spre)}]);if(navigator.vibrate)navigator.vibrate(8);return}
  const mo=ev.target.closest('[data-spmo]');if(mo){const x=spesa.items.find(i=>i.k===mo.dataset.spmo);if(!x)return;
-  const v=prompt('Modifica (lascia vuoto per togliere dalla lista):',(x.q?x.q+' ':'')+x.t);if(v===null)return;
-  if(!v.trim())spOp([{op:'del',k:x.k}]);else{const p=parseQty(v);spOp([{op:'edit',k:x.k,t:p.t,q:p.q,c:repOf(p.t)}])}return}
+  return openSpesa(x)}
  const row=ev.target.closest('[data-sp]');if(row){const x=spesa.items.find(i=>i.k===row.dataset.sp);if(x){spOp([{op:'check',k:x.k,d:!x.d}]);if(navigator.vibrate)navigator.vibrate(10)}return}
  if(ev.target.closest('#sp-done')){spOp([{op:'done'}]);toast('Spesa fatta. Le cose prese restano tra gli acquisti abituali, pronte da riaggiungere.',null,null);return}
  if(ev.target.closest('#sp-clear')){if(confirm('Cancellare tutta la lista della spesa, anche le cose ancora da prendere?'))spOp([{op:'clear'}]);return}
@@ -1473,7 +1520,7 @@ $('v-spesa').addEventListener('click',ev=>{
 $('v-spesa').addEventListener('keydown',ev=>{const row=ev.target.closest('[data-sp]');if(row&&(ev.key===' '||ev.key==='Enter')){ev.preventDefault();row.click()}});
 $('sp-share').addEventListener('click',()=>{
  const open=spesa.items.filter(x=>!x.d);if(!open.length){toast('La lista è vuota.',null,null);return}
- const txt='Spesa:\n'+open.map(x=>'- '+x.t+(x.q?' ('+x.q+')':'')).join('\n');
+ let rp='';const txt='Spesa'+spGiro(open).map(x=>{const r=REPN[spDove(x)[0]],h=r!==rp?'\n\n'+r:'';rp=r;return h+'\n- '+x.t+(x.q?' ('+x.q+')':'')}).join('');
  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(txt);
 });
 // microfono della spesa: tocchi una volta e detti; a ogni pausa quello che hai detto entra nella lista
