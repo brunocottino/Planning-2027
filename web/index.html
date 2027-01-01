@@ -1004,11 +1004,11 @@ function renderCal(){if(view==='mappa'){renderMap()}else{mapOff();$('cal').inner
 const SPORT=[
  ['nuoto','Nuoto','🏊',/\b(nuot\w*|piscina|vasche)\b/,1],['corsa','Corsa','🏃',/\b(corsa|ho corso|abbiamo corso|ha corso|jogging|running|correre|corsetta)\b/,1],['camminata','Camminata','🚶',/\b(camminat\w*|passeggiat\w*|trekking|escursion\w*)\b/,1],
  ['bici','Bici','🚴',/\b(bici\w*|pedalat\w*|cyclette|spinning|mtb|mountain bike)\b/,1],['sci','Sci','⛷️',/\b(sci|sciat\w*|sciare|sciata)\b/,1],['snowboard','Snowboard','🏂',/\bsnowboard\b/,0],['ciaspole','Ciaspole','🥾',/\b(ciaspol\w*|racchette da neve)\b/,1],['slittino','Slittino','🛷',/\b(slittin\w*|slitta|bob)\b/,0],
- ['palestra','Palestra','🏋️',/\b(palestra|pesi|allenament\w*|allenat\w*)\b/,0],['crossfit','CrossFit','💪',/\b(cross ?fit|wod)\b/,0],['yoga','Yoga e pilates','🧘',/\b(yoga|pilates|stretching)\b/,0],
- ['padel','Padel','🎾',/\b(padel|paddle|paddel|padle)\b/,0],['golf','Golf','⛳',/\b(golf|buche)\b/,0],['tennis','Tennis','🎾',/\btennis\b/,0],['calcio','Calcio','⚽',/\b(calcio|calcetto)\b/,0],['basket','Basket e pallavolo','🏀',/\b(basket|pallacanestro|pallavolo|volley)\b/,0],['danza','Danza e ginnastica','🤸',/\b(danza|ballet\w*|ballo|ginnastica)\b/,0],['pattini','Pattinaggio','⛸️',/\b(pattin\w*)\b/,0],['altro','Altro','🏅',/$^/,1]
+ ['kungfu','Kung Fu','🥋',/\b(k[ou]ng[ -]?f[uo]|cung[ -]?fu|wushu)\b/,0],['crossfit','CrossFit','💪',/\b(cross ?fit|wod)\b/,0],['yoga','Yoga e pilates','🧘',/\b(yoga|pilates|stretching)\b/,0],
+ ['padel','Padel','🎾',/\b(padel|paddle|paddel|padle)\b/,0],['golf','Golf','⛳',/\b(golf|buche)\b/,0],['tennis','Tennis','🎾',/\btennis\b/,0],['calcio','Calcio','⚽',/\b(calcio|calcetto)\b/,0],['basket','Basket e pallavolo','🏀',/\b(basket|pallacanestro|pallavolo|volley)\b/,0],['danza','Danza e ginnastica','🤸',/\b(danza|ballet\w*|ballo|ginnastica)\b/,0],['pattini','Pattinaggio','⛸️',/\b(pattin\w*)\b/,0],['palestra','Palestra','🏋️',/\b(palestra|pesi|allenament\w*|allenat\w*)\b/,0],['altro','Altro','🏅',/$^/,1]
 ].map(([id,n,e,re,km])=>({id,n,e,re,km}));
 // gli sport di ognuno, in ordine: gli altri restano sotto "Altri sport"
-const MIEI={Bruno:['padel','crossfit','nuoto','sci','golf']};
+const MIEI={Bruno:['padel','crossfit','nuoto','sci','golf','palestra'],Daniela:['kungfu','palestra']};
 const gara=s=>['padel','tennis','calcio','basket'].includes(s);
 const spoOf=e=>e.cat==='sport'&&(SPORT.find(s=>s.id===e.sport?.s)||SPORT.find(s=>s.re.test((e.title||'').toLowerCase())))||SPORT.at(-1);
 const nIt=(x,d=1)=>(+x).toLocaleString('it-IT',{maximumFractionDigits:d});
@@ -1064,7 +1064,7 @@ const sPiu=e=>{const s=e.sport||{};return[...Object.keys(DATI).filter(k=>s[k]&&!
 // scheda per registrare: nuova, da un impegno già in agenda, o da correggere. fare=true: si sta segnando com'è andata
 let spoEd=null;
 function openSport(e,pre,fare){
- spoEd=e||null;const o=e?.sport||{},usati=[...new Set([...(MIEI[spoChi||me]||[]),...spoFatti().filter(x=>x.who===(spoChi||me)).map(x=>spoOf(x).id)])],ord=[...SPORT].sort((a,b)=>(usati.indexOf(a.id)+1||99)-(usati.indexOf(b.id)+1||99));let tutti=usati.length<3;
+ spoEd=e||null;const o=e?.sport||{},usati=[...new Set([...(MIEI[spoChi||me]||[]),...spoFatti().filter(x=>x.who===(spoChi||me)).map(x=>spoOf(x).id)])],ord=[...SPORT].sort((a,b)=>(usati.indexOf(a.id)+1||99)-(usati.indexOf(b.id)+1||99));let tutti=!MIEI[spoChi||me]&&usati.length<3;
  const st={s:e?spoOf(e).id:pre||'',esi:o.esi||0,ris:o.ris||'',who:e?.who||(spoChi||me),d:fare&&e.start>today?today:e?.start||today,ok:e?!!(o.ok||fare):true,min:o.min||'',km:o.km||'',v:o.v||0,rip:1,
   t:e&&(spoOf(e).id==='altro'||e.title!==spoOf(e).n)?e.title:'',x:e?.text||'',ora:e?.time||'',dove:e?.place||'',ex:(o.ex||[]).map(exA).join('\n')};
  Object.keys(DATI).forEach(k=>st[k]=o[k]||'');let piu=Object.keys(DATI).some(k=>o[k])||!!e?.place;
@@ -2224,7 +2224,7 @@ const RX={
  salute:/\b(dott(ore|oressa|\.)?|dr\.?|medic[oa]|pediatra|dentista|ortodonzi|oculist|visita|controllo|esami?|analisi|prelievo|ecografia|radiografia|lastra|risonanza|tac|vaccin|fisioterap|ospedale|pronto soccorso|psicolog|dermatolog|cardiolog|ginecolog|ortoped|osteopat|logoped|igienista|otorino|allergolog|ricetta)/,
  lavoro:/\b(riunione|meeting|call|colloquio|cliente|clienti|ufficio|conference|teams|zoom|webinar|lavoro|convention|trasferta|consiglio|comitato|presentazione)\b/,
  scuola:/\b(scuola|asilo|maestr[ae]|recita|gita scolastica|pagella|udienz[ae]|colloqui con|riunione di classe|compiti|open day|saggio|pre ?scuola|mensa)\b/,
- sport:/\b(golf|paddle|crossfit|cross fit|piscina|nuoto|tennis|padel|calcio|danza|ginnastica|palestra|crossfit|sci|corsa|allenamento|partita|gara|torneo|lezione di|yoga|pilates|bici|equitazione|judo|karate)\b/,
+ sport:/\b(golf|paddle|crossfit|cross fit|kung ?fu|piscina|nuoto|tennis|padel|calcio|danza|ginnastica|palestra|crossfit|sci|corsa|allenamento|partita|gara|torneo|lezione di|yoga|pilates|bici|equitazione|judo|karate)\b/,
  commissioni:/\b(farmacia|posta|banca|negozio|ritirare|ritiro|consegna|parrucchier[ea]|barbiere|estetista|meccanico|gommista|carrozzeria|lavanderia|tintoria|ferramenta|comune|anagrafe|caf|notaio|commercialista|idraulico|elettricista|tecnico|installazione|assistenza|spedire|pacco|supermercato|centro commerciale|ikea|ottico)\b/,
  scadenza:/\b(scadenza|scade|scadono|pagare|pagamento|bonific|bolletta|bollette|bollo|rinnov|iscrizion|iscriver|tassa|tasse|imu|tari|rata|assicurazione|revisione|tagliando|dichiarazione|730|f24|multa|abbonamento|disdett|prenotare|prenota)/,
  acquisto:/\b(comprare|compra|compriamo|comprate|acquistare|prendere al|da comprare|serve|servono|ci serve|ci servono|manca|mancano|finit[oaie]|esaurit[oaie]|lista della spesa|spesa)\b/,
