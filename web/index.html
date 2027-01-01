@@ -566,6 +566,24 @@ input[type=checkbox]:not(:checked){border-color:light-dark(#b6c4d3,#4d6088)}
 .cb input[type=checkbox]:not(:checked){border:2px solid light-dark(#b6c4d3,#4d6088)}
 .lvl3 button{min-height:36px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lvl3 button[aria-pressed=true]{background:#2d4270;color:#fff}}
+/* scheda di lettura */
+.sheet-p{max-height:88vh;overflow-y:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;transition:transform .2s}
+@media(prefers-reduced-motion:no-preference){.sheet:not([hidden]) .sheet-p{animation:su .28s cubic-bezier(.2,.9,.3,1)}.sheet:not([hidden]) .sheet-bg{animation:sb .2s}}
+@keyframes su{from{transform:translateY(60%)}}@keyframes sb{from{opacity:0}}
+#sch{display:grid;gap:14px;padding:4px 2px 2px}
+.sh{display:flex;gap:14px;align-items:center}.sh-e{flex:none;width:56px;height:56px;border-radius:18px;background:var(--card);display:grid;place-items:center;font-size:30px}
+.sh h3{font-size:23px;line-height:1.2;text-wrap:pretty;overflow-wrap:anywhere}.sh div>span{color:var(--mute);font-size:14px}
+.sh-q{display:grid;gap:1px;background:var(--card);border-radius:18px;padding:12px 16px}.sh-q b{font:600 17px/1.35 var(--fh)}.sh-q span{font-size:15px;color:var(--mute)}.sh-q .late{color:var(--red);font-weight:600}
+.sh-t{margin:0;white-space:pre-line;overflow-wrap:anywhere;font-size:16px;line-height:1.5;padding:0 2px}
+.sh-ok{min-height:54px;border:0;border-radius:27px;background:var(--sun);color:var(--onsun);font:700 18px var(--fh)}
+.sh-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sh-r span{flex-basis:100%;font-size:14px;color:var(--mute);margin-bottom:-2px}
+.sh-r button{flex:1 1 auto;min-height:44px;padding:0 12px;border:0;border-radius:22px;background:var(--card);color:var(--band);font-weight:600;font-size:15px}
+.sh-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.sh-b button{min-height:46px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font-weight:600;font-size:15px}.sh-b .del{color:var(--red)}
+/* modulo corto: il resto si apre se serve */
+.piu{display:none;justify-self:start;min-height:44px;border:0;background:none;color:var(--band);font-weight:600;padding:0 2px}
+.min:is([data-kind=evento],[data-kind=scadenza]) .piu,.ed .piu{display:block}
+.min:is([data-kind=evento],[data-kind=scadenza]) .opt{display:none!important}.ed .kinds{display:none}
 /* agenda: mese */
 .mvh h3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:clamp(19px,5.8vw,24px)}
 .seld{scroll-margin-bottom:120px}
@@ -667,6 +685,7 @@ body.rec .lvl{display:flex}
 <button type="button" class="fab" id="fab" aria-label="Parla per aggiungere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <div class="sheet" id="sheet" hidden><div class="sheet-bg" data-close></div><div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="sheet-t"><div class="grab"></div><h3 id="sheet-t">Cosa aggiungo?</h3><div id="sheet-body"></div>
 <div class="ex" id="sheet-ex"><button type="button">Dentista di Lea giovedì alle 17</button><button type="button">Latte, pane e 6 uova</button><button type="button">Pagare il bollo entro fine mese</button><button type="button">Cena dai nonni sabato</button><button type="button">Piscina di Lea ogni martedì alle 17</button></div></div></div>
+<div class="sheet" id="scheda" hidden><div class="sheet-bg" data-close></div><div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="sch-t"><div class="grab"></div><div id="sch"></div></div></div>
 <div class="sheet" id="menu" hidden><div class="sheet-bg" data-close></div><div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="menu-t"><div class="grab"></div><h3 id="menu-t">Impostazioni</h3>
 <div class="mrow"><div><b id="m-who">Chi sei</b><span>Lo ricorda questo telefono</span></div><button type="button" class="tog" id="logout">Cambia</button></div>
 <div class="mrow"><div><b>Invita in famiglia</b><span>Manda il link a chi deve usare il Planning</span></div><button type="button" class="tog" id="m-invite">Invia link</button></div>
@@ -768,17 +787,18 @@ body.rec .lvl{display:flex}
 <label>Al<input type="date" id="f-end"></label>
 <p class="dur" id="f-dur" aria-live="polite"></p>
 </div>
-<label data-k="evento">Dove (facoltativo, per la mappa)<input id="f-place" maxlength="80" placeholder="Es. Monaco di Baviera"></label>
+<label data-k="evento" class="opt">Dove (facoltativo, per la mappa)<input id="f-place" maxlength="80" placeholder="Es. Monaco di Baviera"></label>
 <div class="two" data-k="evento scadenza">
 <label><span id="l-time">Dalle (facoltativo)</span><input type="time" id="f-time" step="300"></label>
 <label data-k="evento">Alle (facoltativo)<input type="time" id="f-tend" step="300"></label>
 </div>
 <label data-k="scadenza nota progetto"><span id="l-date">Data</span><input type="date" id="f-date"></label>
-<label><span id="l-text">Note</span><textarea id="f-text" rows="4" maxlength="4000"></textarea></label>
+<label class="opt ot"><span id="l-text">Note</span><textarea id="f-text" rows="4" maxlength="4000"></textarea></label>
 <label data-k="progetto lista"><span id="l-tasks">Attività, una per riga (spunta dalla scheda)</span><textarea id="f-tasks" rows="5" maxlength="4000" placeholder="Prenotare voli&#10;Rinnovare passaporto Lea"></textarea></label>
-<label data-k="scadenza">Si ripete<select id="f-rep"><option value="">No</option><option value="settimana">Ogni settimana</option><option value="mese">Ogni mese</option><option value="trimestre">Ogni 3 mesi</option><option value="anno">Ogni anno</option></select></label>
-<label class="cb" data-k="scadenza"><input type="checkbox" id="f-done">Fatta</label>
+<label data-k="scadenza" class="opt">Si ripete<select id="f-rep"><option value="">No</option><option value="settimana">Ogni settimana</option><option value="mese">Ogni mese</option><option value="trimestre">Ogni 3 mesi</option><option value="anno">Ogni anno</option></select></label>
+<label class="cb opt" data-k="scadenza"><input type="checkbox" id="f-done">Fatta</label>
 <label class="cb" data-k="nota"><input type="checkbox" id="f-pin">In evidenza</label>
+<button type="button" class="piu" id="f-piu">Altre opzioni</button>
 <div class="hint" id="f-by"></div>
 <div class="btns">
 <button type="button" class="del" id="b-del" hidden>Elimina</button>
@@ -1527,7 +1547,7 @@ function openSheet(prefill,noFocus){
 function closeSheet(){quiet();$('sheet').hidden=true;$('q').blur()}
 $('fab').addEventListener('click',talk);$('talk').addEventListener('click',talk);
 $('sheet').addEventListener('click',ev=>{if(ev.target.closest('[data-close]'))closeSheet();const ex=ev.target.closest('#sheet-ex button');if(ex){$('q').value=ex.textContent;$('q').focus()}});
-addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(!$('sheet').hidden)closeSheet();$('menu').hidden=true}});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'){if(!$('sheet').hidden)closeSheet();closeScheda();$('menu').hidden=true}});
 /* ---------- menu impostazioni ---------- */
 const famLink=()=>location.origin+'/'+(needPw&&auth?.pw?'?k='+encodeURIComponent(auth.pw):'');
 function openMenu(){
@@ -1564,20 +1584,20 @@ function flushView(){if(dirty.has(curView)){dirty.delete(curView);RENDER[curView
 function route(){
  let v=location.hash.slice(1);if(v==='aggiungi'){history.replaceState(null,'',location.pathname+location.search+'#oggi');openSheet()}if(v==='progetti'||v==='liste')v='scadenze';if(!VIEWS.includes(v))v='oggi';
  if(v!=='calendario'&&$('cs').value){$('cs').value='';$('cs').dispatchEvent(new Event('input'))}
- if(curView!==v)$('scr').scrollTop=0;curView=v;$('menu').hidden=true;flushView();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('sp',v==='spesa');document.body.classList.toggle('vo',v==='oggi');
+ if(curView!==v)$('scr').scrollTop=0;curView=v;$('menu').hidden=true;$('scheda').hidden=true;flushView();VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);document.body.classList.toggle('sp',v==='spesa');document.body.classList.toggle('vo',v==='oggi');
  $('ht').textContent=$('mini-t').textContent={oggi:'Planning',spesa:'Spesa',calendario:'Agenda',scadenze:'Da fare',note:'Note'}[v];if(v==='spesa'&&auth)loadSpesa().catch(()=>{});
  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 }
 addEventListener('hashchange',route);
 // spunta: basta toccare vicino al cerchio, non per forza dentro
 document.addEventListener('click',ev=>{if(ev.target.matches('input'))return;const z=ev.target.closest('.it .tm,.chk');if(!z)return;const box=z.querySelector('input[data-toggle]');if(!box)return;
- if(z.classList.contains('chk')){const r=box.getBoundingClientRect();if(ev.clientX>r.right+22)return}
+ if(z.classList.contains('chk')){const r=box.getBoundingClientRect();if(!ev.detail||ev.clientX>r.right+22)return}
  box.click()});
 loadWx();setInterval(()=>loadWx(),30*60e3);
 
 /* ---------- editor ---------- */
 function setKind(k){
- kind=k;
+ kind=k;$('form').dataset.kind=k;
  $('kinds').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===k));
  document.querySelectorAll('#form [data-k]').forEach(el=>el.hidden=!el.dataset.k.split(' ').includes(k));
  $('l-date').textContent=k==='scadenza'?'Entro il (vuoto: senza data)':k==='progetto'?'Da finire entro (facoltativo)':'Data (facoltativa)';
@@ -1619,8 +1639,48 @@ function openDlg(e,day,draft){
  $('b-del').hidden=!editing;
  {const z=editing?azioni(editing):'';$('azz').innerHTML=z;$('azz').hidden=!z}
  setKind(src.kind||(day?'evento':kind));durUpd();
- $('dlg').showModal();
+ $('form').classList.toggle('min',!(src.text||src.place||src.rep));$('form').classList.toggle('ed',!!editing);
+ $('dlg').showModal();if(!editing&&!src.title)$('f-title').focus();
 }
+$('f-piu').addEventListener('click',()=>$('form').classList.remove('min','ed'));
+/* ---------- scheda: prima si legge, poi si decide ---------- */
+let schE=null;
+const quando=e=>e.kind==='evento'?(e.start===e.end?longDate(e.start).replace(/^./,c=>c.toUpperCase())+(e.time?' · '+timeLbl(e):''):rangeLbl(e.start,e.end).replace(/^d/,'D')+' · '+durLbl(nDays(e))+(e.time?' · '+(isTrip(e)?'parte':'inizia')+' alle '+e.time:'')):e.date?longDate(e.date).replace(/^./,c=>c.toUpperCase())+(e.time?' · '+e.time:''):e.kind==='scadenza'?'Senza data':'';
+const manca=e=>{const d=e.kind==='evento'?e.start:e.date;if(!d||e.done)return'';const n=dnum(d)-dnum(today);if(e.kind==='evento'&&e.start<today&&e.end>=today)return 'In corso, giorno '+(1-n)+' di '+nDays(e);return n===0?'Oggi':n===1?'Domani':n>1?'Tra '+n+' giorni':e.kind==='scadenza'?'In ritardo di '+(-n===1?'un giorno':-n+' giorni'):''};
+function openScheda(e){
+ if(e.kind==='lista'||e.kind==='progetto')return openDlg(e);
+ schE=e;const td=e.kind==='scadenza',c=e.kind==='evento'?catOf(e.cat):null,m=manca(e),q=quando(e),az=azioni(e);
+ const t0=dnum(today),lun=t0+((8-wday(today))%7||7),opz=td&&!e.done?[[t0,'Oggi'],[t0+1,'Domani'],[lun,'Lunedì'],[t0+7,'Tra 7 giorni']].filter(([n],i,a)=>dstr(n)!==e.date&&a.findIndex(x=>x[0]===n)===i):[];
+ $('sch').innerHTML=`<div class="sh"><span class="sh-e" aria-hidden="true">${emo(e)||(td?'☑️':e.kind==='nota'?'📝':'📅')}</span><div><h3 id="sch-t">${esc(e.title)}</h3><span>${esc((c?c.name:td?'Da fare':'Nota')+' · '+(e.who||'Famiglia'))}</span></div></div>`
+  +(q||m?`<div class="sh-q">${q?`<b>${q}</b>`:''}${m?`<span class="${td&&e.date<today&&!e.done?'late':''}">${m}</span>`:''}${td&&REP[e.rep]?`<span>Si ripete ${REP[e.rep]}</span>`:''}</div>`:'')
+  +(e.text?`<p class="sh-t">${esc(e.text)}</p>`:'')+(az?`<div class="azz">${az}</div>`:'')
+  +(td?`<button type="button" class="sh-ok" data-sch="fatto">${e.done?'Rimetti tra le cose da fare':'Fatto'}</button>`:'')
+  +(opz.length?`<div class="sh-r"><span>Sposta a</span>${opz.map(([n,l])=>`<button type="button" data-sposta="${dstr(n)}">${l}</button>`).join('')}</div>`:'')
+  +`<div class="sh-b"><button type="button" data-sch="mod">Modifica</button><button type="button" data-sch="inv">Condividi</button><button type="button" class="del" data-sch="del">Elimina</button></div>${e.by&&e.by!==me?`<p class="hint">Aggiunto da ${esc(e.by)}</p>`:''}`;
+ $('toast').hidden=true;$('scheda').hidden=false;
+}
+const closeScheda=()=>{$('scheda').hidden=true;schE=null};
+// segna fatto: se si ripete prepara la prossima; restituisce come annullare
+function segna(e,done){
+ if(!(done&&REP[e.rep]&&e.date&&!e.nextMade)){save({...e,done});return()=>save(e)}
+ const nd=nextDate(e.date,e.rep),id=newId();save({...e,done:true,nextMade:true});save({...e,id,date:nd,done:false,at:Date.now(),by:me});
+ status('Fatta. La prossima è il '+fmt(nd));return()=>{remove(id);save(e)}}
+$('scheda').addEventListener('click',ev=>{
+ if(ev.target.closest('[data-close]'))return closeScheda();
+ const e=schE&&(items[schE.id]||schE),s=ev.target.closest('[data-sposta]'),b=ev.target.closest('[data-sch]');if(!e)return;
+ if(s){closeScheda();save({...e,date:s.dataset.sposta});return toast(`<b>${esc(e.title)}</b><br>Spostato a ${longDate(s.dataset.sposta)}`,()=>save(e),null)}
+ if(!b)return;const k=b.dataset.sch;
+ if(k==='inv'){const t=[e.title,quando(e),e.place||'',e.text||''].filter(Boolean).join('\n');if(navigator.share)navigator.share({text:t}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(t);return}
+ closeScheda();
+ if(k==='mod')return openDlg(e);
+ if(k==='fatto'){const u=segna(e,!e.done);return toast((e.done?'Riaperto: ':'Fatto: ')+'<b>'+esc(e.title)+'</b>',u,null)}
+ if(k==='del'){remove(e.id);toast(`Eliminato: <b>${esc(e.title)}</b>`,()=>save(e),null)}});
+// i pannelli si chiudono trascinandoli verso il basso
+{let p=null,y0=0,x0=0,dy=0,on=false;
+ document.addEventListener('touchstart',ev=>{const q=ev.target.closest('.sheet-p');p=q&&!ev.target.closest('input,textarea')&&q.scrollTop<=0&&ev.touches.length===1?q:null;if(p){y0=ev.touches[0].clientY;x0=ev.touches[0].clientX;dy=0;on=false}},{passive:true});
+ document.addEventListener('touchmove',ev=>{if(!p)return;const d=ev.touches[0].clientY-y0,x=Math.abs(ev.touches[0].clientX-x0);if(!on){if(d<-6||x>10&&x>d){p=null;return}if(d<8)return;on=true;p.style.transition='none'}dy=Math.max(0,d);p.style.transform=`translateY(${dy}px)`},{passive:true});
+ const fine=()=>{if(!p)return;const q=p;p=null;q.style.transition='';if(!on){return}if(dy>90){q.style.transform='';q.parentElement.querySelector('.sheet-bg').click()}else q.style.transform=''};
+ document.addEventListener('touchend',fine);document.addEventListener('touchcancel',()=>{dy=0;fine()})}
 function persist(){try{localStorage.setItem(LS,JSON.stringify(items))}catch{}}
 function status(t){$('status').textContent=t==='Sincronizzato'?'':t}
 let auth=null;
@@ -1639,12 +1699,13 @@ let flushing=null;
 function flush(){
  if(flushing)return flushing;
  flushing=(async()=>{
-  for(const[id,op]of Object.entries(coda)){
+  // anche ciò che arriva mentre si sta inviando parte subito, nello stesso giro
+  for(let k;(k=Object.keys(coda)[0])!==undefined;){const id=k,op=coda[k];
    try{
     if(op.del)await api('items/'+encodeURIComponent(id),{method:'DELETE'});
-    else{const j=await api('items/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(op.data)});const e=norm(id,j.item);if(e&&!coda[id]?.del&&visTo(e)){items[id]=e;persist()}}
+    else{const j=await api('items/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(op.data)});const e=norm(id,j.item);if(e&&coda[id]===op&&visTo(e)){items[id]=e;persist()}}
     if(coda[id]===op){delete coda[id];saveCoda()}
-   }catch(err){if(err.message==='401'||!err.status)break;delete coda[id];saveCoda();status('Non salvato: '+err.message)}
+   }catch(err){if(err.message==='401'||!err.status)break;if(coda[id]===op)delete coda[id];saveCoda();status('Non salvato: '+err.message)}
   }
   const n=Object.keys(coda).length;status(n?`Senza rete: ${n} ${n===1?'modifica':'modifiche'} in attesa`:'Salvato');
  })().finally(()=>{flushing=null});
@@ -1717,6 +1778,7 @@ $('bar').addEventListener('click',ev=>{
  $('cal').addEventListener('touchstart',ev=>{if(view!=='mese'||!ev.target.closest('.mg'))return;const t=ev.touches[0];sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
  $('cal').addEventListener('touchend',ev=>{if(!st)return;const t=ev.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;const ok=Date.now()-st<600&&Math.abs(dx)>60&&Math.abs(dy)<Math.abs(dx)*.6;st=0;if(!ok)return;
   const nm=Math.max(0,Math.min(MONTHS.length-1,month+(dx<0?1:-1)));if(nm===month)return;month=nm;selDay='';swipeDir=dx<0?1:-1;renderCal();swallow=Date.now()},{passive:true});}
+$('cal').addEventListener('touchstart',()=>{swallow=0},{passive:true,capture:true});
 $('cal').addEventListener('click',ev=>{if(Date.now()-swallow<400){ev.stopPropagation();return}},true);
 $('cal').addEventListener('click',ev=>{
  const s=ev.target.closest('[data-step]');if(s){month=Math.max(0,Math.min(MONTHS.length-1,month+ +s.dataset.step));renderCal();return}
@@ -1732,7 +1794,7 @@ document.addEventListener('click',ev=>{
  const sl=ev.target.closest('[data-slot]');if(sl){const[d,t]=sl.dataset.slot.split('|');openDlg(null,null,t?{kind:'evento',start:d,end:d,time:t,tend:pad(Math.min(23,hrs(t)+1))+':00',cat:'evento'}:{kind:'evento',start:d,end:d,cat:'evento'});return}
  const wh=ev.target.closest('#wx-here');if(wh){if(wx?.pos&&wx.pos.name!=='Vigevano'){wx={pos:{lat:45.317,lon:8.857,name:'Vigevano'}};loadWx(true);$('menu').hidden=true;return}if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{wx={pos:{lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),name:'Qui'}};loadWx(true);$('menu').hidden=true},()=>{$('m-wx').textContent='Posizione non disponibile: controlla i permessi'});return}
  const n=ev.target.closest('[data-new]');if(n){kind=n.dataset.new;openDlg(null,null,{kind});return}
- const b=ev.target.closest('[data-id]');if(b&&items[b.dataset.id]){if($('dlg').open)$('dlg').close();openDlg(items[b.dataset.id])}
+ const b=ev.target.closest('[data-id]');if(b&&items[b.dataset.id]){if($('dlg').open)$('dlg').close();(b.matches('.open')?openDlg:openScheda)(items[b.dataset.id])}
 });
 document.addEventListener('change',ev=>{
  const t=ev.target;
@@ -2132,7 +2194,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-goday]')
    if(k==='sp'){const x=spesa.items.find(i=>i.k===r.dataset.sp);if(!x)return;
     if(right)spOp([{op:'check',k:x.k,d:!x.d}]);else{spOp([{op:'del',k:x.k}]);toast('Tolto dalla spesa: <b>'+esc(x.t)+'</b>',()=>spOp([{op:'add',k:spKey(),t:x.t,q:x.q,c:x.c}]),null)}}
    else{const id=r.querySelector('[data-id]')?.dataset.id,e=items[id];if(!e)return;
-    if(right){save({...e,done:!e.done});if(!e.done)toast('Fatto: <b>'+esc(e.title)+'</b>',()=>save(e),null)}
+    if(right){const u=segna(e,!e.done);if(!e.done)toast('Fatto: <b>'+esc(e.title)+'</b>',u,null)}
     else{remove(e.id);toast('Tolto: <b>'+esc(e.title)+'</b>',()=>save(e),null)}}},180)});
  document.addEventListener('touchcancel',end);
  // la prima volta su Spesa o Da fare spiego il gesto
@@ -2193,7 +2255,7 @@ if('serviceWorker'in navigator){
  const hadSW=!!navigator.serviceWorker.controller;
  navigator.serviceWorker.register('/sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
  // versione nuova pronta: si ricarica quando non stai facendo niente (niente fogli aperti, niente voce)
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW)return;const go=()=>{const busyUI=$('dlg').open||!$('sheet').hidden||!$('menu').hidden||rx||spRec||listening;if(busyUI)return setTimeout(go,3000);location.reload()};setTimeout(go,800)});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW)return;const go=()=>{const busyUI=$('dlg').open||!$('sheet').hidden||!$('menu').hidden||!$('scheda').hidden||rx||spRec||listening;if(busyUI)return setTimeout(go,3000);location.reload()};setTimeout(go,800)});
 }
 // chi è già entrato: i dati partono subito, tutti insieme, senza aspettare /api/stato
 const early=auth?.who?(me=auth.who,load()):null;if(early)early.catch(()=>{});
