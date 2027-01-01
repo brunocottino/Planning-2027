@@ -21,6 +21,15 @@ function clean(v, by) {
     Object.assign(o, { start: v.start, end: v.end < v.start ? v.start : v.end, cat: s(v.cat, 20) || "evento" });
     if (TIME.test(v.time)) { o.time = v.time; if (TIME.test(v.tend) && (v.tend > v.time || o.end > o.start)) o.tend = v.tend; }
     if (s(v.place, 80).trim()) o.place = s(v.place, 80).trim();
+    // allenamento: sport, minuti, km, com'è andata, fatto
+    if (o.cat === "sport" && v.sport && typeof v.sport === "object") {
+      const p = v.sport, n = (x, m, d) => (Number.isFinite(+x) && +x > 0 && +x <= m ? +(+x).toFixed(d) : 0);
+      o.sport = { s: s(p.s, 20) || "altro" };
+      if (p.ok) o.sport.ok = true;
+      if (n(p.min, 1440, 0)) o.sport.min = n(p.min, 1440, 0);
+      if (n(p.km, 2000, 2)) o.sport.km = n(p.km, 2000, 2);
+      if (n(p.v, 3, 0)) o.sport.v = n(p.v, 3, 0);
+    }
     const g = v.geo;
     if (g && Number.isFinite(g.lat) && Number.isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180) o.geo = { lat: +g.lat.toFixed(4), lon: +g.lon.toFixed(4), cc: s(g.cc, 2), n: s(g.n, 60), q: s(g.q, 80) };
   } else o.date = DATE.test(v.date) ? v.date : "";
