@@ -303,6 +303,16 @@ Rispondi SOLO con JSON: {"aggiungi":["..."],"togli":["..."]}.`;
 }
 
 // quello che c'è già: serve per correggere i nomi e per "sposta", "cancella", "fatto", "togli"
+// prodotti che la pagina non conosce (marche, novità): a quale reparto appartengono
+async function repartiDi(env, voci, reparti) {
+  const sys = `Sei un commesso di un supermercato italiano (Esselunga). Per ogni prodotto scegli il reparto in cui si trova, solo tra questi: ${reparti.join("; ")}.
+Guarda che prodotto è davvero, anche se è una marca o è scritto male dalla dettatura. Usa "Altro" solo se non si capisce.
+Rispondi SOLO con JSON: {"reparti":["..."]}, un reparto per prodotto, nello stesso ordine.`;
+  let o = textOf(await env.AI.run(MODEL, { instructions: sys, input: voci.map((v, i) => i + 1 + ". " + v).join("\n"), reasoning: { effort: "low" } }));
+  if (typeof o === "string") { const x = o.match(/\{[\s\S]*\}/); o = x ? JSON.parse(x[0]) : null; }
+  const r = Array.isArray(o?.reparti) ? o.reparti : [];
+  return r.length === voci.length ? r.map(x => (reparti.includes(x) ? x : "Altro")) : [];
+}
 function contesto(items, spesa, today) {
   const lim = new Date(Date.parse(today + "T12:00:00Z") + 75 * 864e5).toISOString().slice(0, 10);
   const from = new Date(Date.parse(today + "T12:00:00Z") - 7 * 864e5).toISOString().slice(0, 10);
@@ -427,6 +437,14 @@ export default {
       } catch (e) {
         return json({ error: "non disponibile" }, 503);
       }
+    }
+    if (u.pathname === "/api/reparti" && request.method === "POST") {
+      if (!env.AI) return json({ error: "non disponibile" }, 501);
+      const b = await request.json().catch(() => ({})), L = (a, n, m) => (Array.isArray(a) ? a.slice(0, n).map(v => String(v).replace(/\s+/g, " ").slice(0, m)) : []);
+      const voci = L(b.voci, 20, 80), reparti = L(b.reparti, 25, 40);
+      if (!voci.length || !reparti.length) return json({ reparti: [] });
+      try { return json({ reparti: await Promise.race([repartiDi(env, voci, reparti), new Promise((_, no) => setTimeout(() => no(new Error("lento")), 15000))]) }); }
+      catch { return json({ error: "non disponibile" }, 503); }
     }
     if (u.pathname === "/api/capisci" && request.method === "POST") {
       if (!env.AI) return json({ error: "non attivo" }, 501);
