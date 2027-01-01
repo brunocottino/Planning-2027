@@ -88,7 +88,7 @@ main{padding:18px 0 40px}
 .mc{min-height:92px;border:0;border-radius:8px;background:var(--bg);padding:4px;text-align:start;display:flex;flex-direction:column;gap:2px;overflow:hidden}
 .mc.hol{background:var(--hol)}.mc.today{box-shadow:inset 0 0 0 2px var(--ink)}.mc.sel{box-shadow:inset 0 0 0 3px var(--band)}.mc.today b{background:var(--ink);color:var(--bg);border-radius:10px;padding:0 6px;align-self:start}
 .seld{margin-top:12px}
-.mc b{font-size:13px}.mc.we b{color:var(--mute)}
+.mc b{font-size:13px}.mc.we b{color:color-mix(in srgb,var(--ink) 72%,var(--mute))}
 .mc span{font-size:11px;line-height:1.25;border-radius:4px;padding:1px 4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mc span.k{background:none;color:var(--red);padding:0;font-weight:600}
 @media(max-width:600px){.mc span{font-size:0;padding:0}}
@@ -538,7 +538,7 @@ input[type=checkbox]:checked{background-color:#0b8f86}.sprow.d .ck{background:#0
 .vuoto{display:grid;justify-items:center;text-align:center;gap:6px;padding:44px 24px;color:var(--mute);grid-column:1/-1}
 .vuoto svg{width:150px;color:var(--band);margin-bottom:14px}.vuoto b{font:700 21px var(--fh);color:var(--ink)}.vuoto span{max-width:290px}
 /* mese più arioso: niente caselle grigie */
-@media(max-width:600px){.mc{background:none!important}.mc.sel{background:var(--fill)!important}.mc.today b{border-radius:50%;width:30px;height:30px;padding:0;display:grid;place-items:center;justify-self:center;margin-block:-3px}}
+@media(max-width:600px){.mc{background:none!important}.mc.sel{background:var(--fill)!important}.mc.today b{border-radius:50%;width:30px;height:30px;padding:0;display:grid;place-items:center;justify-self:center}}
 .sprow{column-gap:9px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.seg,.kinds) button[aria-pressed=true]{background:#2d4270}}
 nav a[aria-current=page],:root[data-theme=dark] nav a[aria-current=page]{color:var(--band)}
@@ -615,6 +615,10 @@ input[type=checkbox]:not(:checked){border-color:light-dark(#b6c4d3,#4d6088)}
 .spo-t{display:grid;gap:10px}.spo-t small{display:block;color:var(--mute);font-size:14px}.spo-t b{font:600 17px/1.35 var(--fh)}
 .spo-s.ex{grid-template-columns:minmax(0,1fr) auto}.spo-cop{width:100%;min-height:48px;margin-top:10px;border:0;border-radius:24px;background:var(--bg);color:var(--band);font-weight:600;font-size:15px}
 .piu.si{display:block;text-align:start;line-height:1.3}.spf-r.due{display:grid;grid-template-columns:1fr 1fr}.spf textarea{min-height:84px}
+.spo-k{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(3,1fr);overflow:visible;margin:0;padding:0}
+.spf-r #spo-ris{flex:1;min-width:120px;min-height:44px;margin:0}
+.leg{display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px 4px 2px;font-size:13px;color:var(--mute)}.leg span{display:inline-flex;align-items:center;gap:7px}.leg i{width:9px;height:9px;border-radius:5px;flex:none}.leg i.l{width:20px;height:6px;border-radius:3px}.leg i.td{box-shadow:inset 0 0 0 2px var(--mute)}.leg i.nt{background:var(--mute)}
+.mc span.vu{display:none}
 /* agenda: mese */
 .mvh h3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:clamp(19px,5.8vw,24px)}
 .seld{scroll-margin-bottom:120px}
@@ -635,16 +639,17 @@ input[type=checkbox]:not(:checked){border-color:light-dark(#b6c4d3,#4d6088)}
 .seld .dch{padding-inline-end:40px}
 .it .tt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media(max-width:600px){
- .mg{gap:2px}
- .mc{min-height:58px;padding:5px 3px 4px;gap:3px;align-items:stretch}
- .mc b{font-size:15px;font-weight:600;text-align:center;align-self:center;min-width:26px;height:26px;line-height:26px;border-radius:13px}
+ .mg{gap:4px 0}
+ .mc{min-height:64px;padding:4px 3px 5px;gap:4px;align-items:stretch}
+ .mc b{font-size:15px;font-weight:600;text-align:center;align-self:center;width:30px;height:30px;line-height:30px;border-radius:15px}
  .mc.today b{padding:0}
  .mc span.sg,.mc span.k,.mc span.x{display:none}
- .mc span.mu{height:4px;margin-top:0}
- .mc .dots{display:flex;justify-content:center;gap:3px;margin-top:auto;min-height:6px;align-items:center}
- .mc .dots i{width:6px;height:6px;border-radius:3px;flex:none}
- .mc .dots i.td{background:none;box-shadow:inset 0 0 0 1.5px var(--mute)}
- .mc .dots i.td.late{box-shadow:inset 0 0 0 1.5px var(--red)}
+ .mc{overflow:visible!important;border-radius:14px!important}.mc span.mu,.mc span.vu{display:block;height:6px;margin:0;flex:none}.mc span.mu{border-radius:0}.mc span.mu:not(.s){margin-inline-start:-4px}.mc span.mu:not(.e){margin-inline-end:-4px}.mc span.mu.s{border-radius:3px 0 0 3px;margin-inline-start:5px}.mc span.mu.e{border-radius:0 3px 3px 0;margin-inline-end:5px}.mc span.mu.s.e{border-radius:3px}
+ .mc.ieri b{opacity:.6}
+ .mc .dots{display:flex;justify-content:center;gap:4px;margin-top:1px;min-height:8px;align-items:center}
+ .mc .dots i{width:8px;height:8px;border-radius:4px;flex:none}
+ .mc .dots i.td{background:none;box-shadow:inset 0 0 0 2px var(--mute)}
+ .mc .dots i.td.late{box-shadow:inset 0 0 0 2px var(--red)}
  .mc .dots i.nt{background:var(--mute)}
  .mc .dots u{text-decoration:none;font:700 9px/6px var(--fb);color:var(--mute)}
  .mc.sel{box-shadow:inset 0 0 0 2px var(--band)}
@@ -944,21 +949,27 @@ function renderMonth(){
  const[y,m]=MONTHS[month],first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
  let h=`<div class="mv"><div class="mvh"><button data-step="-1" aria-label="Mese precedente" ${month===0?'disabled':''}>‹</button><h3>${MESI[m]} ${y}${today.slice(0,7)!==y+'-'+pad(m+1)?'<button type="button" class="tday" data-today>Oggi</button>':''}</h3><button data-step="1" aria-label="Mese successivo" ${month===MONTHS.length-1?'disabled':''}>›</button></div><div class="mg">${GG.map(g=>`<div class="dn">${g}</div>`).join('')}${'<div></div>'.repeat(first)}`;
  const curM=y+'-'+pad(m+1);
+ let cor=new Map(),nCor=0;const usate=new Map();
  for(let d=1;d<=n;d++){
   const k=iso(y,m,d),wd=(first+d-1)%7,ho=holAt(k),ev=evShow(k),ot=datedOn(k).filter(e=>!(e.kind==='scadenza'&&e.done));
+  ev.forEach(e=>usate.set(catOf(e.cat).id,(usate.get(catOf(e.cat).id)||0)|(e.start===e.end?1:2)));ot.forEach(e=>usate.set(e.kind==='scadenza'?'_td':'_nt',1));
   const lst=[...ev].sort((a,b)=>(b.end>b.start)-(a.end>a.start)||a.start.localeCompare(b.start)||String(a.id).localeCompare(String(b.id)));
-  const bars=lst.filter(e=>e.start!==e.end),one=lst.filter(e=>e.start===e.end);
+  // ogni periodo tiene la stessa riga per tutta la settimana, così la linea non salta
+  if(wd===0||d===1){const a=dstr(dnum(k)-wd),z=dstr(dnum(k)-wd+6);cor=[];const visti=new Set();for(let i=0;i<7;i++)evShow(dstr(dnum(a)+i)).forEach(e=>{if(e.start!==e.end&&!visti.has(e.id)){visti.add(e.id);cor.push(e)}});cor.sort((p,q)=>p.start.localeCompare(q.start)||q.end.localeCompare(p.end));const fine=[];cor=cor.map(e=>{let c=fine.findIndex(f=>f<e.start);if(c<0)c=fine.length;fine[c]=e.end;return[e.id,c]});nCor=Math.min(2,fine.length);cor=new Map(cor)}
+  const bars=lst.filter(e=>e.start!==e.end).sort((a,b)=>(cor.get(a.id)??9)-(cor.get(b.id)??9)),one=lst.filter(e=>e.start===e.end);
   // su schermo largo: etichette; sul telefono: al massimo 2 barre per i periodi e dei puntini per il resto
   const lab=e=>{const mu=e.start!==e.end,st=e.start===k,en=e.end===k,show=!mu||st||wd===0||d===1;return `<span class="${mu?'mu'+(st?' s':'')+(en?' e':''):'sg'}" style="background:${catOf(e.cat).c}">${show?(e.time&&st?e.time+' ':'')+esc(e.title):'&nbsp;'}</span>`};
   const dots=[...one.map(e=>`<i style="background:${catOf(e.cat).c}"></i>`),...ot.map(e=>`<i class="${e.kind==='scadenza'?(e.date<today?'td late':'td'):'nt'}"></i>`)];
-  const more=bars.length>2?bars.length-2:0;
+  const more=bars.filter(e=>(cor.get(e.id)??9)>1).length;
   const tip=[ho?.title,...lst.map(e=>e.title),...ot.map(e=>e.title)].filter(Boolean);
-  h+=`<button class="mc ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''} ${k===selDay?'sel':''}" data-day="${k}" aria-pressed="${k===selDay}" aria-label="${d} ${MESI[m]}${tip.length?': '+esc(tip.join(', ')):''}"><b>${d}</b>`
-   +bars.map((e,i)=>lab(e).replace('<span class="','<span class="'+(i>1?'x ':''))).join('')+one.map(lab).join('')
+  h+=`<button class="mc ${k<today?'ieri':''} ${wd>4?'we':''} ${ho?'hol':''} ${k===today?'today':''} ${k===selDay?'sel':''}" data-day="${k}" aria-pressed="${k===selDay}" aria-label="${d} ${MESI[m]}${tip.length?': '+esc(tip.join(', ')):''}"><b>${d}</b>`
+   +(()=>{let o='',c=0;for(const e of bars){const q=cor.get(e.id)??9;if(q<2)for(;c<q;c++)o+='<span class="vu"></span>';o+=lab(e).replace('<span class="','<span class="'+(q>1?'x ':''));if(q<2)c++}for(;c<nCor;c++)o+='<span class="vu"></span>';return o})()+one.map(lab).join('')
    +(ho?`<span class="k hl">${esc(ho.title)}</span>`:'')+ot.map(e=>`<span class="k">${e.kind==='scadenza'?'☐ ':''}${esc(e.title)}</span>`).join('')
    +(dots.length||more?`<em class="dots">${dots.slice(0,4).join('')}${dots.length>4||more?'<u>+</u>':''}</em>`:'')+'</button>';
  }
  h+='</div>';
+ // cosa vogliono dire i colori di questo mese
+ if(usate.size)h+=`<div class="leg">${CATS.filter(c=>usate.has(c.id)).map(c=>`<span><i class="${usate.get(c.id)&2?'l':''}" style="background:${c.c}"></i>${({evento:'Eventi',salute:'Visite',scuola:'Scuola',commissioni:'Commissioni',viaggio:'Viaggi'})[c.id]||c.name}</span>`).join('')}${usate.has('_td')?'<span><i class="td"></i>Da fare</span>':''}${usate.has('_nt')?'<span><i class="nt"></i>Note</span>':''}</div>`;
  const sd0=selDay&&selDay.slice(0,7)===curM?selDay:'';
  if(sd0)h+=`<div class="seld ${sd0===today||sd0===dstr(dnum(today)+1)?'':'nd'}"><button type="button" class="seldx" data-unsel aria-label="Chiudi">✕</button>${dayCard(dnum(sd0),sd0===today?'Oggi':sd0===dstr(dnum(today)+1)?'Domani':longDate(sd0).replace(/^./,c=>c.toUpperCase()))}${dayList(sd0).length||sd0===today?`<button type="button" class="addday" data-slot="${sd0}|">+ Aggiungi in questo giorno</button>`:''}</div>`;
  // i periodi del mese spiegati sotto la griglia
@@ -994,13 +1005,16 @@ const SPORT=[
  ['nuoto','Nuoto','🏊',/\b(nuot\w*|piscina|vasche)\b/,1],['corsa','Corsa','🏃',/\b(corsa|ho corso|abbiamo corso|ha corso|jogging|running|correre|corsetta)\b/,1],['camminata','Camminata','🚶',/\b(camminat\w*|passeggiat\w*|trekking|escursion\w*)\b/,1],
  ['bici','Bici','🚴',/\b(bici\w*|pedalat\w*|cyclette|spinning|mtb|mountain bike)\b/,1],['sci','Sci','⛷️',/\b(sci|sciat\w*|sciare|sciata)\b/,1],['snowboard','Snowboard','🏂',/\bsnowboard\b/,0],['ciaspole','Ciaspole','🥾',/\b(ciaspol\w*|racchette da neve)\b/,1],['slittino','Slittino','🛷',/\b(slittin\w*|slitta|bob)\b/,0],
  ['palestra','Palestra','🏋️',/\b(palestra|pesi|allenament\w*|allenat\w*)\b/,0],['crossfit','CrossFit','💪',/\b(cross ?fit|wod)\b/,0],['yoga','Yoga e pilates','🧘',/\b(yoga|pilates|stretching)\b/,0],
- ['padel','Padel e tennis','🎾',/\b(padel|paddle|tennis)\b/,0],['calcio','Calcio','⚽',/\b(calcio|calcetto)\b/,0],['basket','Basket e pallavolo','🏀',/\b(basket|pallacanestro|pallavolo|volley)\b/,0],['danza','Danza e ginnastica','🤸',/\b(danza|ballet\w*|ballo|ginnastica)\b/,0],['pattini','Pattinaggio','⛸️',/\b(pattin\w*)\b/,0],['altro','Altro','🏅',/$^/,1]
+ ['padel','Padel','🎾',/\b(padel|paddle|paddel|padle)\b/,0],['golf','Golf','⛳',/\b(golf|buche)\b/,0],['tennis','Tennis','🎾',/\btennis\b/,0],['calcio','Calcio','⚽',/\b(calcio|calcetto)\b/,0],['basket','Basket e pallavolo','🏀',/\b(basket|pallacanestro|pallavolo|volley)\b/,0],['danza','Danza e ginnastica','🤸',/\b(danza|ballet\w*|ballo|ginnastica)\b/,0],['pattini','Pattinaggio','⛸️',/\b(pattin\w*)\b/,0],['altro','Altro','🏅',/$^/,1]
 ].map(([id,n,e,re,km])=>({id,n,e,re,km}));
+// gli sport di ognuno, in ordine: gli altri restano sotto "Altri sport"
+const MIEI={Bruno:['padel','crossfit','nuoto','sci','golf']};
+const gara=s=>['padel','tennis','calcio','basket'].includes(s);
 const spoOf=e=>e.cat==='sport'&&(SPORT.find(s=>s.id===e.sport?.s)||SPORT.find(s=>s.re.test((e.title||'').toLowerCase())))||SPORT.at(-1);
 const nIt=(x,d=1)=>(+x).toLocaleString('it-IT',{maximumFractionDigits:d});
 const durS=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+pad(m%60):'');
 const SENT=[['😮‍💨','Dura'],['🙂','Bene'],['💪','Alla grande']];
-const sMeta=e=>{const s=e.sport||{};return[s.min?durS(s.min):'',s.km?nIt(s.km,2)+' km':'',s.v?SENT[s.v-1][0]+' '+SENT[s.v-1][1]:''].filter(Boolean).join(' · ')};
+const sMeta=e=>{const s=e.sport||{};return[s.esi?(s.esi===1?'Vinta':'Persa')+(s.ris?' '+s.ris:''):s.ris||'',s.colp?s.colp+' colpi'+(s.buc?' in '+s.buc+' buche':''):s.buc?s.buc+' buche':'',s.min?durS(s.min):'',s.km?nIt(s.km,2)+' km':'',s.v?SENT[s.v-1][0]+' '+SENT[s.v-1][1]:''].filter(Boolean).join(' · ')};
 const spoFatti=()=>ofKind('evento').filter(e=>e.cat==='sport'&&e.sport?.ok).sort((a,b)=>b.start.localeCompare(a.start)||(b.at||0)-(a.at||0));
 const LSO='planning2027-obiettivo';let obi={};try{obi=JSON.parse(localStorage.getItem(LSO)||'{}')||{}}catch{}
 let spoChi='',spoF='';
@@ -1012,13 +1026,13 @@ function renderSport(){
  const prog=ofKind('evento').filter(e=>e.cat==='sport'&&!e.sport?.ok&&(e.who===spoChi||(e.who||'Famiglia')==='Famiglia')&&(!spoF||spoOf(e).id===spoF)&&dnum(e.end)>=t0-7&&dnum(e.start)<=t0+30).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,6);
  const C=2*Math.PI*30,pc=Math.min(1,w.length/ob);
  let h=`<div class="spo"><div class="spo-h"><div class="seg" role="group" aria-label="Di chi">${chi.map(c=>`<button type="button" data-spochi="${c}" aria-pressed="${c===spoChi}">${c}</button>`).join('')}</div><button type="button" class="add" data-sponew>+ ${spoF?SPORT.find(x=>x.id===spoF).n:'Sport'}</button></div>`;
- const mio=e=>e.who===spoChi||(e.who||'Famiglia')==='Famiglia',ci=new Set(['camminata','nuoto',...ofKind('evento').filter(e=>e.cat==='sport'&&mio(e)).map(e=>spoOf(e).id)]);if(spoF&&!ci.has(spoF))spoF='';
- h+=`<div class="spo-f">${[['','','Tutti'],...SPORT.filter(x=>ci.has(x.id)).map(x=>[x.id,x.e,x.n])].map(([id,ic,n])=>`<button type="button" data-spof="${id}" aria-pressed="${id===spoF}">${ic?`<i aria-hidden="true">${ic}</i>`:''}${n}</button>`).join('')}</div>`;
+ const mio=e=>e.who===spoChi||(e.who||'Famiglia')==='Famiglia',ci=new Set([...(MIEI[spoChi]||['nuoto','sci']),...ofKind('evento').filter(e=>e.cat==='sport'&&mio(e)).map(e=>spoOf(e).id)]);if(spoF&&!ci.has(spoF))spoF='';
+ h+=`<div class="spo-f">${[['','','Tutti'],...[...ci].map(i=>SPORT.find(x=>x.id===i)).map(x=>[x.id,x.e,x.n])].map(([id,ic,n])=>`<button type="button" data-spof="${id}" aria-pressed="${id===spoF}">${ic?`<i aria-hidden="true">${ic}</i>`:''}${n}</button>`).join('')}</div>`;
  if(!spoF)h+=`<section class="spo-c"><div class="spo-w"><svg viewBox="0 0 72 72" role="img" aria-label="${w.length} su ${ob}"><circle cx="36" cy="36" r="30" class="g"/>${w.length?`<circle cx="36" cy="36" r="30" class="v" stroke-dasharray="${C*pc} ${C}"/>`:''}<text x="36" y="44">${w.length}</text></svg><div><h3>Questa settimana</h3><p>${w.length>=ob?'Obiettivo raggiunto':`${ob-w.length===1?'Ne manca 1':`Ne mancano ${ob-w.length}`} all'obiettivo`}</p><p class="mu2">${[mm?durS(mm):'',sum(w,'km')?nIt(sum(w,'km'))+' km':'',pm&&mm?(mm>=pm?'+':'−')+durS(Math.abs(mm-pm))+' sulla scorsa':''].filter(Boolean).join(' · ')||'Ancora niente registrato'}</p></div></div>`
   +`<div class="spo-g">${Array.from({length:7},(_,i)=>{const n=l0+i,x=L.filter(e=>dnum(e.start)===n);return `<div class="${n===t0?'oggi':''}${x.length?' si':''}"><small>${'LMMGVSD'[i]}</small><span>${x.length?spoOf(x[0]).e:''}</span></div>`}).join('')}</div>`
   +`<div class="spo-o"><span>Obiettivo: <b>${ob===1?'1 volta':ob+' volte'}</b> a settimana</span><button type="button" data-obi="-1" aria-label="Meno" ${ob<=1?'disabled':''}>−</button><button type="button" data-obi="1" aria-label="Più" ${ob>=7?'disabled':''}>+</button></div></section>`;
  if(prog.length)h+=`<section class="spo-c"><h3>In programma</h3>${prog.map(e=>`<div class="spo-p"><button type="button" class="spo-r" data-id="${esc(e.id)}"><span class="em">${spoOf(e).e}</span><span><b>${esc(e.title)}</b><small>${e.start===today?'Oggi':sdate(e.start).replace(/^./,c=>c.toUpperCase())}${e.time?' · '+e.time:''}${sMeta(e)?' · '+sMeta(e):''}${e.who&&e.who!==spoChi?' · '+esc(e.who):''}</small></span></button>${e.start<=today?`<button type="button" class="ok" data-spok="${esc(e.id)}">Fatto</button>`:''}</div>`).join('')}</section>`;
- if(!L.length)h+=`<div class="vuoto">${ART}<b>Si comincia da qui</b><span>Tocca "+ Sport", oppure di' "ho nuotato 40 minuti". Qui vedrai settimane, totali e record.</span></div>`;
+ if(!L.length)h+=`<div class="vuoto">${ART}<b>Si comincia da qui</b><span>Tocca "+ Sport", oppure di' "ho giocato a padel un'ora e mezza". Qui vedrai settimane, totali e record.</span></div>`;
  else{
   const mese=L.filter(e=>e.start.slice(0,7)===today.slice(0,7)),rg=l=>[l.length===1?'1 volta':l.length+' volte',sum(l,'min')?durS(sum(l,'min')):'',sum(l,'km')?nIt(sum(l,'km'))+' km':'',sum(l,'dis')?nIt(sum(l,'dis'))+' m di dislivello':'',sum(l,'passi')?nIt(sum(l,'passi'))+' passi':''].filter(Boolean).join(' · ');
   if(spoF)h+=`<section class="spo-c spo-t"><div><small>Questo mese</small><b>${mese.length?rg(mese):'Ancora niente'}</b></div><div><small>In tutto</small><b>${rg(L)}</b></div></section>`;
@@ -1027,8 +1041,11 @@ function renderSport(){
   const per={};L.forEach(e=>{const s=spoOf(e),k=s.id==='altro'?'altro:'+e.title:s.id;(per[k]=per[k]||{s,n:s.id==='altro'?e.title:s.n,l:[]}).l.push(e)});
   h+=`<section class="spo-c"><h3>Progressi</h3>${Object.values(per).sort((a,b)=>b.l.length-a.l.length).map(({s,n,l})=>{
    const k=l.filter(e=>e.sport.km).length>=l.length/2&&l.some(e=>e.sport.km)?'km':'min',v=l.map(e=>+e.sport[k]||0),f=x=>k==='km'?nIt(x,2)+' km':durS(x),best=Math.max(...v),d=l.length>1&&v[0]&&v[1]?Math.round((v[0]-v[1])*100)/100:0;
+   const go=s.id==='golf'&&l.filter(e=>e.sport.colp);if(go&&go.length){const b=go[0].sport.buc||18,z=go.filter(e=>(e.sport.buc||18)===b).map(e=>e.sport.colp),dd=z[1]?z[0]-z[1]:0;
+    return `<div class="spo-s"><span class="em">${s.e}</span><div><b>${esc(n)}</b><small>${l.length===1?'1 volta':l.length+' volte'}${sum(l,'min')?' · '+durS(sum(l,'min')):''}</small><small>Record su ${b} buche: <b>${Math.min(...z)} colpi</b></small></div><div class="u"><b>${z[0]} colpi</b><small class="${dd<0?'su':''}">${dd?(dd<0?'▼ −':'▲ +')+Math.abs(dd):z[1]?'come prima':'ultima volta'}</small></div></div>`}
+   const ga=l.filter(e=>e.sport.esi),vi=ga.filter(e=>e.sport.esi===1).length;
    const al=e=>e.sport.min&&e.sport.km?e.sport.min/e.sport.km:0,p0=['corsa','camminata','nuoto'].includes(s.id)?al(l[0]):0,pp=x=>s.id==='nuoto'?Math.floor(x/10)+"'"+pad(Math.round(x/10%1*60)%60)+'" ogni 100 m':Math.floor(x)+"'"+pad(Math.round(x%1*60)%60)+'" al km';
-   return `<div class="spo-s"><span class="em">${s.e}</span><div><b>${esc(n)}</b><small>${l.length===1?'1 volta':l.length+' volte'}${sum(l,'min')?' · '+durS(sum(l,'min')):''}${sum(l,'km')?' · '+nIt(sum(l,'km'))+' km':''}</small>${best?`<small>Record: <b>${f(best)}</b>${p0?' · ultimo passo '+pp(p0):''}</small>`:''}</div>${v[0]?`<div class="u"><b>${f(v[0])}</b><small class="${d>0?'su':''}">${d?(d>0?'▲ +':'▼ −')+f(Math.abs(d)):l.length>1&&v[1]?'come prima':'ultima volta'}</small></div>`:''}</div>`}).join('')}</section>`;
+   return `<div class="spo-s"><span class="em">${s.e}</span><div><b>${esc(n)}</b><small>${l.length===1?'1 volta':l.length+' volte'}${sum(l,'min')?' · '+durS(sum(l,'min')):''}${sum(l,'km')?' · '+nIt(sum(l,'km'))+' km':''}</small>${ga.length?`<small><b>${vi}</b> ${vi===1?'vinta':'vinte'} su ${ga.length}</small>`:''}${best?`<small>Record: <b>${f(best)}</b>${p0?' · ultimo passo '+pp(p0):''}</small>`:''}</div>${v[0]?`<div class="u"><b>${f(v[0])}</b><small class="${d>0?'su':''}">${d?(d>0?'▲ +':'▼ −')+f(Math.abs(d)):l.length>1&&v[1]?'come prima':'ultima volta'}</small></div>`:''}</div>`}).join('')}</section>`;
   // palestra: i chili per esercizio
   const exs={};L.forEach(e=>(e.sport.ex||[]).forEach(x=>{if(x.kg)(exs[fold(x.n)]=exs[fold(x.n)]||[]).push(x)}));const exl=Object.values(exs);
   if(exl.length)h+=`<section class="spo-c"><h3>Esercizi</h3>${exl.map(l=>{const d=l[1]?Math.round((l[0].kg-l[1].kg)*10)/10:0;return `<div class="spo-s ex"><div><b>${esc(l[0].n)}</b><small>${l[0].s}x${l[0].r} · record ${nIt(Math.max(...l.map(x=>x.kg)))} kg</small></div><div class="u"><b>${nIt(l[0].kg)} kg</b><small class="${d>0?'su':''}">${d?(d>0?'▲ +':'▼ −')+nIt(Math.abs(d))+' kg':l[1]?'come prima':'ultima volta'}</small></div></div>`}).join('')}</section>`;
@@ -1037,32 +1054,33 @@ function renderSport(){
  return h+'</div>';
 }
 // dati in più, diversi per sport: numeri puliti, così si possono confrontare nel tempo
-const DATI={vas:['Vasche',2000],lun:['Vasca lunga (m)',100],dis:['Dislivello (m)',9000],passi:['Passi',200000],pis:['Piste',200],bpm:['Battito medio',230],kcal:['Calorie',9999]};
-const datiDi=s=>({nuoto:['vas','lun'],corsa:['dis'],camminata:['dis','passi'],ciaspole:['dis','passi'],bici:['dis'],sci:['pis','dis']}[s]||[]).concat(['bpm','kcal']);
+const DATI={vas:['Vasche',2000],lun:['Vasca lunga (m)',100],dis:['Dislivello (m)',9000],passi:['Passi',200000],pis:['Piste',200],buc:['Buche',54],colp:['Colpi',300],bpm:['Battito medio',230],kcal:['Calorie',9999]};
+const datiDi=s=>({nuoto:['vas','lun'],corsa:['dis'],camminata:['dis','passi'],ciaspole:['dis','passi'],bici:['dis'],sci:['pis','dis'],golf:['buc','colp']}[s]||[]).concat(['bpm','kcal']);
 const pesi=s=>s==='palestra'||s==='crossfit';
 // "Panca 4x8 40 kg" diventa esercizio, serie, ripetizioni, chili
 const exDa=t=>t.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30).map(x=>{const m=x.match(/^(.+?)[\s:,]+(\d{1,2})\s*[x×*]\s*(\d{1,3})(?:\s*(?:da|a|con|@)?\s*(\d{1,3}(?:[.,]\d+)?)\s*(?:kg|chili)?)?\s*$/i);return m?{n:m[1].slice(0,40),s:+m[2],r:+m[3],...(m[4]?{kg:parseFloat(m[4].replace(',','.'))}:{})}:{n:x.slice(0,40)}});
 const exA=e=>e.n+(e.s?` ${e.s}x${e.r}`:'')+(e.kg?` ${nIt(e.kg)} kg`:'');
-const sPiu=e=>{const s=e.sport||{};return[...Object.keys(DATI).filter(k=>s[k]&&k!=='lun').map(k=>k==='bpm'?s[k]+' battiti':k==='kcal'?s[k]+' kcal':k==='dis'?s[k]+' m di dislivello':nIt(s[k])+' '+DATI[k][0].toLowerCase()),...(s.ex||[]).map(exA)]};
+const sPiu=e=>{const s=e.sport||{};return[...Object.keys(DATI).filter(k=>s[k]&&!['lun','buc','colp'].includes(k)).map(k=>k==='bpm'?s[k]+' battiti':k==='kcal'?s[k]+' kcal':k==='dis'?s[k]+' m di dislivello':nIt(s[k])+' '+DATI[k][0].toLowerCase()),...(s.ex||[]).map(exA)]};
 // scheda per registrare: nuova, da un impegno già in agenda, o da correggere. fare=true: si sta segnando com'è andata
 let spoEd=null;
 function openSport(e,pre,fare){
- spoEd=e||null;const o=e?.sport||{},usati=[...new Set(spoFatti().filter(x=>x.who===(spoChi||me)).map(x=>spoOf(x).id))],ord=[...SPORT].sort((a,b)=>(usati.indexOf(a.id)+1||99)-(usati.indexOf(b.id)+1||99));
- const st={s:e?spoOf(e).id:pre||usati[0]||'',who:e?.who||(spoChi||me),d:fare&&e.start>today?today:e?.start||today,ok:e?!!(o.ok||fare):true,min:o.min||'',km:o.km||'',v:o.v||0,rip:1,
+ spoEd=e||null;const o=e?.sport||{},usati=[...new Set([...(MIEI[spoChi||me]||[]),...spoFatti().filter(x=>x.who===(spoChi||me)).map(x=>spoOf(x).id)])],ord=[...SPORT].sort((a,b)=>(usati.indexOf(a.id)+1||99)-(usati.indexOf(b.id)+1||99));let tutti=usati.length<3;
+ const st={s:e?spoOf(e).id:pre||'',esi:o.esi||0,ris:o.ris||'',who:e?.who||(spoChi||me),d:fare&&e.start>today?today:e?.start||today,ok:e?!!(o.ok||fare):true,min:o.min||'',km:o.km||'',v:o.v||0,rip:1,
   t:e&&(spoOf(e).id==='altro'||e.title!==spoOf(e).n)?e.title:'',x:e?.text||'',ora:e?.time||'',dove:e?.place||'',ex:(o.ex||[]).map(exA).join('\n')};
  Object.keys(DATI).forEach(k=>st[k]=o[k]||'');let piu=Object.keys(DATI).some(k=>o[k])||!!e?.place;
  const chi=[...new Set([me,'Lea','Famiglia',st.who])].filter(Boolean),num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return x>0?Math.round(x*100)/100:''};
  const draw=()=>{const s=SPORT.find(x=>x.id===st.s),ie=dstr(dnum(today)-1),dom=dstr(dnum(today)+1);if(st.d>today)st.ok=false;else if(st.d<today)st.ok=true;const B=(k,v,l,on)=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
-  $('sch').innerHTML=`<form id="spof" class="dlg spf"><h3 id="sch-t">${!e?'Che sport?':fare?'Com\'è andata?':'Modifica'}</h3><div class="spo-k">${ord.map(x=>B('s',x.id,`<i aria-hidden="true">${x.e}</i>${x.n}`,x.id===st.s)).join('')}</div>`
+  $('sch').innerHTML=`<form id="spof" class="dlg spf"><h3 id="sch-t">${!e?'Che sport?':fare?'Com\'è andata?':'Modifica'}</h3><div class="spo-k">${ord.filter(x=>tutti||usati.includes(x.id)||x.id===st.s).map(x=>B('s',x.id,`<i aria-hidden="true">${x.e}</i>${x.n}`,x.id===st.s)).join('')}${tutti?'':'<button type="button" data-k="tutti"><i aria-hidden="true">🏅</i>Altri sport</button>'}</div>`
   +(st.s==='altro'||st.t?`<label>Nome<input id="spo-t" data-f="t" maxlength="60" ${st.s==='altro'?'required':''} value="${esc(st.t)}"></label>`:'')
   +`<div class="spf-l">Quando</div><div class="spf-r">${B('d',ie,'Ieri',st.d===ie)}${B('d',today,'Oggi',st.d===today)}${B('d',dom,'Domani',st.d===dom)}<input type="date" id="spo-d" aria-label="Altro giorno" value="${st.d}"></div>`
   +(st.d===today?`<div class="spf-r due">${B('ok','1','Già fatto',st.ok)}${B('ok','','In programma',!st.ok)}</div>`:'')
   +`<div class="spf-l">${st.ok?'Quanto':'Quanto vuoi farne (facoltativo)'}</div><div class="spf-r">${[30,45,60,90].map(m=>B('min',m,durS(m),+st.min===m)).join('')}</div><div class="two"><label>Minuti<input id="spo-m" data-f="min" type="number" inputmode="numeric" min="1" max="1440" value="${st.min}"></label>${s?.km?`<label>Chilometri<input id="spo-km" data-f="km" type="text" inputmode="decimal" placeholder="facoltativi" value="${st.km?nIt(st.km,2):''}"></label>`:''}</div>`
+  +(st.ok&&gara(st.s)?`<div class="spf-l">Risultato</div><div class="spf-r">${B('esi',1,'Vinta',st.esi===1)}${B('esi',2,'Persa',st.esi===2)}<input id="spo-ris" data-f="ris" maxlength="30" aria-label="Punteggio" placeholder="Es. 6-4 6-3" value="${esc(st.ris)}"></div>`:'')
   +(st.ok?`<div class="spf-l">Com'è andata</div><div class="spf-r">${SENT.map(([i,n],k)=>B('v',k+1,`<i aria-hidden="true">${i}</i>${n}`,st.v===k+1)).join('')}</div>`
    :`<div class="two"><label>A che ora<input id="spo-ora" data-f="ora" type="time" value="${st.ora}"></label>${s?`<label>Dove<input data-f="dove" maxlength="80" placeholder="facoltativo" value="${esc(st.dove)}"></label>`:''}</div>${st.d>=today&&!o.ok?`<div class="spf-l">Si ripete ogni settimana?</div><div class="spf-r">${[[1,'No'],[4,'Per 4'],[8,'Per 8'],[12,'Per 12']].map(([n,l])=>B('rip',n,l,st.rip===n)).join('')}</div>`:''}`)
   +(pesi(st.s)?`<label>Esercizi, uno per riga<textarea id="spo-ex" data-f="ex" rows="3" placeholder="Panca 4x8 40 kg&#10;Squat 3x10 60 kg">${esc(st.ex)}</textarea></label>`:'')
   +`<div class="spf-l">Chi</div><div class="spf-r">${chi.map(w=>B('who',w,w==='Famiglia'?'Tutti insieme':w,w===st.who)).join('')}</div>`
-  +(st.ok&&s?(piu?`<div class="two"><label>Dove<input data-f="dove" maxlength="80" placeholder="Es. Ticino" value="${esc(st.dove)}"></label>${datiDi(s.id).map(k=>`<label>${DATI[k][0]}<input id="spo-${k}" data-f="${k}" type="number" inputmode="numeric" min="1" max="${DATI[k][1]}" value="${st[k]}"></label>`).join('')}</div>`:`<button type="button" class="piu si" data-k="piu">+ Dove, ${datiDi(s.id).filter(k=>k!=='lun').map(k=>DATI[k][0].replace(' (m)','').toLowerCase()).join(', ')}</button>`):'')
+  +(st.ok&&s?(piu||['golf','sci','nuoto'].includes(s.id)?`<div class="two"><label>Dove<input data-f="dove" maxlength="80" placeholder="${({golf:'Es. il campo',sci:'Es. Courmayeur'})[s.id]||'facoltativo'}" value="${esc(st.dove)}"></label>${datiDi(s.id).map(k=>`<label>${DATI[k][0]}<input id="spo-${k}" data-f="${k}" type="number" inputmode="numeric" min="1" max="${DATI[k][1]}" value="${st[k]}"></label>`).join('')}</div>`:`<button type="button" class="piu si" data-k="piu">+ Dove, ${datiDi(s.id).filter(k=>k!=='lun').map(k=>DATI[k][0].replace(' (m)','').toLowerCase()).join(', ')}</button>`):'')
   +`<label>Note (facoltative)<input id="spo-x" data-f="x" maxlength="300" value="${esc(st.x)}"></label><button class="sh-ok" ${st.s?'':'disabled'}>${st.ok||e?'Salva':'Metti in agenda'}</button>${e?'<button type="button" class="spf-x" id="spo-del">Elimina</button>':''}</form>`;
   $('spof').oninput=ev=>{const f=ev.target.dataset.f;if(!f)return;st[f]=f==='km'?num(ev.target.value):f==='min'||DATI[f]?+ev.target.value||'':ev.target.value;
    if(f==='min')$('spof').querySelectorAll('[data-k=min]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===+st.min));
@@ -1070,7 +1088,7 @@ function openSport(e,pre,fare){
   $('spof').onchange=ev=>{if(ev.target.id==='spo-d'&&D.test(ev.target.value)){st.d=ev.target.value;redraw()}};
   $('spof').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.type==='submit')return;
    if(b.id==='spo-del'){const x=spoEd;closeScheda();remove(x.id);return toast(`Eliminato: <b>${esc(x.title)}</b>`,()=>save(x),null)}
-   const k=b.dataset.k,v=b.dataset.v;if(k==='piu')piu=true;else if(k==='min')st.min=+st.min===+v?'':+v;else if(k==='v')st.v=st.v===+v?0:+v;else if(k==='rip')st.rip=+v;else if(k==='ok')st.ok=!!v;else st[k]=v;redraw()};
+   const k=b.dataset.k,v=b.dataset.v;if(k==='piu')piu=true;else if(k==='tutti')tutti=true;else if(k==='esi')st.esi=st.esi===+v?0:+v;else if(k==='min')st.min=+st.min===+v?'':+v;else if(k==='v')st.v=st.v===+v?0:+v;else if(k==='rip')st.rip=+v;else if(k==='ok')st.ok=!!v;else st[k]=v;redraw()};
   $('spof').onsubmit=ev=>{ev.preventDefault();const s=SPORT.find(x=>x.id===st.s);if(!s)return;const old=spoEd,t=st.t.trim()||(s.id==='altro'?'':s.n);if(!t)return;
    const n={...(old||{}),id:old?.id||newId(),kind:'evento',cat:'sport',title:t,who:st.who,start:st.d,end:old&&old.start===st.d?old.end:st.d,text:st.x.trim(),sport:{s:s.id}},m=Math.round(+st.min);
    if(!old){n.at=Date.now();n.by=me}
@@ -1078,7 +1096,7 @@ function openSport(e,pre,fare){
    if(T.test(st.ora)){n.time=st.ora;if(n.tend&&n.tend<=n.time)delete n.tend}else{delete n.time;delete n.tend}
    if(m>0&&m<=1440)n.sport.min=m;if(s.km&&st.km>0&&st.km<2000)n.sport.km=st.km;
    if(pesi(s.id)){const ex=exDa(st.ex);if(ex.length)n.sport.ex=ex}
-   if(st.ok){n.sport.ok=true;if(st.v)n.sport.v=st.v;datiDi(s.id).forEach(k=>{const x=Math.round(+st[k]);if(x>0&&x<=DATI[k][1])n.sport[k]=x})}
+   if(st.ok){n.sport.ok=true;if(st.v)n.sport.v=st.v;if(gara(s.id)){if(st.esi)n.sport.esi=st.esi;if(st.ris.trim())n.sport.ris=st.ris.trim()}datiDi(s.id).forEach(k=>{const x=Math.round(+st[k]);if(x>0&&x<=DATI[k][1])n.sport[k]=x})}
    closeScheda();
    const alt=[];if(!st.ok&&st.rip>1)for(let i=1;i<st.rip;i++){const d=dstr(dnum(st.d)+7*i);if(!inR(d))break;alt.push({...n,id:newId(),start:d,end:d,at:Date.now(),by:me})}
    spoSalva(n,old,alt)}};
@@ -1087,9 +1105,9 @@ function openSport(e,pre,fare){
 }
 // tutto il diario in testo ordinato, una riga per allenamento: si incolla a Claude e si chiede un'analisi
 function spoCopia(){
- const l=spoFatti().filter(e=>e.who===spoChi||(e.who||'Famiglia')==='Famiglia').filter(e=>!spoF||spoOf(e).id===spoF),c=['data','sport','minuti','km',...Object.keys(DATI),'com\'è andata','esercizi','dove','note'];
+ const l=spoFatti().filter(e=>e.who===spoChi||(e.who||'Famiglia')==='Famiglia').filter(e=>!spoF||spoOf(e).id===spoF),c=['data','sport','minuti','km',...Object.keys(DATI),'esito','com\'è andata','esercizi','dove','note'];
  const q=v=>String(v??'').replace(/[;\n]/g,', ');
- const t=`Questo è il mio diario di allenamento (${spoChi}, obiettivo ${obi[spoChi]||3} volte a settimana). Dimmi come sto andando, cosa migliora, cosa manca e proponi la prossima settimana.\n\n`+c.join(';')+'\n'+[...l].reverse().map(e=>{const s=e.sport;return[e.start,e.title,s.min,s.km?nIt(s.km,2):'',...Object.keys(DATI).map(k=>s[k]),s.v?SENT[s.v-1][1]:'',(s.ex||[]).map(exA).join(', '),e.place,e.text].map(q).join(';')}).join('\n');
+ const t=`Questo è il mio diario di allenamento (${spoChi}, obiettivo ${obi[spoChi]||3} volte a settimana). Dimmi come sto andando, cosa migliora, cosa manca e proponi la prossima settimana.\n\n`+c.join(';')+'\n'+[...l].reverse().map(e=>{const s=e.sport;return[e.start,e.title,s.min,s.km?nIt(s.km,2):'',...Object.keys(DATI).map(k=>s[k]),[s.esi?(s.esi===1?'vinta':'persa'):'',s.ris].filter(Boolean).join(' '),s.v?SENT[s.v-1][1]:'',(s.ex||[]).map(exA).join(', '),e.place,e.text].map(q).join(';')}).join('\n');
  const ok=()=>toast('Diario copiato: incollalo nella chat con Claude.',null,null);
  if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(ok).catch(()=>{})}
 // salva e dice se è un record o se l'obiettivo della settimana è raggiunto
@@ -1107,19 +1125,19 @@ function sportDetto(txt){
  const s=SPORT.find(x=>x.re.test(t));if(!s)return null;
  if(/\b(domani|dopodomani|prossim\w*|compr\w*|prenot\w*|iscri\w*|pag[ah]\w*|pagat\w*|rinnov\w*|visita|certificat\w*|lezione di|devo|dobbiamo|deve|ricord\w*|scarp\w*|costume|togli|cancell\w*|elimin\w*|spost\w*)\b/.test(t))return null;
  for(const[w,n]of Object.entries({un:1,uno:1,una:1,due:2,tre:3,quattro:4,cinque:5,sei:6,sette:7,otto:8,nove:9,dieci:10,quindici:15,venti:20,venticinque:25,trenta:30,quaranta:40,quarantacinque:45,cinquanta:50,sessanta:60,novanta:90}))t=t.replace(new RegExp('\\b'+w+"(?= (?:or[ae]|minut|chilometr|km|metri))",'g'),n);
- t=t.replace(/\bun'ora/g,'1 ora');
+ t=t.replace(/\bun'ora/g,'1 ora').replace(/\babbiamo (vinto|perso|giocato)/g,'ho $1');
  let min=0,km=0,m;
  if(m=t.match(/(\d+) ?(?:or[ae]|h)\b(?: e (mezz[ao]|un quarto|\d+))?/))min=+m[1]*60+(m[2]?/mezz/.test(m[2])?30:/quarto/.test(m[2])?15:+m[2]:0);else if(/mezz'?ora|mezza ora/.test(t))min=30;else if(/tre quarti d'ora/.test(t))min=45;
  if(m=t.match(/(\d+) ?(?:minut\w*|min)\b/))min+=(min&&/ e \d+ ?min/.test(t)&&min%60)?0:+m[1];
  if(m=t.match(/(\d+(?:[.,]\d+)?) ?(?:chilometr\w*|km)\b/))km=parseFloat(m[1].replace(',','.'));else if(m=t.match(/(\d[\d.]*) ?metri\b(?! di dislivello)/))km=+m[1].replace(/\./g,'')/1000;
  const fatto=/\b(ho|abbiamo|ha|hanno|siamo andat\w|sono andat\w|è andat\w|fatt\w)\b/.test(t);
- if(!fatto&&!(min||km||/\d (vasche|passi|piste)\b/.test(t))||!fatto&&/\balle \d|\bdalle \d/.test(t))return null;
+ if(!fatto&&!(min||km||/\d (vasche|passi|piste|buche|colpi)\b/.test(t))||!fatto&&/\balle \d|\bdalle \d/.test(t))return null;
  const t0=dnum(today);let n=t0;
  if(/\b(l'altro ieri|altroieri|avantieri|ieri l'altro)\b/.test(t))n=t0-2;else if(/\bieri\b/.test(t))n=t0-1;
  else{const i=GIORNI.findIndex(g=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(' '+g.normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' '));if(i>=0){if(!fatto)return null;n=t0-((wday(today)-i+7)%7||7)}}
  const who=/\blea\b/.test(t)&&!/\bcon lea\b/.test(t)?'Lea':/\bdaniela\b/.test(t)&&!/\bcon daniela\b/.test(t)?'Daniela':/\bbruno\b/.test(t)&&!/\bcon bruno\b/.test(t)?'Bruno':/\b(abbiamo|siamo|insieme|tutti|famiglia)\b/.test(t)?'Famiglia':me;
  const sport={s:s.id,ok:true},pz=(k,re)=>{const m=t.match(re);if(m&&datiDi(s.id).includes(k)){const x=+m[1].replace(/\./g,'');if(x>0&&x<=DATI[k][1])sport[k]=x}};
- pz('dis',/(\d[\d.]*) ?(?:metri|m) di dislivello/);pz('vas',/(\d+) vasche/);pz('passi',/(\d[\d.]*) passi/);pz('pis',/(\d+) piste/);pz('bpm',/(\d+) battiti/);pz('kcal',/(\d[\d.]*) (?:calorie|kcal)/);if(sport.vas&&!km)km=sport.vas*.025;
+ pz('dis',/(\d[\d.]*) ?(?:metri|m) di dislivello/);pz('vas',/(\d+) vasche/);pz('passi',/(\d[\d.]*) passi/);pz('pis',/(\d+) piste/);pz('bpm',/(\d+) battiti/);pz('kcal',/(\d[\d.]*) (?:calorie|kcal)/);pz('buc',/(\d+) buche/);pz('colp',/(\d+) colpi/);if(gara(s.id)){if(/\bvint\w|\bvinto/.test(t))sport.esi=1;else if(/\bpers[oaie]\b/.test(t))sport.esi=2;const r=[...t.matchAll(/\b(\d) ?(?:-|a) ?(\d)\b/g)].map(x=>x[1]+'-'+x[2]);if(r.length)sport.ris=r.slice(0,5).join(' ')}if(sport.vas&&!km)km=sport.vas*.025;
  if(min>0&&min<=1440)sport.min=min;if(km>0&&km<2000&&s.km)sport.km=Math.round(km*100)/100;
  const v=/\b(fatica|dura|duro|stanc\w*|pesante)\b/.test(t)?1:/\b(alla grande|benissimo|ottim\w*|fortissimo)\b/.test(t)?3:/\b(bene|bello|bella)\b/.test(t)?2:0;if(v)sport.v=v;
  return{id:newId(),kind:'evento',cat:'sport',title:s.n,who,start:dstr(n),end:dstr(n),text:'',sport,at:Date.now(),by:me}}
@@ -2206,7 +2224,7 @@ const RX={
  salute:/\b(dott(ore|oressa|\.)?|dr\.?|medic[oa]|pediatra|dentista|ortodonzi|oculist|visita|controllo|esami?|analisi|prelievo|ecografia|radiografia|lastra|risonanza|tac|vaccin|fisioterap|ospedale|pronto soccorso|psicolog|dermatolog|cardiolog|ginecolog|ortoped|osteopat|logoped|igienista|otorino|allergolog|ricetta)/,
  lavoro:/\b(riunione|meeting|call|colloquio|cliente|clienti|ufficio|conference|teams|zoom|webinar|lavoro|convention|trasferta|consiglio|comitato|presentazione)\b/,
  scuola:/\b(scuola|asilo|maestr[ae]|recita|gita scolastica|pagella|udienz[ae]|colloqui con|riunione di classe|compiti|open day|saggio|pre ?scuola|mensa)\b/,
- sport:/\b(piscina|nuoto|tennis|padel|calcio|danza|ginnastica|palestra|crossfit|sci|corsa|allenamento|partita|gara|torneo|lezione di|yoga|pilates|bici|equitazione|judo|karate)\b/,
+ sport:/\b(golf|paddle|crossfit|cross fit|piscina|nuoto|tennis|padel|calcio|danza|ginnastica|palestra|crossfit|sci|corsa|allenamento|partita|gara|torneo|lezione di|yoga|pilates|bici|equitazione|judo|karate)\b/,
  commissioni:/\b(farmacia|posta|banca|negozio|ritirare|ritiro|consegna|parrucchier[ea]|barbiere|estetista|meccanico|gommista|carrozzeria|lavanderia|tintoria|ferramenta|comune|anagrafe|caf|notaio|commercialista|idraulico|elettricista|tecnico|installazione|assistenza|spedire|pacco|supermercato|centro commerciale|ikea|ottico)\b/,
  scadenza:/\b(scadenza|scade|scadono|pagare|pagamento|bonific|bolletta|bollette|bollo|rinnov|iscrizion|iscriver|tassa|tasse|imu|tari|rata|assicurazione|revisione|tagliando|dichiarazione|730|f24|multa|abbonamento|disdett|prenotare|prenota)/,
  acquisto:/\b(comprare|compra|compriamo|comprate|acquistare|prendere al|da comprare|serve|servono|ci serve|ci servono|manca|mancano|finit[oaie]|esaurit[oaie]|lista della spesa|spesa)\b/,
