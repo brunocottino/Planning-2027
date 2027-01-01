@@ -609,6 +609,12 @@ input[type=checkbox]:not(:checked){border-color:light-dark(#b6c4d3,#4d6088)}
 .spo-b{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;text-align:center}.spo-b i{display:block;border-radius:6px 6px 0 0;background:light-dark(#b9d99a,#3d6624)}.spo-b .ora i{background:var(--sp)}.spo-b em{display:block;font:600 12px var(--fb);color:var(--ink);margin-bottom:3px;min-height:16px}.spo-b small{display:block;font-size:11px;color:var(--mute);margin-top:5px;white-space:nowrap}.spo-b .ora small{color:var(--ink);font-weight:700}
 .spo-k{display:grid;grid-template-rows:1fr 1fr;grid-auto-flow:column;grid-auto-columns:88px;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}.spo-k button{display:grid;place-items:center;align-content:center;gap:2px;min-height:76px;border:0;border-radius:18px;background:var(--card);color:var(--ink);font-size:13px;line-height:1.15;padding:6px 4px}.spo-k i{font-style:normal;font-size:28px;line-height:1.1}.spo-k button[aria-pressed=true]{background:var(--band);color:var(--bg);font-weight:600}
 .spf-r input[type=date]{flex:1;min-width:130px;min-height:44px;margin:0}.spf .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.spf .sh-ok:disabled{opacity:.5}
+.grab{position:sticky;top:-8px;z-index:3;width:100%;height:28px;margin:-8px 0 -6px;background:var(--bg);border-radius:0;display:grid;place-items:center;touch-action:none}.grab::after{content:"";width:44px;height:5px;border-radius:3px;background:light-dark(#b9c6d4,#3a4d78)}
+.sheet-p{max-height:88dvh;overscroll-behavior:none}
+.spo-f{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}.spo-f button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font-size:15px;white-space:nowrap}.spo-f button[aria-pressed=true]{background:var(--band);color:var(--bg);font-weight:600}.spo-f i{font-style:normal;margin-inline-end:6px}
+.spo-t{display:grid;gap:10px}.spo-t small{display:block;color:var(--mute);font-size:14px}.spo-t b{font:600 17px/1.35 var(--fh)}
+.spo-s.ex{grid-template-columns:minmax(0,1fr) auto}.spo-cop{width:100%;min-height:48px;margin-top:10px;border:0;border-radius:24px;background:var(--bg);color:var(--band);font-weight:600;font-size:15px}
+.piu.si{display:block;text-align:start;line-height:1.3}.spf-r.due{display:grid;grid-template-columns:1fr 1fr}.spf textarea{min-height:84px}
 /* agenda: mese */
 .mvh h3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:clamp(19px,5.8vw,24px)}
 .seld{scroll-margin-bottom:120px}
@@ -997,21 +1003,25 @@ const SENT=[['😮‍💨','Dura'],['🙂','Bene'],['💪','Alla grande']];
 const sMeta=e=>{const s=e.sport||{};return[s.min?durS(s.min):'',s.km?nIt(s.km,2)+' km':'',s.v?SENT[s.v-1][0]+' '+SENT[s.v-1][1]:''].filter(Boolean).join(' · ')};
 const spoFatti=()=>ofKind('evento').filter(e=>e.cat==='sport'&&e.sport?.ok).sort((a,b)=>b.start.localeCompare(a.start)||(b.at||0)-(a.at||0));
 const LSO='planning2027-obiettivo';let obi={};try{obi=JSON.parse(localStorage.getItem(LSO)||'{}')||{}}catch{}
-let spoChi='';
+let spoChi='',spoF='';
 const lunDi=n=>n-(wday(dstr(n))+6)%7;
 function renderSport(){
  const chi=[me,...['Bruno','Daniela','Lea'].filter(w=>w!==me&&!ADULTI.includes(w))];if(!chi.includes(spoChi))spoChi=me||'Lea';
- const t0=dnum(today),L=spoFatti().filter(e=>e.who===spoChi||(e.who||'Famiglia')==='Famiglia'),l0=lunDi(t0),in_=(a,b)=>L.filter(e=>{const n=dnum(e.start);return n>=a&&n<b});
+ const t0=dnum(today),L=spoFatti().filter(e=>(e.who===spoChi||(e.who||'Famiglia')==='Famiglia')&&(!spoF||spoOf(e).id===spoF)),l0=lunDi(t0),in_=(a,b)=>L.filter(e=>{const n=dnum(e.start);return n>=a&&n<b});
  const sum=(l,k)=>Math.round(l.reduce((a,e)=>a+(+e.sport[k]||0),0)*100)/100,w=in_(l0,l0+7),pw=in_(l0-7,l0),ob=obi[spoChi]||3,mm=sum(w,'min'),pm=sum(pw,'min');
- const prog=ofKind('evento').filter(e=>e.cat==='sport'&&!e.sport?.ok&&(e.who===spoChi||(e.who||'Famiglia')==='Famiglia')&&dnum(e.end)>=t0-7&&dnum(e.start)<=t0+30).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,6);
+ const prog=ofKind('evento').filter(e=>e.cat==='sport'&&!e.sport?.ok&&(e.who===spoChi||(e.who||'Famiglia')==='Famiglia')&&(!spoF||spoOf(e).id===spoF)&&dnum(e.end)>=t0-7&&dnum(e.start)<=t0+30).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,6);
  const C=2*Math.PI*30,pc=Math.min(1,w.length/ob);
- let h=`<div class="spo"><div class="spo-h"><div class="seg" role="group" aria-label="Di chi">${chi.map(c=>`<button type="button" data-spochi="${c}" aria-pressed="${c===spoChi}">${c}</button>`).join('')}</div><button type="button" class="add" data-sponew>+ Sport</button></div>`;
- h+=`<section class="spo-c"><div class="spo-w"><svg viewBox="0 0 72 72" role="img" aria-label="${w.length} su ${ob}"><circle cx="36" cy="36" r="30" class="g"/>${w.length?`<circle cx="36" cy="36" r="30" class="v" stroke-dasharray="${C*pc} ${C}"/>`:''}<text x="36" y="44">${w.length}</text></svg><div><h3>Questa settimana</h3><p>${w.length>=ob?'Obiettivo raggiunto':`${ob-w.length===1?'Ne manca 1':`Ne mancano ${ob-w.length}`} all'obiettivo`}</p><p class="mu2">${[mm?durS(mm):'',sum(w,'km')?nIt(sum(w,'km'))+' km':'',pm&&mm?(mm>=pm?'+':'−')+durS(Math.abs(mm-pm))+' sulla scorsa':''].filter(Boolean).join(' · ')||'Ancora niente registrato'}</p></div></div>`
+ let h=`<div class="spo"><div class="spo-h"><div class="seg" role="group" aria-label="Di chi">${chi.map(c=>`<button type="button" data-spochi="${c}" aria-pressed="${c===spoChi}">${c}</button>`).join('')}</div><button type="button" class="add" data-sponew>+ ${spoF?SPORT.find(x=>x.id===spoF).n:'Sport'}</button></div>`;
+ const mio=e=>e.who===spoChi||(e.who||'Famiglia')==='Famiglia',ci=new Set(['camminata','nuoto',...ofKind('evento').filter(e=>e.cat==='sport'&&mio(e)).map(e=>spoOf(e).id)]);if(spoF&&!ci.has(spoF))spoF='';
+ h+=`<div class="spo-f">${[['','','Tutti'],...SPORT.filter(x=>ci.has(x.id)).map(x=>[x.id,x.e,x.n])].map(([id,ic,n])=>`<button type="button" data-spof="${id}" aria-pressed="${id===spoF}">${ic?`<i aria-hidden="true">${ic}</i>`:''}${n}</button>`).join('')}</div>`;
+ if(!spoF)h+=`<section class="spo-c"><div class="spo-w"><svg viewBox="0 0 72 72" role="img" aria-label="${w.length} su ${ob}"><circle cx="36" cy="36" r="30" class="g"/>${w.length?`<circle cx="36" cy="36" r="30" class="v" stroke-dasharray="${C*pc} ${C}"/>`:''}<text x="36" y="44">${w.length}</text></svg><div><h3>Questa settimana</h3><p>${w.length>=ob?'Obiettivo raggiunto':`${ob-w.length===1?'Ne manca 1':`Ne mancano ${ob-w.length}`} all'obiettivo`}</p><p class="mu2">${[mm?durS(mm):'',sum(w,'km')?nIt(sum(w,'km'))+' km':'',pm&&mm?(mm>=pm?'+':'−')+durS(Math.abs(mm-pm))+' sulla scorsa':''].filter(Boolean).join(' · ')||'Ancora niente registrato'}</p></div></div>`
   +`<div class="spo-g">${Array.from({length:7},(_,i)=>{const n=l0+i,x=L.filter(e=>dnum(e.start)===n);return `<div class="${n===t0?'oggi':''}${x.length?' si':''}"><small>${'LMMGVSD'[i]}</small><span>${x.length?spoOf(x[0]).e:''}</span></div>`}).join('')}</div>`
   +`<div class="spo-o"><span>Obiettivo: <b>${ob===1?'1 volta':ob+' volte'}</b> a settimana</span><button type="button" data-obi="-1" aria-label="Meno" ${ob<=1?'disabled':''}>−</button><button type="button" data-obi="1" aria-label="Più" ${ob>=7?'disabled':''}>+</button></div></section>`;
- if(prog.length)h+=`<section class="spo-c"><h3>In programma</h3>${prog.map(e=>`<div class="spo-p"><button type="button" class="spo-r" data-id="${esc(e.id)}"><span class="em">${spoOf(e).e}</span><span><b>${esc(e.title)}</b><small>${e.start===today?'Oggi':sdate(e.start).replace(/^./,c=>c.toUpperCase())}${e.time?' · '+e.time:''}${e.who&&e.who!==spoChi?' · '+esc(e.who):''}</small></span></button>${e.start<=today?`<button type="button" class="ok" data-spok="${esc(e.id)}">Fatto</button>`:''}</div>`).join('')}</section>`;
+ if(prog.length)h+=`<section class="spo-c"><h3>In programma</h3>${prog.map(e=>`<div class="spo-p"><button type="button" class="spo-r" data-id="${esc(e.id)}"><span class="em">${spoOf(e).e}</span><span><b>${esc(e.title)}</b><small>${e.start===today?'Oggi':sdate(e.start).replace(/^./,c=>c.toUpperCase())}${e.time?' · '+e.time:''}${sMeta(e)?' · '+sMeta(e):''}${e.who&&e.who!==spoChi?' · '+esc(e.who):''}</small></span></button>${e.start<=today?`<button type="button" class="ok" data-spok="${esc(e.id)}">Fatto</button>`:''}</div>`).join('')}</section>`;
  if(!L.length)h+=`<div class="vuoto">${ART}<b>Si comincia da qui</b><span>Tocca "+ Sport", oppure di' "ho nuotato 40 minuti". Qui vedrai settimane, totali e record.</span></div>`;
  else{
+  const mese=L.filter(e=>e.start.slice(0,7)===today.slice(0,7)),rg=l=>[l.length===1?'1 volta':l.length+' volte',sum(l,'min')?durS(sum(l,'min')):'',sum(l,'km')?nIt(sum(l,'km'))+' km':'',sum(l,'dis')?nIt(sum(l,'dis'))+' m di dislivello':'',sum(l,'passi')?nIt(sum(l,'passi'))+' passi':''].filter(Boolean).join(' · ');
+  if(spoF)h+=`<section class="spo-c spo-t"><div><small>Questo mese</small><b>${mese.length?rg(mese):'Ancora niente'}</b></div><div><small>In tutto</small><b>${rg(L)}</b></div></section>`;
   const ws=Array.from({length:8},(_,i)=>{const a=l0-7*(7-i),l=in_(a,a+7);return{a,m:sum(l,'min'),n:l.length}}),mx=Math.max(...ws.map(x=>x.m),1);
   if(ws.some(x=>x.m))h+=`<section class="spo-c"><h3>Minuti per settimana</h3><div class="spo-b" role="img" aria-label="${ws.map(x=>`settimana del ${shortD(dstr(x.a))}: ${x.m} minuti`).join('; ')}">${ws.map((x,i)=>`<div class="${i===7?'ora':''}"><em>${x.m||''}</em><i style="height:${x.m?Math.max(4,Math.round(x.m/mx*96)):2}px"></i><small>${i===7?'ora':shortD(dstr(x.a))}</small></div>`).join('')}</div></section>`;
   const per={};L.forEach(e=>{const s=spoOf(e),k=s.id==='altro'?'altro:'+e.title:s.id;(per[k]=per[k]||{s,n:s.id==='altro'?e.title:s.n,l:[]}).l.push(e)});
@@ -1019,47 +1029,77 @@ function renderSport(){
    const k=l.filter(e=>e.sport.km).length>=l.length/2&&l.some(e=>e.sport.km)?'km':'min',v=l.map(e=>+e.sport[k]||0),f=x=>k==='km'?nIt(x,2)+' km':durS(x),best=Math.max(...v),d=l.length>1&&v[0]&&v[1]?Math.round((v[0]-v[1])*100)/100:0;
    const al=e=>e.sport.min&&e.sport.km?e.sport.min/e.sport.km:0,p0=['corsa','camminata','nuoto'].includes(s.id)?al(l[0]):0,pp=x=>s.id==='nuoto'?Math.floor(x/10)+"'"+pad(Math.round(x/10%1*60)%60)+'" ogni 100 m':Math.floor(x)+"'"+pad(Math.round(x%1*60)%60)+'" al km';
    return `<div class="spo-s"><span class="em">${s.e}</span><div><b>${esc(n)}</b><small>${l.length===1?'1 volta':l.length+' volte'}${sum(l,'min')?' · '+durS(sum(l,'min')):''}${sum(l,'km')?' · '+nIt(sum(l,'km'))+' km':''}</small>${best?`<small>Record: <b>${f(best)}</b>${p0?' · ultimo passo '+pp(p0):''}</small>`:''}</div>${v[0]?`<div class="u"><b>${f(v[0])}</b><small class="${d>0?'su':''}">${d?(d>0?'▲ +':'▼ −')+f(Math.abs(d)):l.length>1&&v[1]?'come prima':'ultima volta'}</small></div>`:''}</div>`}).join('')}</section>`;
-  h+=`<section class="spo-c"><h3>Diario</h3>${L.slice(0,20).map(e=>`<button type="button" class="spo-r" data-id="${esc(e.id)}"><span class="em">${spoOf(e).e}</span><span><b>${esc(e.title)}</b><small>${e.start===today?'Oggi':sdate(e.start).replace(/^./,c=>c.toUpperCase())}${sMeta(e)?' · '+sMeta(e):''}</small>${e.text?`<small>${esc(taglia(e.text,90))}</small>`:''}</span></button>`).join('')}</section>`;
+  // palestra: i chili per esercizio
+  const exs={};L.forEach(e=>(e.sport.ex||[]).forEach(x=>{if(x.kg)(exs[fold(x.n)]=exs[fold(x.n)]||[]).push(x)}));const exl=Object.values(exs);
+  if(exl.length)h+=`<section class="spo-c"><h3>Esercizi</h3>${exl.map(l=>{const d=l[1]?Math.round((l[0].kg-l[1].kg)*10)/10:0;return `<div class="spo-s ex"><div><b>${esc(l[0].n)}</b><small>${l[0].s}x${l[0].r} · record ${nIt(Math.max(...l.map(x=>x.kg)))} kg</small></div><div class="u"><b>${nIt(l[0].kg)} kg</b><small class="${d>0?'su':''}">${d?(d>0?'▲ +':'▼ −')+nIt(Math.abs(d))+' kg':l[1]?'come prima':'ultima volta'}</small></div></div>`}).join('')}</section>`;
+  h+=`<section class="spo-c"><h3>Diario</h3>${L.slice(0,20).map(e=>`<button type="button" class="spo-r" data-id="${esc(e.id)}"><span class="em">${spoOf(e).e}</span><span><b>${esc(e.title)}</b><small>${e.start===today?'Oggi':sdate(e.start).replace(/^./,c=>c.toUpperCase())}${sMeta(e)?' · '+sMeta(e):''}</small>${e.place||sPiu(e).length?`<small>${esc(taglia([e.place,...sPiu(e)].filter(Boolean).join(' · '),110))}</small>`:''}${e.text?`<small>${esc(taglia(e.text,90))}</small>`:''}</span></button>`).join('')}<button type="button" class="spo-cop" id="spo-cop">Manda il diario a Claude per un'analisi</button></section>`;
  }
  return h+'</div>';
 }
-// scheda per registrare: nuova, da un impegno già in agenda, o da correggere
+// dati in più, diversi per sport: numeri puliti, così si possono confrontare nel tempo
+const DATI={vas:['Vasche',2000],lun:['Vasca lunga (m)',100],dis:['Dislivello (m)',9000],passi:['Passi',200000],pis:['Piste',200],bpm:['Battito medio',230],kcal:['Calorie',9999]};
+const datiDi=s=>({nuoto:['vas','lun'],corsa:['dis'],camminata:['dis','passi'],ciaspole:['dis','passi'],bici:['dis'],sci:['pis','dis']}[s]||[]).concat(['bpm','kcal']);
+const pesi=s=>s==='palestra'||s==='crossfit';
+// "Panca 4x8 40 kg" diventa esercizio, serie, ripetizioni, chili
+const exDa=t=>t.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30).map(x=>{const m=x.match(/^(.+?)[\s:,]+(\d{1,2})\s*[x×*]\s*(\d{1,3})(?:\s*(?:da|a|con|@)?\s*(\d{1,3}(?:[.,]\d+)?)\s*(?:kg|chili)?)?\s*$/i);return m?{n:m[1].slice(0,40),s:+m[2],r:+m[3],...(m[4]?{kg:parseFloat(m[4].replace(',','.'))}:{})}:{n:x.slice(0,40)}});
+const exA=e=>e.n+(e.s?` ${e.s}x${e.r}`:'')+(e.kg?` ${nIt(e.kg)} kg`:'');
+const sPiu=e=>{const s=e.sport||{};return[...Object.keys(DATI).filter(k=>s[k]&&k!=='lun').map(k=>k==='bpm'?s[k]+' battiti':k==='kcal'?s[k]+' kcal':k==='dis'?s[k]+' m di dislivello':nIt(s[k])+' '+DATI[k][0].toLowerCase()),...(s.ex||[]).map(exA)]};
+// scheda per registrare: nuova, da un impegno già in agenda, o da correggere. fare=true: si sta segnando com'è andata
 let spoEd=null;
-function openSport(e,pre){
+function openSport(e,pre,fare){
  spoEd=e||null;const o=e?.sport||{},usati=[...new Set(spoFatti().filter(x=>x.who===(spoChi||me)).map(x=>spoOf(x).id))],ord=[...SPORT].sort((a,b)=>(usati.indexOf(a.id)+1||99)-(usati.indexOf(b.id)+1||99));
- const st={s:e?spoOf(e).id:pre?.s||usati[0]||'',who:e?.who||(spoChi||me),d:e?.start||today,min:o.min||'',km:o.km||'',v:o.v||0};
- const chi=[...new Set([me,'Lea','Famiglia',st.who])].filter(Boolean);
- const draw=()=>{const s=SPORT.find(x=>x.id===st.s),fut=st.d>today,ie=dstr(dnum(today)-1);
-  const keep={t:$('spo-t')?.value??(e&&spoOf(e).id==='altro'?e.title:''),x:$('spo-x')?.value??(e?.text||'')};
-  $('sch').innerHTML=`<form id="spof" class="dlg spf"><h3 id="sch-t">${e?(o.ok?'Modifica allenamento':'Com\'è andata?'):'Che sport?'}</h3><div class="spo-k">${ord.map(x=>`<button type="button" data-s="${x.id}" aria-pressed="${x.id===st.s}"><i aria-hidden="true">${x.e}</i>${x.n}</button>`).join('')}</div>`
-  +(st.s==='altro'?`<label>Quale?<input id="spo-t" maxlength="60" required value="${esc(keep.t)}"></label>`:'')
-  +`<div class="spf-l">Chi</div><div class="spf-r">${chi.map(w=>`<button type="button" data-w="${w}" aria-pressed="${w===st.who}">${w==='Famiglia'?'Tutti insieme':w}</button>`).join('')}</div>`
-  +`<div class="spf-l">Quando</div><div class="spf-r"><button type="button" data-d="${today}" aria-pressed="${st.d===today}">Oggi</button><button type="button" data-d="${ie}" aria-pressed="${st.d===ie}">Ieri</button><input type="date" id="spo-d" aria-label="Altro giorno" value="${st.d}"></div>`
-  +(fut?`<div class="hint">È nel futuro: lo metto in agenda come impegno, poi segnerai com'è andata.</div>`:`<div class="spf-l">Quanto</div><div class="spf-r">${[30,45,60,90].map(m=>`<button type="button" data-m="${m}" aria-pressed="${+st.min===m}">${durS(m)}</button>`).join('')}</div><div class="two"><label>Minuti<input id="spo-m" type="number" inputmode="numeric" min="1" max="1440" value="${st.min}"></label>${s?.km?`<label>Chilometri<input id="spo-km" type="text" inputmode="decimal" placeholder="facoltativi" value="${st.km?nIt(st.km,2):''}"></label>`:''}</div>`
-  +`<div class="spf-l">Com'è andata</div><div class="spf-r">${SENT.map(([i,n],k)=>`<button type="button" data-v="${k+1}" aria-pressed="${st.v===k+1}"><i aria-hidden="true">${i}</i>${n}</button>`).join('')}</div>`)
-  +`<label>Note (facoltative)<input id="spo-x" maxlength="300" placeholder="Es. prima volta 20 vasche di fila" value="${esc(keep.x)}"></label><button class="sh-ok" ${st.s?'':'disabled'}>${fut?'Metti in agenda':'Salva'}</button>${e?'<button type="button" class="spf-x" id="spo-del">Elimina</button>':''}</form>`;
-  const kmV=()=>{const v=parseFloat(String($('spo-km')?.value||'').replace(',','.'));return v>0&&v<2000?Math.round(v*100)/100:''};
-  $('spof').oninput=ev=>{if(ev.target.id==='spo-m'){st.min=+ev.target.value||'';$('spof').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===+st.min))}if(ev.target.id==='spo-km')st.km=kmV()};
-  $('spof').onchange=ev=>{if(ev.target.id==='spo-d'&&D.test(ev.target.value)){st.d=ev.target.value;draw()}};
-  $('spof').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.type==='submit')return;const q=b.dataset;
+ const st={s:e?spoOf(e).id:pre||usati[0]||'',who:e?.who||(spoChi||me),d:fare&&e.start>today?today:e?.start||today,ok:e?!!(o.ok||fare):true,min:o.min||'',km:o.km||'',v:o.v||0,rip:1,
+  t:e&&(spoOf(e).id==='altro'||e.title!==spoOf(e).n)?e.title:'',x:e?.text||'',ora:e?.time||'',dove:e?.place||'',ex:(o.ex||[]).map(exA).join('\n')};
+ Object.keys(DATI).forEach(k=>st[k]=o[k]||'');let piu=Object.keys(DATI).some(k=>o[k])||!!e?.place;
+ const chi=[...new Set([me,'Lea','Famiglia',st.who])].filter(Boolean),num=v=>{const x=parseFloat(String(v||'').replace(',','.'));return x>0?Math.round(x*100)/100:''};
+ const draw=()=>{const s=SPORT.find(x=>x.id===st.s),ie=dstr(dnum(today)-1),dom=dstr(dnum(today)+1);if(st.d>today)st.ok=false;else if(st.d<today)st.ok=true;const B=(k,v,l,on)=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
+  $('sch').innerHTML=`<form id="spof" class="dlg spf"><h3 id="sch-t">${!e?'Che sport?':fare?'Com\'è andata?':'Modifica'}</h3><div class="spo-k">${ord.map(x=>B('s',x.id,`<i aria-hidden="true">${x.e}</i>${x.n}`,x.id===st.s)).join('')}</div>`
+  +(st.s==='altro'||st.t?`<label>Nome<input id="spo-t" data-f="t" maxlength="60" ${st.s==='altro'?'required':''} value="${esc(st.t)}"></label>`:'')
+  +`<div class="spf-l">Quando</div><div class="spf-r">${B('d',ie,'Ieri',st.d===ie)}${B('d',today,'Oggi',st.d===today)}${B('d',dom,'Domani',st.d===dom)}<input type="date" id="spo-d" aria-label="Altro giorno" value="${st.d}"></div>`
+  +(st.d===today?`<div class="spf-r due">${B('ok','1','Già fatto',st.ok)}${B('ok','','In programma',!st.ok)}</div>`:'')
+  +`<div class="spf-l">${st.ok?'Quanto':'Quanto vuoi farne (facoltativo)'}</div><div class="spf-r">${[30,45,60,90].map(m=>B('min',m,durS(m),+st.min===m)).join('')}</div><div class="two"><label>Minuti<input id="spo-m" data-f="min" type="number" inputmode="numeric" min="1" max="1440" value="${st.min}"></label>${s?.km?`<label>Chilometri<input id="spo-km" data-f="km" type="text" inputmode="decimal" placeholder="facoltativi" value="${st.km?nIt(st.km,2):''}"></label>`:''}</div>`
+  +(st.ok?`<div class="spf-l">Com'è andata</div><div class="spf-r">${SENT.map(([i,n],k)=>B('v',k+1,`<i aria-hidden="true">${i}</i>${n}`,st.v===k+1)).join('')}</div>`
+   :`<div class="two"><label>A che ora<input id="spo-ora" data-f="ora" type="time" value="${st.ora}"></label>${s?`<label>Dove<input data-f="dove" maxlength="80" placeholder="facoltativo" value="${esc(st.dove)}"></label>`:''}</div>${st.d>=today&&!o.ok?`<div class="spf-l">Si ripete ogni settimana?</div><div class="spf-r">${[[1,'No'],[4,'Per 4'],[8,'Per 8'],[12,'Per 12']].map(([n,l])=>B('rip',n,l,st.rip===n)).join('')}</div>`:''}`)
+  +(pesi(st.s)?`<label>Esercizi, uno per riga<textarea id="spo-ex" data-f="ex" rows="3" placeholder="Panca 4x8 40 kg&#10;Squat 3x10 60 kg">${esc(st.ex)}</textarea></label>`:'')
+  +`<div class="spf-l">Chi</div><div class="spf-r">${chi.map(w=>B('who',w,w==='Famiglia'?'Tutti insieme':w,w===st.who)).join('')}</div>`
+  +(st.ok&&s?(piu?`<div class="two"><label>Dove<input data-f="dove" maxlength="80" placeholder="Es. Ticino" value="${esc(st.dove)}"></label>${datiDi(s.id).map(k=>`<label>${DATI[k][0]}<input id="spo-${k}" data-f="${k}" type="number" inputmode="numeric" min="1" max="${DATI[k][1]}" value="${st[k]}"></label>`).join('')}</div>`:`<button type="button" class="piu si" data-k="piu">+ Dove, ${datiDi(s.id).filter(k=>k!=='lun').map(k=>DATI[k][0].replace(' (m)','').toLowerCase()).join(', ')}</button>`):'')
+  +`<label>Note (facoltative)<input id="spo-x" data-f="x" maxlength="300" value="${esc(st.x)}"></label><button class="sh-ok" ${st.s?'':'disabled'}>${st.ok||e?'Salva':'Metti in agenda'}</button>${e?'<button type="button" class="spf-x" id="spo-del">Elimina</button>':''}</form>`;
+  $('spof').oninput=ev=>{const f=ev.target.dataset.f;if(!f)return;st[f]=f==='km'?num(ev.target.value):f==='min'||DATI[f]?+ev.target.value||'':ev.target.value;
+   if(f==='min')$('spof').querySelectorAll('[data-k=min]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===+st.min));
+   if((f==='vas'||f==='lun')&&st.vas){st.km=Math.round(st.vas*(st.lun||25)/10)/100;if($('spo-km'))$('spo-km').value=nIt(st.km,2)}};
+  $('spof').onchange=ev=>{if(ev.target.id==='spo-d'&&D.test(ev.target.value)){st.d=ev.target.value;redraw()}};
+  $('spof').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.type==='submit')return;
    if(b.id==='spo-del'){const x=spoEd;closeScheda();remove(x.id);return toast(`Eliminato: <b>${esc(x.title)}</b>`,()=>save(x),null)}
-   if(q.s)st.s=q.s;if(q.w)st.who=q.w;if(q.d)st.d=q.d;if(q.m)st.min=+st.min===+q.m?'':+q.m;if(q.v)st.v=st.v===+q.v?0:+q.v;const k=$('sch').querySelector('.spo-k').scrollLeft;draw();$('sch').querySelector('.spo-k').scrollLeft=k};
-  $('spof').onsubmit=ev=>{ev.preventDefault();const s=SPORT.find(x=>x.id===st.s);if(!s)return;const f=st.d>today,old=spoEd;
-   const t=s.id==='altro'?$('spo-t').value.trim():old&&spoOf(old).id===s.id?old.title:s.n;if(!t)return;
-   const n={...(old||{}),id:old?.id||newId(),kind:'evento',cat:'sport',title:t,who:st.who,start:st.d,end:old&&old.start===st.d?old.end:st.d,text:$('spo-x').value.trim(),sport:{s:s.id}};
+   const k=b.dataset.k,v=b.dataset.v;if(k==='piu')piu=true;else if(k==='min')st.min=+st.min===+v?'':+v;else if(k==='v')st.v=st.v===+v?0:+v;else if(k==='rip')st.rip=+v;else if(k==='ok')st.ok=!!v;else st[k]=v;redraw()};
+  $('spof').onsubmit=ev=>{ev.preventDefault();const s=SPORT.find(x=>x.id===st.s);if(!s)return;const old=spoEd,t=st.t.trim()||(s.id==='altro'?'':s.n);if(!t)return;
+   const n={...(old||{}),id:old?.id||newId(),kind:'evento',cat:'sport',title:t,who:st.who,start:st.d,end:old&&old.start===st.d?old.end:st.d,text:st.x.trim(),sport:{s:s.id}},m=Math.round(+st.min);
    if(!old){n.at=Date.now();n.by=me}
-   if(!f){n.sport.ok=true;const m=Math.round(+st.min);if(m>0&&m<=1440)n.sport.min=m;if(s.km&&st.km)n.sport.km=st.km;if(st.v)n.sport.v=st.v}
-   closeScheda();spoSalva(n,old)}};
- $('spof')?.remove();draw();schE=null;$('toast').hidden=true;$('scheda').hidden=false;
+   if(st.dove.trim()!==(old?.place||''))delete n.geo;if(st.dove.trim())n.place=st.dove.trim();else delete n.place;
+   if(T.test(st.ora)){n.time=st.ora;if(n.tend&&n.tend<=n.time)delete n.tend}else{delete n.time;delete n.tend}
+   if(m>0&&m<=1440)n.sport.min=m;if(s.km&&st.km>0&&st.km<2000)n.sport.km=st.km;
+   if(pesi(s.id)){const ex=exDa(st.ex);if(ex.length)n.sport.ex=ex}
+   if(st.ok){n.sport.ok=true;if(st.v)n.sport.v=st.v;datiDi(s.id).forEach(k=>{const x=Math.round(+st[k]);if(x>0&&x<=DATI[k][1])n.sport[k]=x})}
+   closeScheda();
+   const alt=[];if(!st.ok&&st.rip>1)for(let i=1;i<st.rip;i++){const d=dstr(dnum(st.d)+7*i);if(!inR(d))break;alt.push({...n,id:newId(),start:d,end:d,at:Date.now(),by:me})}
+   spoSalva(n,old,alt)}};
+ const redraw=()=>{const k=$('sch').querySelector('.spo-k').scrollLeft,p=$('scheda').querySelector('.sheet-p'),y=p.scrollTop;draw();$('sch').querySelector('.spo-k').scrollLeft=k;p.scrollTop=y};
+ draw();schE=null;$('toast').hidden=true;$('scheda').hidden=false;$('scheda').querySelector('.sheet-p').scrollTop=0;
 }
+// tutto il diario in testo ordinato, una riga per allenamento: si incolla a Claude e si chiede un'analisi
+function spoCopia(){
+ const l=spoFatti().filter(e=>e.who===spoChi||(e.who||'Famiglia')==='Famiglia').filter(e=>!spoF||spoOf(e).id===spoF),c=['data','sport','minuti','km',...Object.keys(DATI),'com\'è andata','esercizi','dove','note'];
+ const q=v=>String(v??'').replace(/[;\n]/g,', ');
+ const t=`Questo è il mio diario di allenamento (${spoChi}, obiettivo ${obi[spoChi]||3} volte a settimana). Dimmi come sto andando, cosa migliora, cosa manca e proponi la prossima settimana.\n\n`+c.join(';')+'\n'+[...l].reverse().map(e=>{const s=e.sport;return[e.start,e.title,s.min,s.km?nIt(s.km,2):'',...Object.keys(DATI).map(k=>s[k]),s.v?SENT[s.v-1][1]:'',(s.ex||[]).map(exA).join(', '),e.place,e.text].map(q).join(';')}).join('\n');
+ const ok=()=>toast('Diario copiato: incollalo nella chat con Claude.',null,null);
+ if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard?.writeText(t).then(ok).catch(()=>{})}
 // salva e dice se è un record o se l'obiettivo della settimana è raggiunto
-function spoSalva(n,old){
+function spoSalva(n,old,alt=[]){
  const prima=spoFatti().filter(x=>x.id!==n.id&&x.who===n.who&&spoOf(x).id===spoOf(n).id&&x.title===n.title),k=n.sport.km?'km':'min',rec=n.sport.ok&&prima.some(x=>x.sport[k])&&n.sport[k]>Math.max(0,...prima.map(x=>+x.sport[k]||0));
  const l0=lunDi(dnum(today)),sett=()=>spoFatti().filter(x=>dnum(x.start)>=l0&&dnum(x.start)<l0+7&&(x.who===me||(x.who||'Famiglia')==='Famiglia')).length,a=sett();
- save(n);const ob=obi[me]||3;
+ save(n);alt.forEach(save);const ob=obi[me]||3;
  if(!old?.sport?.ok&&a<ob&&sett()>=ob)festa('Obiettivo raggiunto',`${ob===1?'1 volta':ob+' volte'} sport questa settimana`);
  else if(!old?.sport?.ok&&rec)festa('Nuovo record',`${esc(n.title)}: ${k==='km'?nIt(n.sport.km,2)+' km':durS(n.sport.min)}`);
- toast(`<b>${esc(n.title)}</b><br>${n.sport.ok?'Fatto':'In programma'} · ${esc(n.who)} · ${n.start===today?'oggi':longDate(n.start)}${sMeta(n)?' · '+sMeta(n):''}`,()=>old?save(old):remove(n.id),n);
+ toast(`<b>${esc(n.title)}</b><br>${n.sport.ok?'Fatto':'In programma'} · ${esc(n.who)} · ${n.start===today?'oggi':longDate(n.start)}${sMeta(n)?' · '+sMeta(n):''}${alt.length?`<br>Ogni settimana, ${alt.length+1} volte`:''}`,()=>{alt.forEach(x=>remove(x.id));old?save(old):remove(n.id)},n);
 }
 // "ho nuotato 40 minuti", "ieri corsa 5 km", "Lea ha sciato due ore": è un allenamento già fatto
 function sportDetto(txt){
@@ -1071,14 +1111,16 @@ function sportDetto(txt){
  let min=0,km=0,m;
  if(m=t.match(/(\d+) ?(?:or[ae]|h)\b(?: e (mezz[ao]|un quarto|\d+))?/))min=+m[1]*60+(m[2]?/mezz/.test(m[2])?30:/quarto/.test(m[2])?15:+m[2]:0);else if(/mezz'?ora|mezza ora/.test(t))min=30;else if(/tre quarti d'ora/.test(t))min=45;
  if(m=t.match(/(\d+) ?(?:minut\w*|min)\b/))min+=(min&&/ e \d+ ?min/.test(t)&&min%60)?0:+m[1];
- if(m=t.match(/(\d+(?:[.,]\d+)?) ?(?:chilometr\w*|km)\b/))km=parseFloat(m[1].replace(',','.'));else if(m=t.match(/(\d[\d.]*) ?metri\b/))km=+m[1].replace(/\./g,'')/1000;
+ if(m=t.match(/(\d+(?:[.,]\d+)?) ?(?:chilometr\w*|km)\b/))km=parseFloat(m[1].replace(',','.'));else if(m=t.match(/(\d[\d.]*) ?metri\b(?! di dislivello)/))km=+m[1].replace(/\./g,'')/1000;
  const fatto=/\b(ho|abbiamo|ha|hanno|siamo andat\w|sono andat\w|è andat\w|fatt\w)\b/.test(t);
- if(!fatto&&!(min||km)||!fatto&&/\balle \d|\bdalle \d/.test(t))return null;
+ if(!fatto&&!(min||km||/\d (vasche|passi|piste)\b/.test(t))||!fatto&&/\balle \d|\bdalle \d/.test(t))return null;
  const t0=dnum(today);let n=t0;
  if(/\b(l'altro ieri|altroieri|avantieri|ieri l'altro)\b/.test(t))n=t0-2;else if(/\bieri\b/.test(t))n=t0-1;
  else{const i=GIORNI.findIndex(g=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(' '+g.normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' '));if(i>=0){if(!fatto)return null;n=t0-((wday(today)-i+7)%7||7)}}
  const who=/\blea\b/.test(t)&&!/\bcon lea\b/.test(t)?'Lea':/\bdaniela\b/.test(t)&&!/\bcon daniela\b/.test(t)?'Daniela':/\bbruno\b/.test(t)&&!/\bcon bruno\b/.test(t)?'Bruno':/\b(abbiamo|siamo|insieme|tutti|famiglia)\b/.test(t)?'Famiglia':me;
- const sport={s:s.id,ok:true};if(min>0&&min<=1440)sport.min=min;if(km>0&&km<2000&&s.km)sport.km=Math.round(km*100)/100;
+ const sport={s:s.id,ok:true},pz=(k,re)=>{const m=t.match(re);if(m&&datiDi(s.id).includes(k)){const x=+m[1].replace(/\./g,'');if(x>0&&x<=DATI[k][1])sport[k]=x}};
+ pz('dis',/(\d[\d.]*) ?(?:metri|m) di dislivello/);pz('vas',/(\d+) vasche/);pz('passi',/(\d[\d.]*) passi/);pz('pis',/(\d+) piste/);pz('bpm',/(\d+) battiti/);pz('kcal',/(\d[\d.]*) (?:calorie|kcal)/);if(sport.vas&&!km)km=sport.vas*.025;
+ if(min>0&&min<=1440)sport.min=min;if(km>0&&km<2000&&s.km)sport.km=Math.round(km*100)/100;
  const v=/\b(fatica|dura|duro|stanc\w*|pesante)\b/.test(t)?1:/\b(alla grande|benissimo|ottim\w*|fortissimo)\b/.test(t)?3:/\b(bene|bello|bella)\b/.test(t)?2:0;if(v)sport.v=v;
  return{id:newId(),kind:'evento',cat:'sport',title:s.n,who,start:dstr(n),end:dstr(n),text:'',sport,at:Date.now(),by:me}}
 function sportVoce(txt){const e=sportDetto(txt);if(!e||!inR(e.start))return false;closeSheet();qmsg('Salvato.');spoSalva(e,null);return true}
@@ -1086,8 +1128,10 @@ $('cal').addEventListener('click',ev=>{
  const c=ev.target.closest('[data-spochi]'),o=ev.target.closest('[data-obi]'),k=ev.target.closest('[data-spok]');
  if(c){spoChi=c.dataset.spochi;renderCal()}
  else if(o){obi[spoChi]=Math.max(1,Math.min(7,(obi[spoChi]||3)+ +o.dataset.obi));try{localStorage.setItem(LSO,JSON.stringify(obi))}catch{}renderCal()}
- else if(ev.target.closest('[data-sponew]'))openSport(null);
- else if(k&&items[k.dataset.spok])openSport(items[k.dataset.spok])});
+ else if(ev.target.closest('[data-sponew]'))openSport(null,spoF);
+ else if(ev.target.closest('[data-spof]')){spoF=ev.target.closest('[data-spof]').dataset.spof;renderCal()}
+ else if(ev.target.closest('#spo-cop'))spoCopia();
+ else if(k&&items[k.dataset.spok])openSport(items[k.dataset.spok],'',true)});
 
 /* ---------- mappa dei viaggi ---------- */
 const HOME={lat:45.317,lon:8.857,n:'Vigevano'};
@@ -1973,7 +2017,7 @@ function openScheda(e){
  const t0=dnum(today),lun=t0+((8-wday(today))%7||7),opz=td&&!e.done?[[t0,'Oggi'],[t0+1,'Domani'],[lun,'Lunedì'],[t0+7,'Tra 7 giorni']].filter(([n],i,a)=>dstr(n)!==e.date&&a.findIndex(x=>x[0]===n)===i):[];
  $('sch').innerHTML=`<div class="sh"><span class="sh-e" aria-hidden="true">${emo(e)||(td?'☑️':e.kind==='nota'?'📝':'📅')}</span><div><h3 id="sch-t">${esc(e.title)}</h3><span>${esc((c?(e.sport?.ok?'Sport fatto':c.name):td?'Da fare':'Nota')+' · '+(e.who||'Famiglia'))}</span></div></div>`
   +(q||m?`<div class="sh-q">${q?`<b>${q}</b>`:''}${m?`<span class="${td&&e.date<today&&!e.done?'late':''}">${m}</span>`:''}${td&&REP[e.rep]?`<span>Si ripete ${REP[e.rep]}</span>`:''}</div>`:'')
-  +(e.sport?.ok&&sMeta(e)?`<div class="sh-q"><b>${sMeta(e)}</b></div>`:'')+(e.text?`<p class="sh-t">${esc(e.text)}</p>`:'')+(az?`<div class="azz">${az}</div>`:'')
+  +(e.sport?.ok&&sMeta(e)?`<div class="sh-q"><b>${sMeta(e)}</b>${sPiu(e).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:e.sport&&sMeta(e)?`<div class="sh-q"><span>Obiettivo</span><b>${sMeta(e)}</b></div>`:'')+(e.text?`<p class="sh-t">${esc(e.text)}</p>`:'')+(az?`<div class="azz">${az}</div>`:'')
   +(e.cat==='sport'&&!e.sport?.ok&&e.start<=today?'<button type="button" class="sh-ok" data-sch="sport">Fatto: com\'è andata?</button>':'')+(td?`<button type="button" class="sh-ok" data-sch="fatto">${e.done?'Rimetti tra le cose da fare':'Fatto'}</button>`:'')
   +(opz.length?`<div class="sh-r"><span>Sposta a</span>${opz.map(([n,l])=>`<button type="button" data-sposta="${dstr(n)}">${l}</button>`).join('')}</div>`:'')
   +`<div class="sh-b"><button type="button" data-sch="mod">Modifica</button><button type="button" data-sch="inv">Condividi</button><button type="button" class="del" data-sch="del">Elimina</button></div>${e.by&&e.by!==me?`<p class="hint">Aggiunto da ${esc(e.by)}</p>`:''}`;
@@ -1992,16 +2036,22 @@ $('scheda').addEventListener('click',ev=>{
  if(!b)return;const k=b.dataset.sch;
  if(k==='inv'){const t=[e.title,quando(e),e.place||'',e.text||''].filter(Boolean).join('\n');if(navigator.share)navigator.share({text:t}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(t);return}
  closeScheda();
- if(k==='sport'||k==='mod'&&e.sport)return openSport(e);
+ if(k==='sport')return openSport(e,'',true);if(k==='mod'&&e.cat==='sport'&&e.start===e.end)return openSport(e);
  if(k==='mod')return openDlg(e);
  if(k==='fatto'){const u=segna(e,!e.done);return toast((e.done?'Riaperto: ':'Fatto: ')+'<b>'+esc(e.title)+'</b>',u,null)}
  if(k==='del'){remove(e.id);toast(`Eliminato: <b>${esc(e.title)}</b>`,()=>save(e),null)}});
-// i pannelli si chiudono trascinandoli verso il basso
-{let p=null,y0=0,x0=0,dy=0,on=false;
- document.addEventListener('touchstart',ev=>{const q=ev.target.closest('.sheet-p');p=q&&!ev.target.closest('input,textarea')&&q.scrollTop<=0&&ev.touches.length===1?q:null;if(p){y0=ev.touches[0].clientY;x0=ev.touches[0].clientX;dy=0;on=false}},{passive:true});
- document.addEventListener('touchmove',ev=>{if(!p)return;const d=ev.touches[0].clientY-y0,x=Math.abs(ev.touches[0].clientX-x0);if(!on){if(d<-6||x>10&&x>d){p=null;return}if(d<8)return;on=true;p.style.transition='none'}dy=Math.max(0,d);p.style.transform=`translateY(${dy}px)`},{passive:true});
- const fine=()=>{if(!p)return;const q=p;p=null;q.style.transition='';if(!on){return}if(dy>90){q.style.transform='';q.parentElement.querySelector('.sheet-bg').click()}else q.style.transform=''};
- document.addEventListener('touchend',fine);document.addEventListener('touchcancel',()=>{dy=0;fine()})}
+// i pannelli stanno fuori dalla parte che scorre: dentro, su iPhone finivano sotto la barra in basso
+for(const id of['sheet','scheda','menu','toast','festa','login'])document.body.append($(id));
+// si chiudono trascinandoli verso il basso: dalla linguetta sempre, dal resto quando si è in cima.
+// Il movimento va fermato noi (non passive), altrimenti Safari lo prende per uno scorrimento e lo interrompe
+document.querySelectorAll('.sheet-p').forEach(q=>{let on=0,y0=0,x0=0,dy=0,t0=0;
+ const muovi=(y)=>{dy=Math.max(0,y-y0);q.style.transform=`translateY(${dy}px)`};
+ q.addEventListener('touchstart',ev=>{const g=ev.target.closest('.grab');on=ev.touches.length===1&&(g||q.scrollTop<=0&&!ev.target.closest('input,textarea,select,.spo-k'))?(g?2:1):0;y0=ev.touches[0].clientY;x0=ev.touches[0].clientX;dy=0;t0=Date.now();if(on===2)q.style.transition='none'},{passive:true});
+ q.addEventListener('touchmove',ev=>{if(!on)return;const t=ev.touches[0],d=t.clientY-y0;
+  if(on===1){if(d<=0||Math.abs(t.clientX-x0)>d){on=0;return}if(ev.cancelable)ev.preventDefault();if(d<6)return;on=2;q.style.transition='none'}
+  if(ev.cancelable)ev.preventDefault();muovi(t.clientY)},{passive:false});
+ const fine=chiudi=>{if(on!==2){on=0;return}on=0;q.style.transition='';q.style.transform='';if(chiudi&&(dy>80||dy>30&&Date.now()-t0<250)){document.activeElement?.blur?.();q.parentElement.querySelector('.sheet-bg').click()}};
+ q.addEventListener('touchend',()=>fine(true));q.addEventListener('touchcancel',()=>fine(true))});
 function persist(){try{localStorage.setItem(LS,JSON.stringify(items))}catch{}}
 function status(t){$('status').textContent=t==='Sincronizzato'?'':t}
 let auth=null;
@@ -2315,7 +2365,7 @@ function autoAdd(d,txt){
  toast(`<b>${esc(e.title)}</b><br>${esc(what)} · ${esc(e.who)}${when?' · '+esc(when):''}${e.time?' alle '+e.time+(e.tend?'–'+e.tend:''):''}`,()=>remove(e.id),e);
 }
 $('toast-undo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('toast').hidden=true;qmsg('Annullato.')});
-$('toast-edit').addEventListener('click',()=>{$('toast').hidden=true;const e=lastSaved&&items[lastSaved.id];if(e)(e.sport?openSport:openDlg)(e)});
+$('toast-edit').addEventListener('click',()=>{$('toast').hidden=true;const e=lastSaved&&items[lastSaved.id];if(e)(e.cat==='sport'&&e.start===e.end?openSport:openDlg)(e)});
 let base='',rec=null,listening=false,busy=false;
 const qmsg=t=>$('qmsg').textContent=t;
 /* capire la frase: prima l'IA gratuita sul server, se non risponde l'interprete locale */

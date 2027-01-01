@@ -29,6 +29,12 @@ function clean(v, by) {
       if (n(p.min, 1440, 0)) o.sport.min = n(p.min, 1440, 0);
       if (n(p.km, 2000, 2)) o.sport.km = n(p.km, 2000, 2);
       if (n(p.v, 3, 0)) o.sport.v = n(p.v, 3, 0);
+      for (const [k, m] of Object.entries({ vas: 2000, lun: 100, dis: 9000, passi: 200000, pis: 200, bpm: 230, kcal: 9999 })) if (n(p[k], m, 0)) o.sport[k] = n(p[k], m, 0);
+      // esercizi: nome, serie, ripetizioni, chili
+      if (Array.isArray(p.ex)) {
+        const ex = p.ex.slice(0, 30).map(x => ({ n: s(x?.n, 40).trim(), ...(n(x?.s, 99, 0) ? { s: n(x.s, 99, 0) } : {}), ...(n(x?.r, 999, 0) ? { r: n(x.r, 999, 0) } : {}), ...(n(x?.kg, 999, 1) ? { kg: n(x.kg, 999, 1) } : {}) })).filter(x => x.n);
+        if (ex.length) o.sport.ex = ex;
+      }
     }
     const g = v.geo;
     if (g && Number.isFinite(g.lat) && Number.isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180) o.geo = { lat: +g.lat.toFixed(4), lon: +g.lon.toFixed(4), cc: s(g.cc, 2), n: s(g.n, 60), q: s(g.q, 80) };
