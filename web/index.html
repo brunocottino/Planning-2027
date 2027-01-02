@@ -619,6 +619,8 @@ input[type=checkbox]:not(:checked){border-color:light-dark(#b6c4d3,#4d6088)}
 .spf-r #spo-ris{flex:1;min-width:120px;min-height:44px;margin:0}
 .leg{display:flex;flex-wrap:wrap;gap:8px 16px;padding:12px 4px 2px;font-size:13px;color:var(--mute)}.leg span{display:inline-flex;align-items:center;gap:7px}.leg i{width:9px;height:9px;border-radius:5px;flex:none}.leg i.l{width:20px;height:6px;border-radius:3px}.leg i.td{box-shadow:inset 0 0 0 2px var(--mute)}.leg i.nt{background:var(--mute)}
 .mc span.vu{display:none}
+.spo-z summary{font:600 18px var(--fh);min-height:32px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}.spo-z summary::-webkit-details-marker{display:none}.spo-z summary small{font:500 14px var(--fb);color:var(--mute);text-align:end}
+.spo-zg{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:14px 0 8px}.spo-zg div{display:grid;gap:5px;padding:3px 2px;border-radius:7px}.spo-zg .ok{box-shadow:0 0 0 1.5px var(--sp)}.spo-zg i{display:block;aspect-ratio:1;border-radius:5px;background:var(--bg)}.spo-zg .n1{background:light-dark(#a5cf7a,#4f8529)}.spo-zg .n2{background:var(--sp)}.spo-zg .og{outline:2px solid var(--band)}.spo-zg .fu{opacity:.35}.spo-z p{margin:0;font-size:14px;color:var(--mute)}
 /* agenda: mese */
 .mvh h3{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:clamp(19px,5.8vw,24px)}
 .seld{scroll-margin-bottom:120px}
@@ -1017,9 +1019,14 @@ const SENT=[['😮‍💨','Dura'],['🙂','Bene'],['💪','Alla grande']];
 const sMeta=e=>{const s=e.sport||{};return[s.esi?(s.esi===1?'Vinta':'Persa')+(s.ris?' '+s.ris:''):s.ris||'',s.colp?s.colp+' colpi'+(s.buc?' in '+s.buc+' buche':''):s.buc?s.buc+' buche':'',s.min?durS(s.min):'',s.km?nIt(s.km,2)+' km':'',s.v?SENT[s.v-1][0]+' '+SENT[s.v-1][1]:''].filter(Boolean).join(' · ')};
 const spoFatti=()=>ofKind('evento').filter(e=>e.cat==='sport'&&e.sport?.ok).sort((a,b)=>b.start.localeCompare(a.start)||(b.at||0)-(a.at||0));
 const LSO='planning2027-obiettivo';let obi={};try{obi=JSON.parse(localStorage.getItem(LSO)||'{}')||{}}catch{}
+// l'obiettivo sta sul server (qui solo una copia per quando manca la rete)
+let obT=0,obL=0;const obSalva=chi=>{clearTimeout(obT);obT=setTimeout(()=>api('sport',{method:'PUT',body:JSON.stringify({chi,n:obi[chi]})}).catch(()=>status('Obiettivo non salvato, riprova')),700)};
+function obCarica(){if(Date.now()-obL<6e4||!auth||!navigator.onLine)return;obL=Date.now();
+ [me,'Lea'].forEach(c=>fetch('/api/sport',{headers:{'x-chi':c}}).then(r=>r.ok?r.json():null).then(j=>{if(!j||obT)return;if(!j.scelto){if(obi[c]&&c===me)api('sport',{method:'PUT',body:JSON.stringify({chi:c,n:obi[c]})}).catch(()=>{});return}if(j.obiettivo!==(obi[c]||3)){obi[c]=j.obiettivo;try{localStorage.setItem(LSO,JSON.stringify(obi))}catch{}if(view==='sport')renderCal()}}).catch(()=>{}))}
 let spoChi='',spoF='';
 const lunDi=n=>n-(wday(dstr(n))+6)%7;
-function renderSport(){
+let cosAp=false;
+function renderSport(){obCarica();
  const chi=[me,...['Bruno','Daniela','Lea'].filter(w=>w!==me&&!ADULTI.includes(w))];if(!chi.includes(spoChi))spoChi=me||'Lea';
  const t0=dnum(today),L=spoFatti().filter(e=>(e.who===spoChi||(e.who||'Famiglia')==='Famiglia')&&(!spoF||spoOf(e).id===spoF)),l0=lunDi(t0),in_=(a,b)=>L.filter(e=>{const n=dnum(e.start);return n>=a&&n<b});
  const sum=(l,k)=>Math.round(l.reduce((a,e)=>a+(+e.sport[k]||0),0)*100)/100,w=in_(l0,l0+7),pw=in_(l0-7,l0),ob=obi[spoChi]||3,mm=sum(w,'min'),pm=sum(pw,'min');
@@ -1049,6 +1056,11 @@ function renderSport(){
   // palestra: i chili per esercizio
   const exs={};L.forEach(e=>(e.sport.ex||[]).forEach(x=>{if(x.kg)(exs[fold(x.n)]=exs[fold(x.n)]||[]).push(x)}));const exl=Object.values(exs);
   if(exl.length)h+=`<section class="spo-c"><h3>Esercizi</h3>${exl.map(l=>{const d=l[1]?Math.round((l[0].kg-l[1].kg)*10)/10:0;return `<div class="spo-s ex"><div><b>${esc(l[0].n)}</b><small>${l[0].s}x${l[0].r} · record ${nIt(Math.max(...l.map(x=>x.kg)))} kg</small></div><div class="u"><b>${nIt(l[0].kg)} kg</b><small class="${d>0?'su':''}">${d?(d>0?'▲ +':'▼ −')+nIt(Math.abs(d))+' kg':l[1]?'come prima':'ultima volta'}</small></div></div>`}).join('')}</section>`;
+  // costanza: chiusa, per chi vuole guardarla
+  if(!spoF){const W=Array.from({length:12},(_,i)=>{const a=l0-7*(11-i);return{a,g:Array.from({length:7},(_,k)=>L.filter(e=>dnum(e.start)===a+k).length),n:in_(a,a+7).length}});
+   const pr=Math.min(...L.map(e=>dnum(e.start))),V=W.filter(x=>x.a+7>pr);let se=0;for(let a=l0;a+7>pr;a-=7){if(in_(a,a+7).length>=ob)se++;else if(a!==l0)break}
+   const sal=ofKind('evento').filter(e=>e.cat==='sport'&&!e.sport?.ok&&mio(e)&&dnum(e.end)<t0&&dnum(e.start)>=l0-77).length,ok=V.filter(x=>x.n>=ob).length,med=V.length?Math.round(V.reduce((t,x)=>t+x.n,0)/V.length*10)/10:0;
+   h+=`<details class="spo-c spo-z" id="spo-z" ${cosAp?'open':''}><summary>Costanza<small>${se?`${se} ${se===1?'settimana':'settimane'} di fila all'obiettivo`:`${nIt(med)} a settimana in media`}</small></summary><div class="spo-zg" role="img" aria-label="Ultime 12 settimane: ${ok} con l'obiettivo raggiunto">${W.map(x=>`<div class="${x.n>=ob?'ok':''}">${x.g.map((n,k)=>`<i class="${n?(n>1?'n2':'n1'):''}${x.a+k===t0?' og':''}${x.a+k>t0?' fu':''}"></i>`).join('')}</div>`).join('')}</div><p>${ok} ${ok===1?'settimana':'settimane'} su ${V.length} con l'obiettivo raggiunto · ${nIt(med)} volte in media${sal?` · ${sal} ${sal===1?'saltato':'saltati'}`:''}</p></details>`}
   h+=`<section class="spo-c"><h3>Diario</h3>${L.slice(0,20).map(e=>`<button type="button" class="spo-r" data-id="${esc(e.id)}"><span class="em">${spoOf(e).e}</span><span><b>${esc(e.title)}</b><small>${e.start===today?'Oggi':sdate(e.start).replace(/^./,c=>c.toUpperCase())}${sMeta(e)?' · '+sMeta(e):''}</small>${e.place||sPiu(e).length?`<small>${esc(taglia([e.place,...sPiu(e)].filter(Boolean).join(' · '),110))}</small>`:''}${e.text?`<small>${esc(taglia(e.text,90))}</small>`:''}</span></button>`).join('')}<button type="button" class="spo-cop" id="spo-cop">Manda il diario a Claude per un'analisi</button></section>`;
  }
  return h+'</div>';
@@ -1142,10 +1154,11 @@ function sportDetto(txt){
  const v=/\b(fatica|dura|duro|stanc\w*|pesante)\b/.test(t)?1:/\b(alla grande|benissimo|ottim\w*|fortissimo)\b/.test(t)?3:/\b(bene|bello|bella)\b/.test(t)?2:0;if(v)sport.v=v;
  return{id:newId(),kind:'evento',cat:'sport',title:s.n,who,start:dstr(n),end:dstr(n),text:'',sport,at:Date.now(),by:me}}
 function sportVoce(txt){const e=sportDetto(txt);if(!e||!inR(e.start))return false;closeSheet();qmsg('Salvato.');spoSalva(e,null);return true}
+$('cal').addEventListener('toggle',ev=>{if(ev.target.id==='spo-z')cosAp=ev.target.open},true);
 $('cal').addEventListener('click',ev=>{
  const c=ev.target.closest('[data-spochi]'),o=ev.target.closest('[data-obi]'),k=ev.target.closest('[data-spok]');
  if(c){spoChi=c.dataset.spochi;renderCal()}
- else if(o){obi[spoChi]=Math.max(1,Math.min(7,(obi[spoChi]||3)+ +o.dataset.obi));try{localStorage.setItem(LSO,JSON.stringify(obi))}catch{}renderCal()}
+ else if(o){obi[spoChi]=Math.max(1,Math.min(7,(obi[spoChi]||3)+ +o.dataset.obi));try{localStorage.setItem(LSO,JSON.stringify(obi))}catch{}obSalva(spoChi);renderCal()}
  else if(ev.target.closest('[data-sponew]'))openSport(null,spoF);
  else if(ev.target.closest('[data-spof]')){spoF=ev.target.closest('[data-spof]').dataset.spof;renderCal()}
  else if(ev.target.closest('#spo-cop'))spoCopia();

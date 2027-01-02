@@ -94,6 +94,16 @@ export class Famiglia extends DurableObject {
     await this.ctx.storage.put("rev", Date.now());
     return o;
   }
+  // obiettivo settimanale di sport, con la data di ogni cambio: la costanza si misura con l'obiettivo di allora
+  async obiettivi(chi, n, oggi) {
+    const o = (await this.ctx.storage.get("sport-obiettivi")) || {};
+    if (chi) {
+      const l = (o[chi] || []).filter(x => x.d !== oggi);
+      l.push({ d: oggi, n }); o[chi] = l.slice(-60);
+      await this.ctx.storage.put("sport-obiettivi", o);
+    }
+    return o;
+  }
   async feedKey() {
     let k = await this.ctx.storage.get("feedKey");
     if (!k) {
@@ -381,6 +391,25 @@ Rispondi SOLO con un oggetto JSON con le chiavi: azione, id, tipo, titolo, chi, 
   return o;
 }
 
+// registro dello sport di una persona: sedute, settimane, costanza. Si ricava ogni volta dall'agenda, così non esistono due copie diverse
+function registroSport(items, chi, obiettivi, oggi) {
+  const N = d => Math.round(Date.parse(d + "T00:00:00Z") / 864e5), S = n => new Date(n * 864e5).toISOString().slice(0, 10), lun = n => n - ((n + 3) % 7);
+  const mio = Object.values(items).filter(e => e.kind === "evento" && e.cat === "sport" && (e.who === chi || (e.who || "Famiglia") === "Famiglia")).sort((a, b) => a.start.localeCompare(b.start));
+  const fatte = mio.filter(e => e.sport?.ok), saltate = mio.filter(e => !e.sport?.ok && e.end < oggi);
+  const ob = obiettivi[chi] || [], obAl = n => { let r = ob[0]?.n || 3; for (const x of ob) if (N(x.d) <= n) r = x.n; return r; };
+  const t0 = N(oggi), settimane = [], r2 = x => Math.round(x * 100) / 100;
+  const primo = Math.min(...[...fatte, ...saltate].map(e => N(e.start)), t0);
+  for (let a = lun(primo); a <= t0; a += 7) {
+    const in_ = l => l.filter(e => N(e.start) >= a && N(e.start) < a + 7), f = in_(fatte), o = obAl(a + 6);
+    settimane.push({ da: S(a), volte: f.length, min: f.reduce((t, e) => t + (e.sport.min || 0), 0), km: r2(f.reduce((t, e) => t + (e.sport.km || 0), 0)), saltate: in_(saltate).length, obiettivo: o, raggiunto: f.length >= o, inCorso: a + 7 > t0 });
+  }
+  let serie = 0;
+  for (const w of [...settimane].reverse()) { if (w.raggiunto) serie++; else if (!w.inCorso) break; }
+  return { chi, oggi, obiettivo: obAl(t0), scelto: ob.length > 0, serieSettimane: serie, settimane,
+    sedute: fatte.map(e => ({ data: e.start, titolo: e.title, chi: e.who, luogo: e.place || "", note: e.text || "", ...e.sport })),
+    saltate: saltate.map(e => ({ data: e.start, titolo: e.title })), inProgramma: mio.filter(e => !e.sport?.ok && e.end >= oggi).map(e => ({ data: e.start, ora: e.time || "", titolo: e.title, ...e.sport })) };
+}
+
 // riepilogo compatto per il widget della Home (app Scriptable)
 const CCOL = { ferie: "#3b82f6", comp: "#ff2d78", evento: "#00b39f", salute: "#e5484d", lavoro: "#8e9bb3", scuola: "#e0a100", sport: "#6fbf2a", commissioni: "#16a7cc", viaggio: "#8b5cf6", tbd: "#8e8e93" };
 function riepilogo(items, spesa) {
@@ -479,6 +508,18 @@ export default {
       }
     }
     if (u.pathname === "/api/riepilogo") return json(riepilogo(perChi((await store.all()).items, by), (await store.spesa([], by)).items || []));
+    if (u.pathname === "/api/sport") {
+      const oggi = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date());
+      if (!["Bruno", "Daniela", "Lea"].includes(by)) return json({ error: "di chi?" }, 400);
+      if (request.method === "GET") return json(registroSport(perChi((await store.all()).items, by), by, await store.obiettivi(), oggi));
+      if (request.method === "PUT") {
+        // ognuno cambia il suo; quello di Lea lo cambiano tutti e due
+        const b = await request.json().catch(() => ({})), chi = b.chi === "Lea" ? "Lea" : by, n = Math.round(+b.n);
+        if (!(n >= 1 && n <= 7)) return json({ error: "obiettivo non valido" }, 400);
+        await store.obiettivi(chi, n, oggi);
+        return json({ ok: true, chi, n });
+      }
+    }
     if (u.pathname === "/api/feed") return json({ url: `${u.origin}/api/calendario.ics?k=${await feedKey(env, store)}${by ? "&chi=" + encodeURIComponent(by) : ""}` });
     if (u.pathname.startsWith("/api/privato")) {
       if (!PRIV.includes(by)) return json({ error: "Lo spazio privato è per Bruno e Daniela." }, 403);
